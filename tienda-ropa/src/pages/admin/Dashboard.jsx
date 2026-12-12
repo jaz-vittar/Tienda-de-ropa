@@ -9,8 +9,9 @@ import GraficoVentas from '../../components/admin/GraficoVentas';
 import ListaProductosResumen from '../../components/admin/ListaProductosResumen';
 import TablaAdmin from '../../components/admin/TablaAdmin';
 import {
-    configuracionInicial, masVendidosAdmin, metricas, productosAdmin, usuarioActual,
+    configuracionInicial, masVendidosAdmin, metricas, productosAdmin,
 } from '../../datos/admin';
+import { useSesion } from '../../hooks/useSesion';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/dashboard.css';
 
@@ -51,7 +52,8 @@ export default function Dashboard() {
     // Pedidos que todavía hay que preparar o despachar
     const porPreparar = pedidos.filter((p) => ['Pagado', 'En preparación'].includes(p.estado)).length;
     const datos = metricas[periodo];
-    const nombre = usuarioActual.nombre.split(' ')[0];
+    const { usuario } = useSesion();
+    const nombre = usuario.nombre.split(' ')[0];
 
     const columnas = [
         { clave: 'numero', titulo: 'Pedido', render: (p) => <strong className="dashboard__numero">{p.numero}</strong> },

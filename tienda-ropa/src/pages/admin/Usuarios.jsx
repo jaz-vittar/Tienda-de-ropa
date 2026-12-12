@@ -9,28 +9,33 @@ import TablaAdmin from '../../components/admin/TablaAdmin';
 import TablaPermisos from '../../components/admin/TablaPermisos';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import { CeldaPersona } from '../../components/admin/CeldasTabla';
-import { permisosRoles, usuarioActual, usuariosAdmin } from '../../datos/admin';
+import { permisosRoles, usuariosAdmin } from '../../datos/admin';
+import { nombresRoles } from '../../datos/usuarios';
+import { rolesPanel } from '../../utils/permisos';
+import { useSesion } from '../../hooks/useSesion';
 import '../../styles/admin/paginas/usuarios.css';
 
-const roles = ['Admin', 'Empleado'];
-const invitacionVacia = { nombre: '', email: '', rol: 'Empleado' };
+// Roles del equipo (los del contrato, sin "cliente"): [{ valor: 'duena', texto: 'Dueña' }, ...]
+const roles = [...rolesPanel].reverse().map((rol) => ({ valor: rol, texto: nombresRoles[rol] }));
+const invitacionVacia = { nombre: '', email: '', rol: 'vendedora' };
 
-// /admin/usuarios  (equipo, roles y permisos)
+// /admin/usuarios  (equipo, roles y permisos). Solo la ve la dueña.
 export default function Usuarios() {
+    const { usuario } = useSesion();
     const [usuarios, setUsuarios] = useState(usuariosAdmin);
     const [invitando, setInvitando] = useState(false);
     const [invitacion, setInvitacion] = useState(invitacionVacia);
     const [errores, setErrores] = useState({});
     const [aviso, setAviso] = useState('');
 
-    const esYo = (u) => u.email === usuarioActual.email;
-    const admins = usuarios.filter((u) => u.rol === 'Admin' && u.activo).length;
+    const esYo = (u) => u.email === usuario.email;
+    const duenas = usuarios.filter((u) => u.rol === 'duena' && u.activo).length;
 
     const actualizar = (id, cambios) => setUsuarios((lista) => lista.map((u) => (u.id === id ? { ...u, ...cambios } : u)));
 
     const cambiarRol = (u, rol) => {
         actualizar(u.id, { rol });
-        setAviso(`${u.nombre} ahora es ${rol}.`);
+        setAviso(`${u.nombre} ahora es ${nombresRoles[rol]}.`);
     };
 
     const cambiarActivo = (u) => {
@@ -65,8 +70,8 @@ export default function Usuarios() {
                         opciones={roles}
                         value={u.rol}
                         onChange={(e) => cambiarRol(u, e.target.value)}
-                        // No te podés sacar el rol de admin a vos misma ni dejar la tienda sin admin
-                        disabled={!u.activo || (u.rol === 'Admin' && (esYo(u) || admins === 1))}
+                        // No te podés sacar el rol de dueña a vos misma ni dejar la tienda sin dueña
+                        disabled={!u.activo || (u.rol === 'duena' && (esYo(u) || duenas === 1))}
                     />
                 </div>
             ),
@@ -101,7 +106,7 @@ export default function Usuarios() {
             />
 
             <SeccionAdmin titulo="Qué puede hacer cada rol" className="usuarios-admin__permisos">
-                <TablaPermisos roles={roles} permisos={permisosRoles} />
+                <TablaPermisos roles={roles.map((r) => r.texto)} permisos={permisosRoles} />
             </SeccionAdmin>
 
             <ModalAdmin

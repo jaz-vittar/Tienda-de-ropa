@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import SidebarAdmin from '../components/admin/SidebarAdmin';
 import TopbarAdmin from '../components/admin/TopbarAdmin';
-import { devolucionesAdmin, pedidosAdmin, productosAdmin, usuarioActual } from '../datos/admin';
+import { devolucionesAdmin, pedidosAdmin, productosAdmin } from '../datos/admin';
+import { useSesion } from '../hooks/useSesion';
 import '../styles/admin/layout-admin.css';
 
 // Avisos de ejemplo de la campanita
@@ -16,6 +17,7 @@ const notificaciones = [
 // Panel de administración: menú a la izquierda, barra arriba y la página en el medio
 export default function LayoutAdmin() {
     const navigate = useNavigate();
+    const { usuario, salir } = useSesion();
     const { pathname, state } = useLocation();
     const [menuAbierto, setMenuAbierto] = useState(false);
     // Pedidos y devoluciones compartidos entre páginas (useOutletContext): si se cambia
@@ -49,11 +51,14 @@ export default function LayoutAdmin() {
     return (
         <div className="layout-admin">
             <SidebarAdmin
-                usuario={usuarioActual}
+                usuario={usuario}
                 contadores={contadores}
                 abierto={menuAbierto}
                 onCerrar={() => setMenuAbierto(false)}
-                onCerrarSesion={() => navigate('/ingresar')}
+                onCerrarSesion={() => {
+                    salir();
+                    navigate('/login', { replace: true });
+                }}
             />
             <div className="layout-admin__principal">
                 <TopbarAdmin onBuscar={buscar} onAbrirMenu={() => setMenuAbierto(true)} notificaciones={notificaciones} />

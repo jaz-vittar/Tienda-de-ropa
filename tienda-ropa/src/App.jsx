@@ -1,5 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import BolsaProvider from './context/BolsaProvider'
+import SesionProvider from './context/SesionProvider'
+import RutaProtegida from './components/RutaProtegida'
+import { rolesPanel, rolesPorSeccion } from './utils/permisos'
 import LayoutTienda from './layouts/LayoutTienda'
 import Inicio from './pages/tienda/Inicio'
 import Login from './pages/tienda/Login'
@@ -8,6 +11,7 @@ import Arrepentimiento from './pages/tienda/Arrepentimiento'
 import EstadosEspeciales from './pages/tienda/EstadosEspeciales'
 import Buscar from './pages/tienda/Buscar'
 import NoEncontrada from './pages/tienda/NoEncontrada'
+import SinPermiso from './pages/tienda/SinPermiso'
 import Listado from './pages/tienda/Listado'
 import Producto from './pages/tienda/Producto'
 import Bolsa from './pages/tienda/Bolsa'
@@ -35,9 +39,19 @@ import MisDatos from './pages/tienda/cuenta/MisDatos'
 import Direcciones from './pages/tienda/cuenta/Direcciones'
 import Favoritos from './pages/tienda/cuenta/Favoritos'
 
+// 403 dentro del panel: deja el menú lateral para que pueda ir a otra sección
+const sinPermisoPanel = (
+  <NoEncontradaAdmin
+    codigo="403"
+    titulo="Esta sección no es para tu rol"
+    texto="Si necesitás entrar, pedíselo a la dueña de la tienda."
+  />
+)
+
 function App() {
   return (
-    // La bolsa (carrito) está disponible en todas las páginas con useBolsa()
+    // Quién ingresó (useSesion) y la bolsa (useBolsa) están disponibles en todas las páginas
+    <SesionProvider>
     <BolsaProvider>
       <Routes>
         {/* Páginas con header, newsletter y footer de la tienda */}
@@ -70,14 +84,16 @@ function App() {
           {/* Resultados de búsqueda: /buscar?q=lino */}
           <Route path="buscar" element={<Buscar />} />
   
-          {/* Mi cuenta: /cuenta abre directo en Mis pedidos */}
-          <Route path="cuenta" element={<MiCuenta />}>
-            <Route index element={<Navigate to="pedidos" replace />} />
-            <Route path="pedidos" element={<MisPedidos />} />
-            <Route path="pedidos/:numero" element={<DetallePedido />} />
-            <Route path="datos" element={<MisDatos />} />
-            <Route path="direcciones" element={<Direcciones />} />
-            <Route path="favoritos" element={<Favoritos />} />
+          {/* Mi cuenta: /cuenta abre directo en Mis pedidos. Hay que haber ingresado (cualquier rol) */}
+          <Route element={<RutaProtegida />}>
+            <Route path="cuenta" element={<MiCuenta />}>
+              <Route index element={<Navigate to="pedidos" replace />} />
+              <Route path="pedidos" element={<MisPedidos />} />
+              <Route path="pedidos/:numero" element={<DetallePedido />} />
+              <Route path="datos" element={<MisDatos />} />
+              <Route path="direcciones" element={<Direcciones />} />
+              <Route path="favoritos" element={<Favoritos />} />
+            </Route>
           </Route>
   
           {/* El corazón del header lleva a los favoritos de la cuenta */}
@@ -85,6 +101,9 @@ function App() {
   
           {/* Pantallas especiales juntas: 404, estados vacíos y avisos */}
           <Route path="estados" element={<EstadosEspeciales />} />
+
+          {/* 403: ingresó, pero su rol no puede ver la página (ej: un cliente que entra a /admin) */}
+          <Route path="sin-permiso" element={<SinPermiso />} />
   
           {/* 404: cualquier URL que no existe (siempre al final) */}
           <Route path="*" element={<NoEncontrada />} />
@@ -94,29 +113,43 @@ function App() {
           <Route path=":categoria/:subcategoria?" element={<Listado />} />
         </Route>
   
-        {/* Panel de administración (menú lateral y barra propios) */}
-        <Route path="/admin" element={<LayoutAdmin />}>
-          <Route index element={<Dashboard />} />
-          <Route path="productos" element={<Productos />} />
-          {/* Editar: /admin/productos/vestido-midi-de-lino  ·  alta: /admin/productos/nuevo */}
-          <Route path="productos/:slug" element={<EditarProducto />} />
-          <Route path="categorias" element={<Categorias />} />
-          <Route path="pedidos" element={<Pedidos />} />
-          <Route path="pedidos/:numero" element={<DetallePedidoAdmin />} />
-          <Route path="clientes" element={<Clientes />} />
-          <Route path="cupones" element={<Cupones />} />
-          <Route path="devoluciones" element={<Devoluciones />} />
-          <Route path="contenido" element={<Contenido />} />
-          <Route path="configuracion" element={<Configuracion />} />
-          <Route path="usuarios" element={<Usuarios />} />
-          <Route path="*" element={<NoEncontradaAdmin />} />
+        {/* Panel de administración (menú lateral y barra propios).
+            Entran vendedora, admin y dueña; algunas secciones son solo para algunos roles (utils/permisos.js) */}
+        <Route element={<RutaProtegida roles={rolesPanel} />}>
+          <Route path="/admin" element={<LayoutAdmin />}>
+            {/* Todo el equipo */}
+            <Route index element={<Dashboard />} />
+            <Route path="productos" element={<Productos />} />
+            {/* Editar: /admin/productos/vestido-midi-de-lino  ·  alta: /admin/productos/nuevo */}
+            <Route path="productos/:slug" element={<EditarProducto />} />
+            <Route path="pedidos" element={<Pedidos />} />
+            <Route path="pedidos/:numero" element={<DetallePedidoAdmin />} />
+            <Route path="devoluciones" element={<Devoluciones />} />
+
+            {/* Admin y dueña */}
+            <Route element={<RutaProtegida roles={rolesPorSeccion.configuracion} sinPermiso={sinPermisoPanel} />}>
+              <Route path="categorias" element={<Categorias />} />
+              <Route path="clientes" element={<Clientes />} />
+              <Route path="cupones" element={<Cupones />} />
+              <Route path="contenido" element={<Contenido />} />
+              <Route path="configuracion" element={<Configuracion />} />
+            </Route>
+
+            {/* Solo la dueña */}
+            <Route element={<RutaProtegida roles={rolesPorSeccion.usuarios} sinPermiso={sinPermisoPanel} />}>
+              <Route path="usuarios" element={<Usuarios />} />
+            </Route>
+
+            <Route path="*" element={<NoEncontradaAdmin />} />
+          </Route>
         </Route>
 
         {/* Login único para clientes y equipo (tiene su propio header) */}
-        <Route path="/ingresar" element={<Login />} />
-        <Route path="/recuperar-contrasena" element={<Navigate to="/ingresar?modo=recuperar" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/recuperar-contrasena" element={<Navigate to="/login?modo=recuperar" replace />} />
       </Routes>
     </BolsaProvider>
+    </SesionProvider>
   )
 }
 

@@ -67,7 +67,7 @@ export default function EstadosEspeciales() {
                 </EstadoVacio>
 
                 <EstadoVacio icono="mail" titulo="Revisá tu email" texto="Te mandamos un link para crear una contraseña nueva.">
-                    <Link to="/ingresar" className="btn btn--contorno">Volver a ingresar</Link>
+                    <Link to="/login" className="btn btn--contorno">Volver a ingresar</Link>
                 </EstadoVacio>
             </div>
 

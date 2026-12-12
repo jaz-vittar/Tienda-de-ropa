@@ -3,8 +3,6 @@
 import { categorias, coloresHex, productos, stockDeTalle } from './catalogo';
 import { aSlug, formatoPrecio } from '../utils/formato';
 
-export const usuarioActual = { nombre: 'Sofía Ríos', rol: 'Admin', email: 'sofia@luma.com.ar' };
-
 // Estados del pedido, en orden. "Listo para retirar" reemplaza a "Enviado" en los retiros en local.
 export const estadosPedido = ['Pendiente de pago', 'Pagado', 'En preparación', 'Enviado', 'Entregado'];
 
@@ -325,21 +323,25 @@ export const configuracionInicial = {
 
 // ── Usuarios ─────────────────────────────────────────────────────
 
+// rol: código del contrato ('duena' | 'admin' | 'vendedora'); el texto sale de nombresRoles (datos/usuarios.js)
 export const usuariosAdmin = [
-    { id: 'u1', nombre: 'Sofía Ríos', email: 'sofia@luma.com.ar', rol: 'Admin', ultimoIngreso: 'Hoy 09:12', activo: true },
-    { id: 'u2', nombre: 'Tomás Leal', email: 'tomas@luma.com.ar', rol: 'Empleado', ultimoIngreso: 'Ayer 18:40', activo: true },
-    { id: 'u3', nombre: 'Valen Costa', email: 'valen@luma.com.ar', rol: 'Empleado', ultimoIngreso: '02/12', activo: true },
-    { id: 'u4', nombre: 'Iara Paz', email: 'iara@luma.com.ar', rol: 'Empleado', ultimoIngreso: '15/10', activo: false },
+    { id: 'u0', nombre: 'Lucía Ferreyra', email: 'admin@tienda.com', rol: 'duena', ultimoIngreso: 'Hoy 08:30', activo: true },
+    { id: 'u1', nombre: 'Sofía Ríos', email: 'sofia@luma.com.ar', rol: 'admin', ultimoIngreso: 'Hoy 09:12', activo: true },
+    { id: 'u2', nombre: 'Tomás Leal', email: 'tomas@luma.com.ar', rol: 'vendedora', ultimoIngreso: 'Ayer 18:40', activo: true },
+    { id: 'u3', nombre: 'Valen Costa', email: 'valen@luma.com.ar', rol: 'vendedora', ultimoIngreso: '02/12', activo: true },
+    { id: 'u4', nombre: 'Iara Paz', email: 'iara@luma.com.ar', rol: 'vendedora', ultimoIngreso: '15/10', activo: false },
 ];
 
+// Coincide con lo que se puede abrir en el panel (utils/permisos.js)
 export const permisosRoles = [
-    { texto: 'Ver dashboard', roles: { Admin: true, Empleado: true } },
-    { texto: 'Ver y cambiar estado de pedidos', roles: { Admin: true, Empleado: true } },
-    { texto: 'Editar stock', roles: { Admin: true, Empleado: true } },
-    { texto: 'Crear, editar y dar de baja productos', roles: { Admin: true, Empleado: false } },
-    { texto: 'Categorías, cupones y contenido', roles: { Admin: true, Empleado: false } },
-    { texto: 'Clientes', roles: { Admin: true, Empleado: false } },
-    { texto: 'Configuración y usuarios', roles: { Admin: true, Empleado: false } },
+    { texto: 'Ver dashboard', roles: { Dueña: true, Admin: true, Vendedora: true } },
+    { texto: 'Ver y cambiar estado de pedidos', roles: { Dueña: true, Admin: true, Vendedora: true } },
+    { texto: 'Editar stock', roles: { Dueña: true, Admin: true, Vendedora: true } },
+    { texto: 'Crear, editar y dar de baja productos', roles: { Dueña: true, Admin: true, Vendedora: false } },
+    { texto: 'Categorías, cupones y contenido', roles: { Dueña: true, Admin: true, Vendedora: false } },
+    { texto: 'Clientes', roles: { Dueña: true, Admin: true, Vendedora: false } },
+    { texto: 'Configuración', roles: { Dueña: true, Admin: true, Vendedora: false } },
+    { texto: 'Usuarios y roles', roles: { Dueña: true, Admin: false, Vendedora: false } },
 ];
 
 // ── Utilidades del panel ─────────────────────────────────────────

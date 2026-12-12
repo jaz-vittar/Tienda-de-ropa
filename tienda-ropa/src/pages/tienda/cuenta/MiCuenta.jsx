@@ -2,18 +2,23 @@ import { useState } from 'react';
 import { Outlet, useMatch, useNavigate } from 'react-router-dom';
 import Migas from '../../../components/ui/Migas';
 import MenuCuenta from '../../../components/tienda/MenuCuenta';
+import { useSesion } from '../../../hooks/useSesion';
 import '../../../styles/paginas/mi-cuenta.css';
 
 // ── Datos de ejemplo ──────────────────────────────────────────────
-// El usuario va a salir del login cuando armemos las rutas protegidas
 
-const usuarioEjemplo = {
-    nombre: 'Camila',
-    apellido: 'Méndez',
-    email: 'camila@email.com',
-    telefono: '11 5555 1234',
-    dni: '38123456',
-    novedades: true,
+// Nombre, email y teléfono salen de la sesión; DNI y novedades todavía son de ejemplo.
+// La sesión guarda el nombre completo ("Camila Méndez"): acá se separa en nombre y apellido.
+const datosDeCuenta = (usuario) => {
+    const [nombre, ...apellido] = usuario.nombre.split(' ');
+    return {
+        nombre,
+        apellido: apellido.join(' '),
+        email: usuario.email,
+        telefono: usuario.telefono ?? '',
+        dni: '38123456',
+        novedades: true,
+    };
 };
 
 const pedidosEjemplo = [
@@ -96,8 +101,15 @@ const pedidosEjemplo = [
 // Cada sección (Mis pedidos, Mis datos...) se muestra en <Outlet /> y recibe los datos por contexto.
 export default function MiCuenta() {
     const navigate = useNavigate();
-    const [usuario, setUsuario] = useState(usuarioEjemplo);
+    const sesion = useSesion();
+    const [usuario, setUsuario] = useState(() => datosDeCuenta(sesion.usuario));
     const pedidos = pedidosEjemplo;
+
+    // "Mis datos" guarda acá y en la sesión (así el nombre nuevo se ve en todo el sitio)
+    const guardarDatos = (datos) => {
+        setUsuario(datos);
+        sesion.actualizarUsuario({ nombre: `${datos.nombre} ${datos.apellido}`.trim(), email: datos.email, telefono: datos.telefono });
+    };
 
     // "Detalle de pedido" apunta al pedido abierto; si no hay ninguno abierto, al más reciente
     const detalleAbierto = useMatch('/cuenta/pedidos/:numero');
@@ -112,7 +124,7 @@ export default function MiCuenta() {
     ];
 
     const cerrarSesion = () => {
-        // Cuando armemos las rutas protegidas, acá se borra la sesión
+        sesion.salir();
         navigate('/', { replace: true });
     };
 
@@ -128,7 +140,7 @@ export default function MiCuenta() {
                     onCerrarSesion={cerrarSesion}
                 />
                 <div className="mi-cuenta__seccion">
-                    <Outlet context={{ usuario, setUsuario, pedidos }} />
+                    <Outlet context={{ usuario, setUsuario: guardarDatos, pedidos }} />
                 </div>
             </div>
         </div>

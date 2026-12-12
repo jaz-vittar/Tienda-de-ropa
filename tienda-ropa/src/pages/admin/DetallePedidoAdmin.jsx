@@ -14,7 +14,8 @@ import Historial from '../../components/admin/Historial';
 import NotaInterna from '../../components/admin/NotaInterna';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import NoEncontradaAdmin from './NoEncontradaAdmin';
-import { historialDe, usuarioActual } from '../../datos/admin';
+import { historialDe } from '../../datos/admin';
+import { useSesion } from '../../hooks/useSesion';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/pedidos.css';
 
@@ -38,6 +39,7 @@ const ahora = () => {
 export default function DetallePedidoAdmin() {
     const { numero } = useParams();
     const { pedidos, setPedidos } = useOutletContext();
+    const { usuario } = useSesion();
     const pedido = pedidos.find((p) => p.numero === numero);
     const [seguimiento, setSeguimiento] = useState('');
     const [cancelar, setCancelar] = useState(false);
@@ -61,7 +63,7 @@ export default function DetallePedidoAdmin() {
             ...p,
             ...cambios,
             historial: texto
-                ? [{ id: `h-${Date.now()}`, fecha: ahora(), texto, autor: usuarioActual.nombre }, ...(p.historial ?? historialDe(p))]
+                ? [{ id: `h-${Date.now()}`, fecha: ahora(), texto, autor: usuario.nombre }, ...(p.historial ?? historialDe(p))]
                 : p.historial,
         }
         : p)));

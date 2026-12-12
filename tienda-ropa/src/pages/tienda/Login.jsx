@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import HeaderSimple from '../../components/tienda/HeaderSimple';
 import PanelAcceso from '../../components/tienda/PanelAcceso';
+import { useSesion } from '../../hooks/useSesion';
+import { esDelPanel } from '../../utils/permisos';
 import '../../styles/paginas/login.css';
 
 // Foto de la izquierda: poné acá la ruta de la imagen real (ej: '/img/login.jpg')
 const imagenLogin = null;
 
-// /ingresar  → pestaña "Ingresar"
-// /ingresar?modo=registro → pestaña "Crear cuenta"
-// /ingresar?modo=recuperar (o /recuperar-contrasena) → "Recuperar contraseña"
+// /login  → pestaña "Ingresar"
+// /login?modo=registro → pestaña "Crear cuenta"
+// /login?modo=recuperar (o /recuperar-contrasena) → "Recuperar contraseña"
 const modos = ['ingresar', 'registro', 'recuperar'];
 
 export default function Login() {
@@ -20,13 +22,26 @@ export default function Login() {
     // Para mostrar un mensaje arriba del formulario (ej: "El email o la contraseña no son correctos.")
     const [error, setError] = useState('');
 
-    // Si llegó desde una ruta protegida, vuelve ahí después de ingresar
-    const destino = location.state?.desde ?? '/cuenta';
+    const sesion = useSesion();
 
-    // Por ahora ingresar y crear cuenta llevan directo a Mi cuenta.
-    // Cuando armemos las rutas protegidas, acá se guarda la sesión.
-    const ingresar = () => navigate(destino, { replace: true });
-    const registrar = () => navigate('/cuenta', { replace: true });
+    // Si llegó desde una ruta protegida, vuelve ahí después de ingresar.
+    // Si no: el equipo va al panel y los clientes a Mi cuenta.
+    const destinoDe = (usuario) => location.state?.desde ?? (esDelPanel(usuario) ? '/admin' : '/cuenta');
+
+    // Si ya había ingresado, no le mostramos el login
+    if (sesion.usuario) return <Navigate to={destinoDe(sesion.usuario)} replace />;
+
+    const ingresar = ({ email, contrasena }) => {
+        const usuario = sesion.ingresar(email, contrasena);
+        if (!usuario) return setError('El email o la contraseña no son correctos.');
+        navigate(destinoDe(usuario), { replace: true });
+    };
+
+    const registrar = (datos) => {
+        const usuario = sesion.registrar(datos);
+        if (!usuario) return setError('Ya hay una cuenta con ese email. Probá ingresar.');
+        navigate(location.state?.desde ?? '/cuenta', { replace: true });
+    };
 
     return (
         <div className="pagina-login">

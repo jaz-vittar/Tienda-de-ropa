@@ -6,6 +6,8 @@ import Logo from '../ui/Logo';
 import Pestanias from '../ui/Pestanias';
 import BuscadorPill from '../ui/BuscadorPill';
 import ImagenProducto from '../ui/ImagenProducto';
+import { useSesion } from '../../hooks/useSesion';
+import { esDelPanel } from '../../utils/permisos';
 import '../../styles/tienda/menu-mobile.css';
 
 const seccionesPorDefecto = [
@@ -39,10 +41,15 @@ const extras = [
     { texto: 'Ayuda', to: '/ayuda', icono: 'chat' },
 ];
 
+// Solo para vendedora, admin y dueña (a los clientes no les aparece)
+const linkPanel = { texto: 'Administración', to: '/admin', icono: 'escudo' };
+
 // destacado: { texto: 'Sastrería', to: '/sastreria', imagen }
 export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones = seccionesPorDefecto, destacado }) {
     const [seccion, setSeccion] = useState(secciones[0].clave);
     const actual = secciones.find((s) => s.clave === seccion) ?? secciones[0];
+    const { usuario } = useSesion();
+    const links = esDelPanel(usuario) ? [...extras, linkPanel] : extras;
 
     return (
         <Offcanvas show={abierto} onHide={onCerrar} placement="start" className="menu-mobile" aria-label="Menú">
@@ -88,7 +95,7 @@ export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones = se
                 )}
 
                 <ul className="menu-mobile__extra">
-                    {extras.map((extra) => (
+                    {links.map((extra) => (
                         <li key={extra.to}>
                             <Link to={extra.to} onClick={onCerrar}>
                                 <Icono nombre={extra.icono} tamanio={22} />

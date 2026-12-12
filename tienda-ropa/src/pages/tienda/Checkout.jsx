@@ -10,6 +10,7 @@ import ResumenPedido from '../../components/tienda/ResumenPedido';
 import AvisoCuenta from '../../components/tienda/AvisoCuenta';
 import OpcionCheckout from '../../components/tienda/OpcionCheckout';
 import { useBolsa } from '../../hooks/useBolsa';
+import { useSesion } from '../../hooks/useSesion';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/paginas/checkout.css';
 
@@ -71,6 +72,7 @@ function validarEntrega(d) {
 export default function Checkout() {
     const navigate = useNavigate();
     const { items, subtotal, descuento, cupon, vaciar } = useBolsa();
+    const { usuario } = useSesion();
 
     const [paso, setPaso] = useState(0);
     const [errores, setErrores] = useState({});
@@ -165,7 +167,8 @@ export default function Checkout() {
                     {/* ── 1. Datos ── */}
                     {paso === 0 && (
                         <form className="checkout__form" noValidate onSubmit={(e) => { e.preventDefault(); continuar(); }}>
-                            <AvisoCuenta onIniciarSesion={() => navigate('/ingresar', { state: { desde: '/checkout' } })} />
+                            {/* Si ya ingresó no hace falta invitarla a iniciar sesión */}
+                            {!usuario && <AvisoCuenta onIniciarSesion={() => navigate('/login', { state: { desde: '/checkout' } })} />}
                             <Campo etiqueta="Email" tipo="email" name="email" autoComplete="email" value={datos.email} onChange={cambiar(setDatos)} error={errores.email} ayuda="Te mandamos la confirmación y el seguimiento acá." />
                             <div className="checkout__fila checkout__fila--2">
                                 <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" value={datos.nombre} onChange={cambiar(setDatos)} error={errores.nombre} />
