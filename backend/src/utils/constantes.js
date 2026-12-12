@@ -1,0 +1,23 @@
+// Mismos códigos que en docs/contrato-api.md. Si cambian acá, cambian en el contrato.
+
+export const ROLES = ['cliente', 'vendedora', 'admin', 'duena'];
+export const ROLES_ADMIN = ['vendedora', 'admin', 'duena'];
+
+export const ESTADOS_PEDIDO = ['pendiente_pago', 'pagado', 'en_preparacion', 'enviado', 'entregado', 'cancelado'];
+
+// A qué estados se puede pasar desde cada uno
+export const CAMBIOS_PERMITIDOS = {
+    pendiente_pago: ['pagado', 'cancelado'],
+    pagado: ['en_preparacion', 'cancelado'],
+    en_preparacion: ['enviado', 'cancelado'],
+    enviado: ['entregado'],
+    entregado: [],
+    cancelado: [],
+};
+
+export const TALLES = ['XS', 'S', 'M', 'L', 'XL', 'U'];   // U = talle único (accesorios)
+
+export const ENVIO_DOMICILIO = 6500;
+export const ENVIO_GRATIS_DESDE = 150000;
+export const ULTIMAS_UNIDADES = 3;   // stock total <= 3 → "Últimas unidades"
+export const STOCK_BAJO = 2;         // variante con stock <= 2 → alerta en el dashboard

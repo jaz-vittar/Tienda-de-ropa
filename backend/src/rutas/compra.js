@@ -1,0 +1,62 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { enTransaccion, pool } from '../db.js';
+import { tokenOpcional } from '../middlewares/auth.js';
+import { validar } from '../middlewares/validar.js';
+import { calcularCupon, costoEnvio, crearPedido } from '../servicios/pedidos.js';
+import { TALLES } from '../utils/constantes.js';
+
+const router = Router();
+
+const pesos = z.number().int().nonnegative();
+
+router.post('/cupones/validar', validar(z.object({
+    codigo: z.string().trim().min(1, 'Ingresá un código'),
+    subtotal: pesos,
+})), async (req, res) => {
+    res.json(await calcularCupon(pool, req.body.codigo, req.body.subtotal));
+});
+
+router.post('/envios/cotizar', validar(z.object({
+    cp: z.string().trim().min(4, 'Código postal inválido'),
+    subtotal: pesos,
+})), (req, res) => {
+    // PENDIENTE: cotizar con un correo real según el CP. Por ahora es precio fijo.
+    res.json({ domicilio: costoEnvio('domicilio', req.body.subtotal), retiro: 0 });
+});
+
+const esquemaPedido = z.object({
+    items: z.array(z.object({
+        productoId: z.number().int().positive(),
+        color: z.string().min(1),
+        talle: z.enum(TALLES),
+        cantidad: z.number().int().min(1).max(20),
+    })).min(1, 'La bolsa está vacía'),
+    envio: z.discriminatedUnion('tipo', [
+        z.object({ tipo: z.literal('retiro') }),
+        z.object({
+            tipo: z.literal('domicilio'),
+            direccion: z.object({
+                calle: z.string().trim().min(3, 'Ingresá calle y número'),
+                ciudad: z.string().trim().min(2, 'Ingresá la ciudad'),
+                provincia: z.string().trim().min(2, 'Ingresá la provincia'),
+                cp: z.string().trim().min(4, 'Código postal inválido'),
+            }),
+        }),
+    ]),
+    pago: z.object({ metodo: z.enum(['tarjeta', 'transferencia']) }),
+    cupon: z.string().trim().optional().nullable(),
+    contacto: z.object({
+        nombre: z.string().trim().min(2, 'Ingresá tu nombre'),
+        email: z.string().trim().toLowerCase().email('Email inválido'),
+        telefono: z.string().trim().optional().nullable(),
+    }),
+});
+
+// Con token: el pedido queda en "Mis pedidos". Sin token: compra de invitado.
+router.post('/pedidos', tokenOpcional, validar(esquemaPedido), async (req, res) => {
+    const pedido = await enTransaccion((tx) => crearPedido(tx, { ...req.body, usuarioId: req.usuario?.id }));
+    res.status(201).json({ pedido });
+});
+
+export default router;
