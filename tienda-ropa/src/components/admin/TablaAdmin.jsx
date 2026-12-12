@@ -4,7 +4,8 @@ import '../../styles/admin/tablas.css';
 // columnas: [{ clave, titulo, alinear: 'izq' | 'der' | 'centro', ancho, render: (fila) => node }]
 // filas: array de objetos.  claveFila: nombre del campo id.
 // onFila: hace clickeable la fila (ej: abrir detalle).  vacio: lo que se muestra sin filas.
-export default function TablaAdmin({ columnas, filas, claveFila = 'id', onFila, vacio = 'No hay resultados.', titulo }) {
+// claseFila(fila): clase extra para una fila (ej: 'tabla-admin__fila--apagada' en los inactivos)
+export default function TablaAdmin({ columnas, filas, claveFila = 'id', onFila, claseFila, vacio = 'No hay resultados.', titulo }) {
     return (
         <div className="tabla-admin">
             <table>
@@ -32,7 +33,7 @@ export default function TablaAdmin({ columnas, filas, claveFila = 'id', onFila, 
                     {filas.map((fila) => (
                         <tr
                             key={fila[claveFila]}
-                            className={onFila ? 'tabla-admin__fila--click' : ''}
+                            className={`${onFila ? 'tabla-admin__fila--click' : ''} ${claseFila?.(fila) ?? ''}`}
                             onClick={onFila ? () => onFila(fila) : undefined}
                         >
                             {columnas.map((col) => (

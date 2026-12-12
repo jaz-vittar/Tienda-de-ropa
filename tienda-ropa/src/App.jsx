@@ -14,6 +14,17 @@ import Bolsa from './pages/tienda/Bolsa'
 import Checkout from './pages/tienda/Checkout'
 import Legales from './pages/tienda/Legales'
 import Historia from './pages/tienda/Historia'
+import LayoutAdmin from './layouts/LayoutAdmin'
+import Dashboard from './pages/admin/Dashboard'
+import NoEncontradaAdmin from './pages/admin/NoEncontradaAdmin'
+import Productos from './pages/admin/Productos'
+import EditarProducto from './pages/admin/EditarProducto'
+import Categorias from './pages/admin/Categorias'
+import Pedidos from './pages/admin/Pedidos'
+import DetallePedidoAdmin from './pages/admin/DetallePedidoAdmin'
+import Clientes from './pages/admin/Clientes'
+import Cupones from './pages/admin/Cupones'
+import Devoluciones from './pages/admin/Devoluciones'
 import MiCuenta from './pages/tienda/cuenta/MiCuenta'
 import MisPedidos from './pages/tienda/cuenta/MisPedidos'
 import DetallePedido from './pages/tienda/cuenta/DetallePedido'
@@ -80,6 +91,21 @@ function App() {
           <Route path=":categoria/:subcategoria?" element={<Listado />} />
         </Route>
   
+        {/* Panel de administración (menú lateral y barra propios) */}
+        <Route path="/admin" element={<LayoutAdmin />}>
+          <Route index element={<Dashboard />} />
+          <Route path="productos" element={<Productos />} />
+          {/* Editar: /admin/productos/vestido-midi-de-lino  ·  alta: /admin/productos/nuevo */}
+          <Route path="productos/:slug" element={<EditarProducto />} />
+          <Route path="categorias" element={<Categorias />} />
+          <Route path="pedidos" element={<Pedidos />} />
+          <Route path="pedidos/:numero" element={<DetallePedidoAdmin />} />
+          <Route path="clientes" element={<Clientes />} />
+          <Route path="cupones" element={<Cupones />} />
+          <Route path="devoluciones" element={<Devoluciones />} />
+          <Route path="*" element={<NoEncontradaAdmin />} />
+        </Route>
+
         {/* Login único para clientes y equipo (tiene su propio header) */}
         <Route path="/ingresar" element={<Login />} />
         <Route path="/recuperar-contrasena" element={<Navigate to="/ingresar?modo=recuperar" replace />} />

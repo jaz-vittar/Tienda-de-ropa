@@ -1,61 +1,81 @@
 import { useState } from 'react';
 import Icono from '../ui/Icono';
+import EstadoBadge from '../ui/EstadoBadge';
 import '../../styles/admin/productos-categorias.css';
 
-// Categorías con subcategorías desplegables.
+// Categorías con sus subcategorías (un nivel). Se ordenan arrastrando dentro del mismo grupo
+// (o con ↑ ↓ sobre el botón de arrastre).
 // categorias: [{ id, nombre, cantidad, activa, hijas: [...] }]
 // seleccionada: id elegido (se edita al costado).  onSeleccionar(categoria)
-export default function ArbolCategorias({ categorias, seleccionada, onSeleccionar }) {
-    // Arrancan abiertas las de primer nivel
-    const [abiertas, setAbiertas] = useState(() => new Set(categorias.map((c) => c.id)));
+// onMover(idPadre | null, desde, hasta)
+export default function ArbolCategorias({ categorias, seleccionada, onSeleccionar, onMover }) {
+    const [moviendo, setMoviendo] = useState(null); // { padre, indice }
 
-    const alternar = (id) => {
-        setAbiertas((prev) => {
-            const nuevo = new Set(prev);
-            if (nuevo.has(id)) nuevo.delete(id);
-            else nuevo.add(id);
-            return nuevo;
-        });
+    const conTeclado = (e, padre, indice, total) => {
+        const destino = { ArrowUp: indice - 1, ArrowDown: indice + 1 }[e.key];
+        if (destino == null || destino < 0 || destino >= total) return;
+        e.preventDefault();
+        onMover?.(padre, indice, destino);
+        const grupo = e.currentTarget.closest('ul');
+        requestAnimationFrame(() => grupo?.children[destino]?.querySelector('.arbol__mover')?.focus());
     };
 
-    const rama = (lista, nivel) => (
-        <ul className={nivel === 0 ? 'arbol' : 'arbol__hijas'}>
-            {lista.map((cat) => {
-                const tieneHijas = cat.hijas?.length > 0;
-                const abierta = abiertas.has(cat.id);
-                return (
-                    <li key={cat.id}>
-                        <div className={`arbol__fila ${seleccionada === cat.id ? 'arbol__fila--activa' : ''} ${cat.activa === false ? 'arbol__fila--inactiva' : ''}`}>
-                            {tieneHijas ? (
-                                <button
-                                    type="button"
-                                    className="arbol__flecha"
-                                    onClick={() => alternar(cat.id)}
-                                    aria-expanded={abierta}
-                                    aria-label={`${abierta ? 'Cerrar' : 'Abrir'} ${cat.nombre}`}
-                                >
-                                    <Icono nombre={abierta ? 'chevronAbajo' : 'chevronDer'} tamanio={14} />
-                                </button>
-                            ) : (
-                                <span className="arbol__flecha" aria-hidden="true" />
-                            )}
-                            <button
-                                type="button"
-                                className="arbol__nombre"
-                                onClick={() => onSeleccionar?.(cat)}
-                                aria-current={seleccionada === cat.id ? 'true' : undefined}
-                            >
-                                <span className={nivel === 0 ? 'arbol__titulo' : ''}>{cat.nombre}</span>
-                                {cat.activa === false && <span className="arbol__oculta">Oculta</span>}
-                                {cat.cantidad != null && <span className="arbol__cantidad">{cat.cantidad}</span>}
-                            </button>
-                        </div>
-                        {tieneHijas && abierta && rama(cat.hijas, nivel + 1)}
-                    </li>
-                );
-            })}
-        </ul>
-    );
+    const fila = (cat, padre, indice, total) => {
+        const mismoGrupo = moviendo && moviendo.padre === padre;
+        return (
+            <li
+                key={cat.id}
+                onDragOver={(e) => { if (mismoGrupo) { e.preventDefault(); e.stopPropagation(); } }}
+                onDrop={(e) => {
+                    if (!mismoGrupo) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (moviendo.indice !== indice) onMover?.(padre, moviendo.indice, indice);
+                    setMoviendo(null);
+                }}
+            >
+                <div
+                    className={[
+                        'arbol__fila',
+                        padre ? 'arbol__fila--hija' : '',
+                        seleccionada === cat.id ? 'arbol__fila--activa' : '',
+                        moviendo?.padre === padre && moviendo.indice === indice ? 'arbol__fila--moviendo' : '',
+                    ].join(' ')}
+                    draggable
+                    onDragStart={(e) => { e.stopPropagation(); setMoviendo({ padre, indice }); e.dataTransfer.effectAllowed = 'move'; }}
+                    onDragEnd={() => setMoviendo(null)}
+                >
+                    <button
+                        type="button"
+                        className="arbol__mover"
+                        onKeyDown={(e) => conTeclado(e, padre, indice, total)}
+                        aria-label={`${cat.nombre}, posición ${indice + 1} de ${total}. Arrastrá o usá las flechas para moverla`}
+                    >
+                        <Icono nombre="arrastrar" tamanio={16} />
+                    </button>
+                    <button
+                        type="button"
+                        className="arbol__nombre"
+                        onClick={() => onSeleccionar?.(cat)}
+                        aria-current={seleccionada === cat.id ? 'true' : undefined}
+                    >
+                        {cat.nombre}
+                    </button>
+                    <span className="arbol__cantidad">{cat.cantidad} {cat.cantidad === 1 ? 'producto' : 'productos'}</span>
+                    <EstadoBadge estado={cat.activa ? 'Activa' : 'Inactiva'} />
+                </div>
+                {cat.hijas?.length > 0 && (
+                    <ul className="arbol__hijas">
+                        {cat.hijas.map((hija, i) => fila(hija, cat.id, i, cat.hijas.length))}
+                    </ul>
+                )}
+            </li>
+        );
+    };
 
-    return <nav aria-label="Categorías">{rama(categorias, 0)}</nav>;
+    return (
+        <nav aria-label="Categorías">
+            <ul className="arbol">{categorias.map((c, i) => fila(c, null, i, categorias.length))}</ul>
+        </nav>
+    );
 }

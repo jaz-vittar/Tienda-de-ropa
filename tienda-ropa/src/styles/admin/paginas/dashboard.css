@@ -1,0 +1,48 @@
+/* Dashboard del panel (/admin) */
+.dashboard .encabezado-pagina__seccion::first-letter {
+    text-transform: uppercase;
+}
+
+.dashboard__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.dashboard__cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 12px 0 18px;
+}
+
+.dashboard__cabecera h2 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 38px);
+}
+
+.dashboard__ver-todos {
+    color: var(--color-velvet);
+}
+
+/* La tabla de 5 columnas entra sin scroll */
+.dashboard__pedidos .tabla-admin table {
+    min-width: 560px;
+}
+
+.dashboard__numero {
+    font-weight: 500;
+}
+
+.lista-resumen__accion {
+    align-self: flex-start;
+}
+
+@media (max-width: 1100px) {
+    .dashboard__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

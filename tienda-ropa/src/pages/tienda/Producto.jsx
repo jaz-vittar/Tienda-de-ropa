@@ -9,7 +9,7 @@ import GuiaTalles from '../../components/tienda/GuiaTalles';
 import CarruselProductos from '../../components/tienda/CarruselProductos';
 import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import NoEncontrada from './NoEncontrada';
-import { buscarPorSlug, categorias, coloresHex, productos } from '../../datos/catalogo';
+import { buscarPorSlug, categorias, coloresHex, productos, stockDeTalle } from '../../datos/catalogo';
 import '../../styles/paginas/producto.css';
 
 // Composición y cuidados según la tela (texto de ejemplo)
@@ -26,13 +26,6 @@ const cuidados = {
     'Paja': 'Paja natural. Limpiar con paño seco. No mojar.',
 };
 
-// Stock de ejemplo cuando el producto no lo trae: siempre el mismo número para cada talle
-function stockDeEjemplo(producto, talle) {
-    if (producto.sinStock) return 0;
-    if (producto.ultimasUnidades) return 2;
-    const semilla = [...`${producto.slug}${talle}`].reduce((suma, letra) => suma + letra.charCodeAt(0), 0);
-    return [0, 3, 5, 8, 12][semilla % 5];
-}
 
 // Arma lo que necesita InfoProducto a partir del catálogo
 function armarFicha(producto) {
@@ -45,7 +38,7 @@ function armarFicha(producto) {
 
     const variantes = Object.fromEntries(producto.colores.map((color) => [
         color,
-        producto.talles.map((talle) => ({ talle, stock: producto.stock?.[talle] ?? stockDeEjemplo(producto, talle) })),
+        producto.talles.map((talle) => ({ talle, stock: stockDeTalle(producto, talle) })),
     ]));
 
     return {

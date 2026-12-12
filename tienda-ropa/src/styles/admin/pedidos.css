@@ -1,51 +1,34 @@
-/* Pasos de estado */
+/* Pasos de estado: círculo + texto en línea, unidos por un guion (bajan de renglón si no entran) */
 .pasos-estado {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 12px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .pasos-estado__paso {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-/* línea que une cada paso con el siguiente */
 .pasos-estado__paso:not(:last-child)::after {
     content: '';
-    position: absolute;
-    top: 17px;
-    left: 44px;
-    right: 8px;
+    width: 28px;
     height: 1px;
+    margin-left: 2px;
     background: var(--color-borde-campo);
 }
 
-.pasos-estado__paso--hecho:not(:last-child)::after {
+.pasos-estado__paso--hecho::after {
     background: var(--color-velvet);
 }
 
-.pasos-estado__paso>button,
-.pasos-estado__paso {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-}
-
-.pasos-estado__paso>button {
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
 .pasos-estado__punto {
+    flex: none;
     width: 34px;
     height: 34px;
     display: flex;
@@ -53,17 +36,11 @@
     justify-content: center;
     border: 1px solid var(--color-borde-campo);
     border-radius: 50%;
-    background: var(--color-fondo);
     font-size: var(--texto-sm);
     color: var(--color-texto-suave);
-    transition: background var(--rapida), border-color var(--rapida);
 }
 
-.pasos-estado__paso--hecho .pasos-estado__punto {
-    border-color: var(--color-velvet);
-    color: var(--color-velvet);
-}
-
+.pasos-estado__paso--hecho .pasos-estado__punto,
 .pasos-estado__paso--actual .pasos-estado__punto {
     border-color: var(--color-velvet);
     background: var(--color-velvet);
@@ -73,50 +50,44 @@
 .pasos-estado__texto {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding-right: 12px;
-    font-size: var(--texto-sm);
+    font-size: var(--texto-base);
     color: var(--color-texto-suave);
-}
-
-.pasos-estado__paso--actual .pasos-estado__texto,
-.pasos-estado__paso--hecho .pasos-estado__texto {
-    color: var(--color-texto);
+    white-space: nowrap;
 }
 
 .pasos-estado__paso--actual .pasos-estado__texto {
-    font-weight: 500;
+    color: var(--color-velvet);
 }
 
 .pasos-estado__texto small {
     font-size: 12px;
-    font-weight: 400;
     color: var(--color-texto-suave);
 }
 
-.pasos-estado__paso>button:hover .pasos-estado__punto {
-    border-color: var(--color-velvet);
+.pasos-estado--cancelado .pasos-estado__paso {
+    opacity: 0.5;
 }
 
 /* En celular: lista vertical */
 @media (max-width: 640px) {
     .pasos-estado {
-        grid-auto-flow: row;
-        gap: 18px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
     }
 
-    .pasos-estado__paso>button,
     .pasos-estado__paso {
-        flex-direction: row;
-        align-items: center;
+        position: relative;
+        padding-bottom: 14px;
     }
 
     .pasos-estado__paso:not(:last-child)::after {
-        top: 38px;
+        position: absolute;
+        top: 34px;
         left: 17px;
-        right: auto;
         width: 1px;
         height: 14px;
+        margin: 0;
     }
 }
 
@@ -175,7 +146,7 @@
     }
 }
 
-/* Historial */
+/* Historial: fecha | qué pasó | quién */
 .historial {
     margin: 0;
     padding: 0;
@@ -183,46 +154,37 @@
 }
 
 .historial__evento {
-    position: relative;
-    display: flex;
-    gap: 16px;
-    padding-bottom: 22px;
-}
-
-.historial__evento:last-child {
-    padding-bottom: 0;
-}
-
-.historial__evento:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: 14px;
-    bottom: 0;
-    left: 4px;
-    width: 1px;
-    background: var(--color-borde-campo);
-}
-
-.historial__punto {
-    flex: none;
-    width: 9px;
-    height: 9px;
-    margin-top: 6px;
-    border-radius: 50%;
-    background: var(--color-borde-campo);
-}
-
-.historial__evento--ultimo .historial__punto {
-    background: var(--color-velvet);
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    align-items: baseline;
+    gap: 4px 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-linea);
 }
 
 .historial p {
     margin: 0;
 }
 
-.historial__meta {
-    font-size: 12px;
+.historial__fecha,
+.historial__autor {
+    font-size: var(--texto-sm);
     color: var(--color-texto-suave);
+}
+
+.historial__autor {
+    text-align: right;
+}
+
+@media (max-width: 640px) {
+    .historial__evento {
+        grid-template-columns: 1fr auto;
+    }
+
+    .historial__texto {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
 }
 
 /* Nota interna */

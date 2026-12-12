@@ -1,0 +1,24 @@
+/* Lista de productos del panel (/admin/productos) */
+.productos-admin__metricas {
+    margin-bottom: 32px;
+}
+
+.productos-admin .tarjeta-metrica {
+    min-height: 140px;
+}
+
+.productos-admin__oferta {
+    color: var(--color-velvet);
+}
+
+.productos-admin .tabla-admin table {
+    min-width: 960px;
+}
+
+/* Casillas de la tabla */
+.casilla-tabla {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-velvet);
+    cursor: pointer;
+}

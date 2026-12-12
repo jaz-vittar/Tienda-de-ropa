@@ -1,124 +1,147 @@
-/* Ficha de cliente */
+/* Ficha de cliente (panel lateral de /admin/clientes) */
 .ficha-cliente {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px;
     padding: 40px;
     background: var(--color-superficie);
 }
 
-.ficha-cliente__persona {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 24px;
+.ficha-cliente p {
+    margin: 0;
 }
 
-.ficha-cliente__persona>div:nth-child(2) {
-    flex: 1;
-    min-width: 220px;
+.ficha-cliente__persona {
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
 .ficha-cliente__nombre {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+    font-size: clamp(26px, 2.6vw, 34px);
 }
 
-.ficha-cliente__nombre h2 {
-    font-size: clamp(30px, 3.5vw, 42px);
-}
-
-.ficha-cliente__persona p {
-    margin: 4px 0 0;
+.ficha-cliente__desde {
+    color: var(--color-texto-suave);
 }
 
 .ficha-cliente__contacto {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin: 16px 0 0;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .ficha-cliente__contacto li {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: var(--texto-sm);
+    gap: 12px;
+    overflow-wrap: anywhere;
 }
 
 .ficha-cliente__contacto svg {
-    color: var(--color-texto-suave);
+    flex: none;
+    color: var(--color-velvet);
 }
 
-.ficha-cliente__acciones {
-    display: flex;
-    gap: 12px;
+.ficha-cliente__contacto a:hover {
+    color: var(--color-velvet);
 }
 
 .ficha-cliente__numeros {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1px;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
     margin: 0;
-    border: 1px solid var(--color-borde-campo);
-    background: var(--color-borde-campo);
 }
 
 .ficha-cliente__numeros div {
-    padding: 20px 24px;
+    padding: 20px;
     background: var(--color-fondo);
 }
 
 .ficha-cliente__numeros dt {
-    font-weight: 400;
+    margin-bottom: 6px;
     color: var(--color-texto-suave);
 }
 
 .ficha-cliente__numeros dd {
-    margin: 6px 0 0;
+    margin: 0;
     font-family: var(--fuente-titulos);
-    font-size: 30px;
-    line-height: 1.1;
+    font-size: clamp(22px, 1.9vw, 28px);
+    white-space: nowrap;
+}
+
+.ficha-cliente__rotulo {
+    margin: 0 0 12px;
+    font-weight: 400;
+}
+
+.ficha-cliente__vacio {
+    color: var(--color-texto-suave);
+}
+
+.ficha-cliente__pedidos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ficha-cliente__pedidos li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-linea);
+}
+
+.ficha-cliente__pedidos a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--rapida);
+}
+
+.ficha-cliente__pedidos a:hover {
+    text-decoration-color: currentColor;
 }
 
 @media (max-width: 640px) {
     .ficha-cliente {
         padding: 24px 20px;
     }
+
+    .ficha-cliente .avatar--lg {
+        width: 64px;
+        height: 64px;
+        font-size: 24px;
+    }
+
+    .ficha-cliente__pedidos li {
+        grid-template-columns: 1fr auto;
+    }
+
+    .ficha-cliente__pedidos .estado {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
 }
 
 /* Cupones */
 .grilla-cupones {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 24px;
 }
 
 .tarjeta-cupon {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 28px;
     border: 1px solid var(--color-borde-campo);
     background: var(--color-fondo);
-    transition: border-color var(--rapida);
-}
-
-.tarjeta-cupon:hover {
-    border-color: var(--color-texto-suave);
-}
-
-.tarjeta-cupon--apagado {
-    background: var(--color-superficie);
-}
-
-.tarjeta-cupon--apagado .tarjeta-cupon__descuento,
-.tarjeta-cupon--apagado .tarjeta-cupon__codigo span:first-child {
-    color: var(--color-texto-suave);
 }
 
 .tarjeta-cupon p {
@@ -127,186 +150,208 @@
 
 .tarjeta-cupon__cabecera {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-}
-
-.tarjeta-cupon__descuento {
-    font-family: var(--fuente-titulos);
-    font-size: 38px;
-    line-height: 1;
-    color: var(--color-velvet);
+    gap: 16px;
+    padding: 26px 24px 22px;
+    border-bottom: 1px dashed var(--color-borde-campo);
 }
 
 .tarjeta-cupon__codigo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    border: 1px dashed var(--color-texto-suave);
-    background: transparent;
-    color: var(--color-texto);
+    margin: 0;
     font-family: var(--fuente-etiquetas);
-    letter-spacing: var(--tracking-etiqueta);
-    text-align: left;
-    transition: border-color var(--rapida);
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    overflow-wrap: anywhere;
 }
 
-.tarjeta-cupon__codigo:hover {
-    border-color: var(--color-velvet);
+.tarjeta-cupon__valor {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(30px, 2.6vw, 38px);
+    line-height: 1;
+    color: var(--color-velvet);
+    white-space: nowrap;
 }
 
-.tarjeta-cupon__copiar {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: var(--fuente-texto);
-    font-size: 12px;
-    letter-spacing: 0;
-    color: var(--color-texto-suave);
+.tarjeta-cupon__cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 24px 24px;
 }
 
-.tarjeta-cupon__descripcion {
+.tarjeta-cupon__condiciones {
     font-size: var(--texto-sm);
     color: var(--color-texto-suave);
 }
 
 .tarjeta-cupon__usos {
-    margin-top: auto;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.tarjeta-cupon__usos-texto {
-    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    font-size: 12px;
-    color: var(--color-texto-suave);
 }
 
-.tarjeta-cupon__barra {
-    height: 4px;
-    border-radius: var(--radio-pill);
-    background: var(--color-superficie);
-    overflow: hidden;
-}
-
-.tarjeta-cupon--apagado .tarjeta-cupon__barra {
-    background: var(--color-linea);
-}
-
-.tarjeta-cupon__barra span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--color-velvet);
+.tarjeta-cupon__usos strong {
+    font-weight: 500;
 }
 
 .tarjeta-cupon__acciones {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 14px;
-    border-top: 1px solid var(--color-linea);
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 6px;
 }
 
-/* Devoluciones */
-.tarjeta-devolucion {
+/* Vencido o inactivo: todo más apagado */
+.tarjeta-cupon--apagado .tarjeta-cupon__codigo,
+.tarjeta-cupon--apagado .tarjeta-cupon__descripcion,
+.tarjeta-cupon--apagado .tarjeta-cupon__usos p,
+.tarjeta-cupon--apagado .btn {
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon--apagado .tarjeta-cupon__valor {
+    color: #9B6B76;
+}
+
+.tarjeta-cupon--apagado .btn {
+    border-color: var(--color-borde-campo);
+}
+
+.tarjeta-cupon--apagado .btn:hover {
+    color: var(--color-fondo);
+}
+
+/* Formulario del cupón (en el modal) */
+.form-cupon {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 16px;
+}
+
+.form-cupon__ancho {
+    grid-column: 1 / -1;
+}
+
+.form-cupon .campo {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .form-cupon {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Devoluciones: una fila por solicitud */
+.lista-devoluciones {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 28px 32px;
-    border: 1px solid var(--color-borde-campo);
-    background: var(--color-fondo);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tarjeta-devolucion {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    background: var(--color-superficie);
 }
 
 .tarjeta-devolucion p {
     margin: 0;
 }
 
-.tarjeta-devolucion__cabecera {
+.tarjeta-devolucion__foto {
+    width: 72px;
+}
+
+.tarjeta-devolucion__info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tarjeta-devolucion__titulo {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
+    align-items: center;
     gap: 12px;
 }
 
 .tarjeta-devolucion__numero {
-    color: var(--color-velvet);
+    margin: 0;
+    font-family: var(--fuente-etiquetas);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
 }
 
 .tarjeta-devolucion__cliente {
-    margin: 4px 0 2px;
-    font-size: 26px;
+    font-size: var(--texto-lg);
 }
 
-.tarjeta-devolucion__meta,
-.tarjeta-devolucion__detalle {
+.tarjeta-devolucion__cliente a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tarjeta-devolucion__cliente a:hover {
+    color: var(--color-velvet);
+}
+
+.tarjeta-devolucion__motivo {
     font-size: var(--texto-sm);
     color: var(--color-texto-suave);
 }
 
-.tarjeta-devolucion__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.tarjeta-devolucion__productos {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.tarjeta-devolucion__productos li {
-    display: grid;
-    grid-template-columns: 48px 1fr;
-    align-items: center;
-    gap: 14px;
-}
-
-.tarjeta-devolucion__motivo {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 18px;
-    background: var(--color-superficie);
-}
-
-.tarjeta-devolucion__motivo .etiqueta {
-    color: var(--color-texto-suave);
-}
-
-.tarjeta-devolucion__pie {
+.tarjeta-devolucion__lado {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.tarjeta-devolucion__monto {
-    font-family: var(--fuente-titulos);
-    font-size: 26px;
+    justify-content: flex-end;
+    gap: 16px 28px;
 }
 
 .tarjeta-devolucion__acciones {
-    margin-left: auto;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 1100px) {
+    .tarjeta-devolucion {
+        grid-template-columns: 72px minmax(0, 1fr);
+    }
+
+    .tarjeta-devolucion__lado {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
 }
 
 @media (max-width: 640px) {
     .tarjeta-devolucion {
-        padding: 22px 20px;
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .tarjeta-devolucion__foto {
+        width: 56px;
+    }
+
+    .tarjeta-devolucion__acciones,
+    .tarjeta-devolucion__acciones .btn {
+        width: 100%;
     }
 }

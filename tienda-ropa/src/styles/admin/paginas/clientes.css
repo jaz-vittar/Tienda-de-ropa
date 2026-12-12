@@ -1,0 +1,44 @@
+/* Clientes del panel (/admin/clientes): tabla + ficha al costado */
+.clientes-admin__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.clientes-admin__lista {
+    min-width: 0;
+}
+
+.clientes-admin .tabla-admin table {
+    min-width: 560px;
+}
+
+.clientes-admin__total {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tabla-admin__fila--elegida > * {
+    background: rgba(27, 42, 61, 0.04);
+}
+
+.tabla-admin__fila--elegida > :first-child {
+    box-shadow: inset 2px 0 0 var(--color-velvet);
+}
+
+.clientes-admin__ficha {
+    position: sticky;
+    top: 24px;
+    scroll-margin-top: 100px;
+}
+
+@media (max-width: 1100px) {
+    .clientes-admin__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .clientes-admin__ficha {
+        position: static;
+    }
+}

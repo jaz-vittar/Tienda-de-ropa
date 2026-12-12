@@ -1,0 +1,35 @@
+/* Categorías del panel (/admin/categorias) */
+.categorias-admin__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.categorias-admin__arbol.seccion-admin {
+    padding: 24px;
+    gap: 16px;
+}
+
+.categorias-admin__nota {
+    margin: 0;
+    padding-left: 12px;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.categorias-admin__form {
+    scroll-margin-top: 100px;
+}
+
+@media (max-width: 1100px) {
+    .categorias-admin__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .categorias-admin__arbol.seccion-admin {
+        padding: 12px;
+    }
+}

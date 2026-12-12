@@ -1,9 +1,14 @@
+import { Link } from 'react-router-dom';
+import { Dropdown } from 'react-bootstrap';
 import Icono from '../ui/Icono';
 import BuscadorPill from '../ui/BuscadorPill';
 import '../../styles/admin/layout-admin.css';
 
-// Buscador general + Ver tienda + campanita
-export default function TopbarAdmin({ onBuscar, onAbrirMenu, onNotificaciones, notificaciones = 0, urlTienda = '/' }) {
+// Buscador general + Ver tienda + campanita con los avisos
+// notificaciones: [{ id, texto, detalle, to, nueva }]
+export default function TopbarAdmin({ onBuscar, onAbrirMenu, notificaciones = [], urlTienda = '/' }) {
+    const nuevas = notificaciones.filter((n) => n.nueva).length;
+
     return (
         <header className="topbar-admin">
             <button type="button" className="icono topbar-admin__menu" onClick={onAbrirMenu} aria-label="Abrir menú">
@@ -15,15 +20,30 @@ export default function TopbarAdmin({ onBuscar, onAbrirMenu, onNotificaciones, n
                     <Icono nombre="ojo" tamanio={16} />
                     <span className="topbar-admin__texto">Ver tienda</span>
                 </a>
-                <button
-                    type="button"
-                    className="icono topbar-admin__campana"
-                    onClick={onNotificaciones}
-                    aria-label={notificaciones > 0 ? `Notificaciones, ${notificaciones} sin leer` : 'Notificaciones'}
-                >
-                    <Icono nombre="campana" />
-                    {notificaciones > 0 && <span className="topbar-admin__punto" aria-hidden="true" />}
-                </button>
+                <Dropdown align="end">
+                    <Dropdown.Toggle
+                        as="button"
+                        type="button"
+                        className="icono topbar-admin__campana"
+                        aria-label={nuevas > 0 ? `Notificaciones, ${nuevas} sin leer` : 'Notificaciones'}
+                    >
+                        <Icono nombre="campana" />
+                        {nuevas > 0 && <span className="topbar-admin__punto" aria-hidden="true" />}
+                    </Dropdown.Toggle>
+                    <Dropdown.Menu className="topbar-admin__avisos">
+                        <Dropdown.Header className="etiqueta">Avisos</Dropdown.Header>
+                        {notificaciones.length === 0 && <p className="topbar-admin__sin-avisos">No hay avisos nuevos.</p>}
+                        {notificaciones.map((n) => (
+                            <Dropdown.Item as={Link} key={n.id} to={n.to} className="topbar-admin__aviso">
+                                {n.nueva && <span className="topbar-admin__nuevo" aria-label="Nuevo" />}
+                                <span>
+                                    <span className="topbar-admin__aviso-texto">{n.texto}</span>
+                                    {n.detalle && <span className="topbar-admin__aviso-detalle">{n.detalle}</span>}
+                                </span>
+                            </Dropdown.Item>
+                        ))}
+                    </Dropdown.Menu>
+                </Dropdown>
             </div>
         </header>
     );

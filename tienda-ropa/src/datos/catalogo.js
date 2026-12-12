@@ -88,3 +88,13 @@ export function productosDeCategoria(clave) {
 }
 
 export const buscarPorSlug = (slug) => productos.find((pr) => pr.slug === slug);
+
+// Unidades de un talle. Si el producto no trae "stock", se arma un número fijo
+// a partir del nombre (siempre da lo mismo, así la tienda y el panel coinciden).
+export function stockDeTalle(producto, talle) {
+    if (producto.stock?.[talle] != null) return producto.stock[talle];
+    if (producto.sinStock) return 0;
+    if (producto.ultimasUnidades) return 2;
+    const semilla = [...`${producto.slug}${talle}`].reduce((suma, letra) => suma + letra.charCodeAt(0), 0);
+    return [0, 3, 5, 8, 12][semilla % 5];
+}

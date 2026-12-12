@@ -1,3 +1,235 @@
+/* Estructura del panel */
+.layout-admin {
+    display: flex;
+    min-height: 100vh;
+}
+
+.layout-admin__principal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-admin__contenido {
+    flex: 1;
+    padding: 48px var(--espacio-lg) 80px;
+}
+
+@media (max-width: 640px) {
+    .layout-admin__contenido {
+        padding: 32px 16px 64px;
+    }
+}
+
+/* Avisos de la campanita */
+.topbar-admin__campana::after {
+    display: none; /* sin la flechita de Bootstrap */
+}
+
+.topbar-admin__avisos {
+    width: 320px;
+    padding: 8px 0;
+}
+
+.topbar-admin__avisos .dropdown-header {
+    color: var(--color-texto-suave);
+}
+
+.topbar-admin__sin-avisos {
+    margin: 0;
+    padding: 10px 18px;
+    color: var(--color-texto-suave);
+}
+
+.topbar-admin__aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    white-space: normal;
+}
+
+.topbar-admin__aviso > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.topbar-admin__nuevo {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--color-velvet);
+}
+
+.topbar-admin__aviso:not(:has(.topbar-admin__nuevo)) {
+    padding-left: 36px;
+}
+
+.topbar-admin__aviso-texto {
+    color: var(--color-texto);
+}
+
+.topbar-admin__aviso-detalle {
+    color: var(--color-texto-suave);
+    font-size: var(--texto-xs);
+}
+
+/* Fila de filtros arriba de las tablas (buscador + selects + chips) */
+.filtros-admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.filtros-admin .buscador-pill {
+    flex: 1 1 320px;
+}
+
+.filtros-admin__select {
+    flex: 0 1 280px;
+}
+
+.filtros-admin__select .campo {
+    margin: 0;
+}
+
+.filtros-admin__select .input {
+    border-radius: var(--radio-pill);
+}
+
+.chips-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.chips-admin .chip span {
+    margin-left: 8px;
+    opacity: 0.7;
+}
+
+/* Pie de tabla: "Mostrando 10 de 33" + paginación */
+.pie-tabla {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-sm);
+}
+
+.pie-tabla p {
+    margin: 0;
+}
+
+/* Ventanas (modal) del panel */
+.modal-admin .modal-content {
+    border: 0;
+    border-radius: 0;
+    background: var(--color-fondo);
+}
+
+.modal-admin__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--color-linea);
+}
+
+.modal-admin__titulo {
+    margin: 0;
+    font-size: var(--titulo-sm);
+}
+
+.modal-admin__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+}
+
+.modal-admin__cuerpo > p {
+    margin: 0;
+    color: var(--color-texto-suave);
+    line-height: 1.6;
+}
+
+.modal-admin__cuerpo .campo {
+    margin: 0;
+}
+
+.modal-admin__fila {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.modal-admin__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 28px 28px;
+}
+
+/* botón que va solo a la izquierda (Eliminar) */
+.modal-admin__izquierda {
+    margin-right: auto;
+    color: var(--color-velvet);
+}
+
+@media (max-width: 640px) {
+    .modal-admin__fila {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Filas apagadas (productos inactivos, usuarios dados de baja) */
+.tabla-admin__fila--apagada > * {
+    color: var(--color-texto-suave);
+}
+
+.tabla-admin__fila--apagada .imagen-producto,
+.tabla-admin__fila--apagada .avatar {
+    opacity: 0.55;
+}
+
+/* Barra de acciones sobre lo seleccionado */
+.seleccion-admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 20px;
+    background: var(--color-deep);
+    color: var(--color-fondo);
+}
+
+.seleccion-admin p {
+    margin: 0 auto 0 0;
+}
+
+.seleccion-admin .btn {
+    border-color: var(--color-fondo);
+    color: var(--color-fondo);
+}
+
+.seleccion-admin .btn:hover {
+    background: var(--color-fondo);
+    color: var(--color-texto);
+}
+
 /* Sidebar */
 .sidebar-admin {
     flex: none;

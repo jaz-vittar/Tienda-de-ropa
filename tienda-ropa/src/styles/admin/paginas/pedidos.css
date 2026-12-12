@@ -1,0 +1,190 @@
+/* Pedidos del panel: listado (/admin/pedidos) y detalle (/admin/pedidos/:numero) */
+
+/* Listado */
+.pedidos-admin__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.pedidos-admin__chips .chip {
+    min-height: 44px;
+    padding: 0 16px;
+}
+
+.pedidos-admin__cuenta {
+    margin-left: 4px;
+    opacity: 0.7;
+}
+
+.pedidos-admin__fecha {
+    position: relative;
+    flex: 0 1 240px;
+    display: flex;
+    align-items: center;
+}
+
+.pedidos-admin__desde {
+    position: absolute;
+    left: 20px;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+    pointer-events: none;
+}
+
+.pedidos-admin__fecha .input {
+    width: 100%;
+    padding-left: 76px;
+    border-radius: var(--radio-pill);
+    background: var(--color-blanco);
+}
+
+.pedidos-admin__numero {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.pedidos-admin .tabla-admin table {
+    min-width: 1000px;
+}
+
+.pedidos-admin .tabla-admin td {
+    white-space: nowrap;
+}
+
+/* Detalle */
+.detalle-pedido-admin .encabezado-pagina__seccion a {
+    color: inherit;
+}
+
+.detalle-pedido-admin .encabezado-pagina__seccion a:hover {
+    text-decoration: underline;
+}
+
+.detalle-pedido-admin__cancelar {
+    color: var(--color-velvet);
+}
+
+.detalle-pedido-admin__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.detalle-pedido-admin__principal,
+.detalle-pedido-admin__lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.detalle-pedido-admin__avanzar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--color-fondo);
+}
+
+.detalle-pedido-admin__nota {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.detalle-pedido-admin__seguimiento {
+    flex: 1 1 220px;
+    margin: 0;
+}
+
+.detalle-pedido-admin__seguimiento .input {
+    background: var(--color-blanco);
+}
+
+.detalle-pedido-admin__lineas {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-linea);
+}
+
+.detalle-pedido-admin__totales {
+    width: min(100%, 340px);
+    margin: 8px 0 0 auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-borde-campo);
+}
+
+.detalle-pedido-admin__totales div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+}
+
+.detalle-pedido-admin__totales dt,
+.detalle-pedido-admin__totales dd {
+    margin: 0;
+    font-weight: 400;
+}
+
+.detalle-pedido-admin__total {
+    margin-top: 6px;
+    font-size: 20px;
+}
+
+.detalle-pedido-admin__total dt,
+.detalle-pedido-admin__total dd {
+    font-weight: 500 !important;
+}
+
+.detalle-pedido-admin__lateral .tarjeta-info__cuerpo a {
+    margin-top: 8px;
+    color: var(--color-velvet);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.detalle-pedido-admin__lateral .estado {
+    margin-top: 6px;
+}
+
+@media (max-width: 1100px) {
+    .detalle-pedido-admin__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Remito impreso: solo el pedido, sin menú ni botones */
+@media print {
+    .sidebar-admin,
+    .topbar-admin,
+    .encabezado-pagina__acciones,
+    .detalle-pedido-admin__avanzar,
+    .detalle-pedido-admin__nota,
+    .nota-interna,
+    .detalle-pedido-admin__lateral a,
+    .notificaciones {
+        display: none !important;
+    }
+
+    .layout-admin__principal {
+        margin: 0 !important;
+    }
+
+    .detalle-pedido-admin__grilla {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .seccion-admin,
+    .tarjeta-info {
+        padding: 16px;
+        background: none;
+        border: 1px solid #ccc;
+    }
+}

@@ -1,28 +1,23 @@
+import Cantidad from '../ui/Cantidad';
 import { claveVariante } from '../../utils/formato';
-import '../../styles/admin/tablas.css';
 import '../../styles/admin/productos-categorias.css';
 
-// Stock por color × talle.
+// Stock por color × talle: cada celda tiene − n + y el SKU de la variante abajo.
 // colores: [{ nombre, hex }]   talles: ['XS', 'S', ...]
-// stock: { 'Arena|XS': 3 } (armá la clave con claveVariante de utils/formato)
-// onCambiar(color, talle, cantidad)   stockBajo: hasta cuántas unidades se marca en amarillo
-
-export default function MatrizVariantes({ colores, talles, stock, onCambiar, stockBajo = 2 }) {
+// stock: { 'Marfil|XS': 3 } (clave armada con claveVariante de utils/formato)
+// onCambiar(color, talle, cantidad)   sku(color, talle): texto chico de cada celda
+// stockBajo: hasta cuántas unidades la celda se pinta rosada
+export default function MatrizVariantes({ colores, talles, stock, onCambiar, sku, stockBajo = 3 }) {
     const valor = (color, talle) => stock[claveVariante(color, talle)] ?? 0;
-    const totalColor = (color) => talles.reduce((suma, t) => suma + valor(color, t), 0);
-    const total = colores.reduce((suma, c) => suma + totalColor(c.nombre), 0);
-
-    const tono = (n) => (n === 0 ? 'matriz__input--cero' : n <= stockBajo ? 'matriz__input--bajo' : '');
 
     return (
-        <div className="tabla-admin matriz">
+        <div className="matriz">
             <table>
                 <caption className="visually-hidden">Stock por color y talle</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Color</th>
-                        {talles.map((t) => <th key={t} scope="col" className="tabla-admin__celda--centro">{t}</th>)}
-                        <th scope="col" className="tabla-admin__celda--der">Total</th>
+                        <th scope="col" className="matriz__esquina">Color / talle</th>
+                        {talles.map((t) => <th key={t} scope="col">{t}</th>)}
                     </tr>
                 </thead>
                 <tbody>
@@ -37,29 +32,22 @@ export default function MatrizVariantes({ colores, talles, stock, onCambiar, sto
                             {talles.map((talle) => {
                                 const n = valor(color.nombre, talle);
                                 return (
-                                    <td key={talle} className="tabla-admin__celda--centro">
-                                        <input
-                                            type="number"
-                                            min={0}
-                                            inputMode="numeric"
-                                            className={`input input--chico matriz__input ${tono(n)}`}
-                                            value={n}
-                                            onChange={(e) => onCambiar?.(color.nombre, talle, Math.max(0, parseInt(e.target.value, 10) || 0))}
-                                            aria-label={`Stock ${color.nombre} talle ${talle}`}
-                                        />
+                                    <td key={talle}>
+                                        <div className={`matriz__celda ${n <= stockBajo ? 'matriz__celda--bajo' : ''}`}>
+                                            <Cantidad
+                                                variante="plano"
+                                                valor={n}
+                                                onCambiar={(cantidad) => onCambiar?.(color.nombre, talle, cantidad)}
+                                                etiqueta={`Stock ${color.nombre} talle ${talle}`}
+                                            />
+                                            {sku && <span className="matriz__sku">{sku(color.nombre, talle)}</span>}
+                                        </div>
                                     </td>
                                 );
                             })}
-                            <td className="tabla-admin__celda--der matriz__total">{totalColor(color.nombre)}</td>
                         </tr>
                     ))}
                 </tbody>
-                <tfoot>
-                    <tr>
-                        <th scope="row" colSpan={talles.length + 1}>Stock total</th>
-                        <td className="tabla-admin__celda--der matriz__total">{total} u.</td>
-                    </tr>
-                </tfoot>
             </table>
         </div>
     );
