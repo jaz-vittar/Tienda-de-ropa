@@ -1,0 +1,31 @@
+/* Usuarios y roles (/admin/usuarios) */
+.usuarios-admin .tabla-admin table {
+    min-width: 760px;
+}
+
+.usuarios-admin__rol {
+    width: 160px;
+}
+
+.usuarios-admin__rol .campo {
+    margin: 0;
+}
+
+.usuarios-admin__rol .input {
+    min-height: 44px;
+    border-radius: var(--radio-pill);
+    background: var(--color-blanco);
+}
+
+.usuarios-admin__vos {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.usuarios-admin__permisos {
+    margin-top: 32px;
+}
+
+.usuarios-admin__permisos .tabla-admin {
+    background: var(--color-blanco);
+}

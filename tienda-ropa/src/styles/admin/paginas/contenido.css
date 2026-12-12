@@ -1,0 +1,64 @@
+/* Contenido del inicio (/admin/contenido) */
+.contenido-admin__nota {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.contenido-admin__guardar {
+    align-self: flex-end;
+}
+
+.contenido-admin__slider {
+    margin-top: 48px;
+}
+
+.contenido-admin__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+}
+
+.contenido-admin__cabecera h2 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 38px);
+}
+
+/* Imagen del banner en el modal */
+.contenido-admin__imagen {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.contenido-admin__imagen > div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.contenido-admin__miniatura {
+    flex: none;
+    width: 200px;
+}
+
+.contenido-admin__miniatura img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+@media (max-width: 640px) {
+    .contenido-admin__imagen {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .contenido-admin__miniatura {
+        width: 100%;
+    }
+}

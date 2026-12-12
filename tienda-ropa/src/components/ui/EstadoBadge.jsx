@@ -24,6 +24,7 @@ const tonos = {
     inactivo: 'neutro',
     inactiva: 'neutro',
     vencido: 'neutro',
+    oculto: 'neutro',
     rechazada: 'neutro',
     'sin stock': 'neutro',
 };

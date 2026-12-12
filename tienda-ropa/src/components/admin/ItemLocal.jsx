@@ -1,42 +1,23 @@
 import Icono from '../ui/Icono';
-import Interruptor from '../ui/Interruptor';
+import EstadoBadge from '../ui/EstadoBadge';
 import '../../styles/admin/contenido-configuracion.css';
 
-// Local / punto de retiro en Configuración.
-// local: { nombre, direccion, horario, telefono, retiro: true, activo: true }
-export default function ItemLocal({ local, onCambiarActivo, onEditar, onEliminar }) {
-    const { nombre, direccion, horario, telefono, retiro, activo } = local;
+// Local para retiro en Configuración: pin, nombre, "dirección · horario", estado y editar.
+// local: { nombre, direccion, horario, activo }
+export default function ItemLocal({ local, onEditar }) {
+    const { nombre, direccion, horario, activo } = local;
 
     return (
         <article className={`item-local ${activo ? '' : 'item-local--inactivo'}`}>
-            <span className="item-local__icono" aria-hidden="true">
-                <Icono nombre="local" />
-            </span>
+            <Icono nombre="pin" tamanio={20} className="item-local__icono" />
             <div className="item-local__info">
-                <h3 className="item-local__nombre">
-                    {nombre}
-                    {retiro && <span className="item-local__retiro">Retiro en local</span>}
-                </h3>
-                <p>{direccion}</p>
-                {(horario || telefono) && (
-                    <p className="item-local__extra">{[horario, telefono].filter(Boolean).join(' · ')}</p>
-                )}
+                <h3 className="item-local__nombre">{nombre}</h3>
+                <p>{[direccion, horario].filter(Boolean).join(' · ')}</p>
             </div>
-            <div className="item-local__acciones">
-                {onCambiarActivo && (
-                    <Interruptor activo={activo} onCambiar={onCambiarActivo} etiqueta={`${nombre} activo`} ocultarEtiqueta />
-                )}
-                {onEditar && (
-                    <button type="button" className="icono icono--chico" onClick={onEditar} aria-label={`Editar ${nombre}`}>
-                        <Icono nombre="editar" tamanio={16} />
-                    </button>
-                )}
-                {onEliminar && (
-                    <button type="button" className="icono icono--chico icono--peligro" onClick={onEliminar} aria-label={`Eliminar ${nombre}`}>
-                        <Icono nombre="papelera" tamanio={16} />
-                    </button>
-                )}
-            </div>
+            <EstadoBadge estado={activo ? 'Activo' : 'Inactivo'} />
+            <button type="button" className="icono icono--chico" onClick={onEditar} aria-label={`Editar local ${nombre}`}>
+                <Icono nombre="editar" tamanio={16} />
+            </button>
         </article>
     );
 }

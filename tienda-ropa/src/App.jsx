@@ -25,6 +25,9 @@ import DetallePedidoAdmin from './pages/admin/DetallePedidoAdmin'
 import Clientes from './pages/admin/Clientes'
 import Cupones from './pages/admin/Cupones'
 import Devoluciones from './pages/admin/Devoluciones'
+import Contenido from './pages/admin/Contenido'
+import Configuracion from './pages/admin/Configuracion'
+import Usuarios from './pages/admin/Usuarios'
 import MiCuenta from './pages/tienda/cuenta/MiCuenta'
 import MisPedidos from './pages/tienda/cuenta/MisPedidos'
 import DetallePedido from './pages/tienda/cuenta/DetallePedido'
@@ -103,6 +106,9 @@ function App() {
           <Route path="clientes" element={<Clientes />} />
           <Route path="cupones" element={<Cupones />} />
           <Route path="devoluciones" element={<Devoluciones />} />
+          <Route path="contenido" element={<Contenido />} />
+          <Route path="configuracion" element={<Configuracion />} />
+          <Route path="usuarios" element={<Usuarios />} />
           <Route path="*" element={<NoEncontradaAdmin />} />
         </Route>
 

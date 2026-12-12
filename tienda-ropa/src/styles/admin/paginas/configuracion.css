@@ -1,0 +1,106 @@
+/* Configuración del panel (/admin/configuracion) */
+.configuracion-admin__bloques {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.configuracion-admin .seccion-admin .input {
+    background: var(--color-blanco);
+}
+
+.configuracion-admin__par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+}
+
+.configuracion-admin__par .campo {
+    margin: 0;
+}
+
+.configuracion-admin__agregar {
+    align-self: flex-start;
+}
+
+/* Tabla de zonas: los valores se editan en la misma celda */
+.configuracion-admin__zonas {
+    background: var(--color-blanco);
+}
+
+.configuracion-admin__zonas table {
+    min-width: 620px;
+}
+
+.configuracion-admin__zonas th:first-child {
+    width: 34%;
+}
+
+.configuracion-admin__zonas td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.celda-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 8px;
+    margin-left: -8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    transition: border-color var(--rapida);
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.celda-input::-webkit-inner-spin-button,
+.celda-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.celda-input:hover {
+    border-color: var(--color-linea);
+}
+
+.celda-input:focus {
+    outline: none;
+    border-color: var(--color-velvet);
+}
+
+.celda-input__con-signo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.celda-input__con-signo .celda-input {
+    margin-left: 0;
+    padding-left: 4px;
+}
+
+/* Interruptores con texto (pagos, emails) */
+.configuracion-admin__interruptores {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.configuracion-admin__interruptores li {
+    padding: 16px 0;
+    border-top: 1px solid var(--color-linea);
+}
+
+.configuracion-admin__interruptores p {
+    margin: 4px 0 0 64px;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+@media (max-width: 640px) {
+    .configuracion-admin__par {
+        grid-template-columns: 1fr;
+    }
+}
