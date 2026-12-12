@@ -41,6 +41,22 @@
     padding-bottom: 8px;
 }
 
+/* Como tarjetas (cuando no entra): el campo ocupa el lugar que deja el título */
+.configuracion-admin__zonas.tabla-admin--tarjetas {
+    background: transparent;
+}
+
+.configuracion-admin__zonas.tabla-admin--tarjetas tbody tr {
+    background: var(--color-blanco);
+}
+
+.configuracion-admin__zonas.tabla-admin--tarjetas td > .celda-input,
+.configuracion-admin__zonas.tabla-admin--tarjetas td > .celda-input__con-signo {
+    flex: 1 1 auto;
+    max-width: 65%;
+    margin-left: 0;
+}
+
 .celda-input {
     width: 100%;
     min-height: 40px;

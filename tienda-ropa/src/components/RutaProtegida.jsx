@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { useSesion } from '../hooks/useSesion';
 
 // Envuelve rutas que necesitan sesión (en App.jsx):
@@ -9,6 +9,8 @@ import { useSesion } from '../hooks/useSesion';
 export default function RutaProtegida({ roles, sinPermiso, children }) {
     const { usuario } = useSesion();
     const { pathname, search } = useLocation();
+    // Lo que comparte el layout de arriba (ej: los pedidos del panel) sigue llegando a las páginas de adentro
+    const contexto = useOutletContext();
 
     if (!usuario) {
         return <Navigate to="/login" replace state={{ desde: pathname + search }} />;
@@ -18,5 +20,5 @@ export default function RutaProtegida({ roles, sinPermiso, children }) {
         return sinPermiso ?? <Navigate to="/sin-permiso" replace />;
     }
 
-    return children ?? <Outlet />;
+    return children ?? <Outlet context={contexto} />;
 }

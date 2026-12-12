@@ -45,12 +45,33 @@
     white-space: nowrap;
 }
 
+/* 9 columnas: celdas un poco más angostas para que entre como tabla en compus chicas
+   (con menos lugar pasa a tarjetas solo, ver useTablaAngosta) */
 .pedidos-admin .tabla-admin table {
-    min-width: 1000px;
+    min-width: 880px;
+}
+
+.pedidos-admin .tabla-admin:not(.tabla-admin--tarjetas) :is(th, td) {
+    padding-inline: 11px;
+}
+
+.pedidos-admin .tabla-admin:not(.tabla-admin--tarjetas) :is(th, td):first-child {
+    padding-left: 20px;
+}
+
+.pedidos-admin .tabla-admin:not(.tabla-admin--tarjetas) :is(th, td):last-child {
+    padding-right: 20px;
 }
 
 .pedidos-admin .tabla-admin td {
     white-space: nowrap;
+}
+
+/* Fecha (2ª columna: día arriba, hora abajo), Cliente (3ª) y Entrega (7ª) pueden ir en dos renglones:
+   así entra como tabla en una compu de 1280px con el menú abierto.
+   Si se cambia el orden de las columnas en Pedidos.jsx, actualizar estos números. */
+.pedidos-admin .tabla-admin td:is(:nth-child(2), :nth-child(3), :nth-child(7)) {
+    white-space: normal;
 }
 
 /* Detalle */

@@ -362,6 +362,7 @@
 
 .topbar-admin__buscador {
     flex: 0 1 540px;
+    min-width: 0; /* que se achique en pantallas chicas en vez de empujar los botones afuera */
 }
 
 .topbar-admin__acciones {
@@ -408,6 +409,12 @@
 
     .topbar-admin__texto {
         display: none;
+    }
+
+    .topbar-admin__buscador {
+        flex: 1 1 auto;
+        gap: 8px;
+        padding: 0 14px;
     }
 }
 

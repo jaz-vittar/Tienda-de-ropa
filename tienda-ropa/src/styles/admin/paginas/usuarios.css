@@ -1,5 +1,6 @@
 /* Usuarios y roles (/admin/usuarios) */
-.usuarios-admin .tabla-admin table {
+/* Solo la tabla del equipo (la de permisos tiene su propio ancho en tablas.css) */
+.usuarios-admin .tabla-admin:not(.tabla-permisos) table {
     min-width: 760px;
 }
 
@@ -27,5 +28,14 @@
 }
 
 .usuarios-admin__permisos .tabla-admin {
+    background: var(--color-blanco);
+}
+
+/* Permisos como tarjetas: cada tarjeta en blanco sobre el fondo de la sección */
+.usuarios-admin__permisos .tabla-admin--tarjetas {
+    background: transparent;
+}
+
+.usuarios-admin__permisos .tabla-admin--tarjetas tbody tr {
     background: var(--color-blanco);
 }

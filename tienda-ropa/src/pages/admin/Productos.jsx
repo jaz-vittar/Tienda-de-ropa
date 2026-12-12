@@ -110,7 +110,7 @@ export default function Productos() {
 
     const columnas = [
         {
-            clave: 'elegir', ancho: 48,
+            clave: 'elegir', ancho: 48, etiqueta: 'Elegir',
             titulo: <input type="checkbox" className="casilla-tabla" checked={todosElegidos} onChange={alternarTodos} aria-label="Elegir todos los de esta página" />,
             render: (p) => (
                 <input type="checkbox" className="casilla-tabla" checked={elegidos.includes(p.slug)} onChange={() => alternar(p.slug)} onClick={(e) => e.stopPropagation()} aria-label={`Elegir ${p.nombre}`} />

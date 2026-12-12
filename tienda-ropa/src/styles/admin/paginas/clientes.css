@@ -27,6 +27,19 @@
     box-shadow: inset 2px 0 0 var(--color-velvet);
 }
 
+/* Filas como tarjetas (cuando la tabla no entra): se marca la tarjeta entera */
+.clientes-admin .tabla-admin--tarjetas .tabla-admin__fila--elegida {
+    border-color: var(--color-velvet);
+    background: rgba(27, 42, 61, 0.04);
+    box-shadow: inset 3px 0 0 var(--color-velvet);
+}
+
+.clientes-admin .tabla-admin--tarjetas .tabla-admin__fila--elegida > *,
+.clientes-admin .tabla-admin--tarjetas .tabla-admin__fila--elegida > :first-child {
+    background: transparent;
+    box-shadow: none;
+}
+
 .clientes-admin__ficha {
     position: sticky;
     top: 24px;

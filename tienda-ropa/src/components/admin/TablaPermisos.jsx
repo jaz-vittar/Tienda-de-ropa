@@ -1,11 +1,15 @@
 import Icono from '../ui/Icono';
+import { useTablaAngosta } from '../../hooks/useTablaAngosta';
 import '../../styles/admin/tablas.css';
 
 // Qué puede hacer cada rol. roles: ['Dueña', 'Admin', 'Vendedora']
 // permisos: [{ texto: 'Ver pedidos', roles: { Dueña: true, Admin: true, Vendedora: true } }]
+// Si no entra, cada permiso es una tarjeta con un renglón por rol.
 export default function TablaPermisos({ roles, permisos }) {
+    const [ref, angosta] = useTablaAngosta();
+
     return (
-        <div className="tabla-admin tabla-permisos">
+        <div ref={ref} className={`tabla-admin tabla-permisos ${angosta ? 'tabla-admin--tarjetas' : ''}`}>
             <table>
                 <caption className="visually-hidden">Permisos por rol</caption>
                 <thead>
@@ -21,7 +25,7 @@ export default function TablaPermisos({ roles, permisos }) {
                         <tr key={permiso.texto}>
                             <th scope="row">{permiso.texto}</th>
                             {roles.map((rol) => (
-                                <td key={rol} className="tabla-admin__celda--centro">
+                                <td key={rol} className="tabla-admin__celda--centro" data-etiqueta={rol}>
                                     {permiso.roles[rol] ? (
                                         <span className="tabla-permisos__si">
                                             <Icono nombre="check" tamanio={16} grosor={2} />

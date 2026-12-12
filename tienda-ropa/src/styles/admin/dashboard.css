@@ -5,6 +5,29 @@
     gap: 20px;
 }
 
+/* Celulares: dos tarjetas por fila, más compactas (una sola en pantallas muy angostas) */
+@media (max-width: 640px) {
+    .grilla-metricas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .grilla-metricas .tarjeta-metrica {
+        min-height: 0;
+        padding: 18px 16px;
+    }
+
+    .grilla-metricas .tarjeta-metrica__valor {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .grilla-metricas {
+        grid-template-columns: 1fr;
+    }
+}
+
 .tarjeta-metrica {
     min-height: 170px;
     display: flex;

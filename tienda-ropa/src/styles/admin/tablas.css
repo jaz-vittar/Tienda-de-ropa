@@ -1,5 +1,7 @@
 /* Tabla genérica */
 .tabla-admin {
+    /* relative: los textos ocultos (visually-hidden) quedan adentro del scroll y no estiran la página */
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--color-linea);
     background: var(--color-fondo);
@@ -94,6 +96,135 @@
     gap: 2px;
 }
 
+/* ── Tabla como tarjetas ───────────────────────────────────────────
+   Cuando la tabla no entra en su lugar (hooks/useTablaAngosta.js agrega tabla-admin--tarjetas),
+   cada fila es una tarjeta: los títulos de las columnas quedan ocultos y cada dato muestra
+   el suyo a la izquierda (data-etiqueta). Así no hay que deslizar para ver el estado o el total.
+   En tablets entran dos o más tarjetas por fila. */
+.tabla-admin--tarjetas {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+}
+
+.tabla-admin--tarjetas table,
+.tabla-admin--tarjetas tr,
+.tabla-admin--tarjetas td {
+    display: block;
+    width: 100%;
+}
+
+/* !important: algunas páginas le ponen un ancho mínimo a su tabla para pantallas grandes */
+.tabla-admin--tarjetas table {
+    min-width: 0 !important;
+}
+
+.tabla-admin--tarjetas tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 12px;
+}
+
+/* Los títulos solo los leen los lectores de pantalla... */
+.tabla-admin--tarjetas thead,
+.tabla-admin--tarjetas thead tr {
+    display: block;
+}
+
+.tabla-admin--tarjetas thead th {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ...salvo un checkbox de "elegir todos", que sigue visible arriba de las tarjetas */
+.tabla-admin--tarjetas thead th:has(input) {
+    position: static;
+    display: block;
+    width: auto !important;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 0 0 12px;
+    border: 0;
+    background: transparent;
+}
+
+.tabla-admin--tarjetas tbody tr {
+    padding: 4px 16px;
+    border: 1px solid var(--color-linea);
+    background: var(--color-fondo);
+}
+
+.tabla-admin--tarjetas tbody td,
+.tabla-admin--tarjetas tbody tr:last-child > * {
+    display: flex;
+    flex-wrap: wrap; /* si el dato no entra al lado del título, baja abajo */
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    min-height: 48px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-linea);
+    text-align: right;
+}
+
+.tabla-admin--tarjetas tbody td:last-child {
+    border-bottom: 0;
+}
+
+.tabla-admin--tarjetas td::before {
+    content: attr(data-etiqueta);
+    flex: none;
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-texto-suave);
+}
+
+/* Columnas sin título (ej: botón "Ver"): el contenido va a la derecha */
+.tabla-admin--tarjetas td[data-etiqueta=""]::before {
+    display: none;
+}
+
+.tabla-admin--tarjetas td[data-etiqueta=""],
+.tabla-admin--tarjetas tbody tr:last-child > td[data-etiqueta=""] {
+    justify-content: flex-end;
+}
+
+/* El contenido de cada dato puede bajar de línea sin empujar la tarjeta */
+.tabla-admin--tarjetas td > * {
+    min-width: 0;
+}
+
+.tabla-admin--tarjetas .celda-producto,
+.tabla-admin--tarjetas .celda-persona {
+    text-align: left;
+}
+
+/* Emails y SKU largos se cortan en vez de salirse de la tarjeta */
+.tabla-admin--tarjetas .celda__secundario {
+    overflow-wrap: anywhere;
+}
+
+/* "No hay resultados" ocupa todo el ancho */
+.tabla-admin--tarjetas tbody tr:has(.tabla-admin__vacio) {
+    grid-column: 1 / -1;
+}
+
+.tabla-admin--tarjetas .tabla-admin__vacio {
+    display: block;
+}
+
+.tabla-admin--tarjetas .tabla-admin__vacio::before {
+    display: none;
+}
+
 /* Permisos */
 .tabla-permisos tbody th {
     font-weight: 400;
@@ -101,6 +232,14 @@
 
 .tabla-permisos table {
     min-width: 520px;
+}
+
+/* Permisos como tarjetas: el permiso es el título y abajo un renglón por rol */
+.tabla-permisos.tabla-admin--tarjetas tbody tr > th {
+    display: block;
+    padding: 14px 0 10px;
+    border-bottom: 1px solid var(--color-linea);
+    text-align: left;
 }
 
 .tabla-permisos__si {

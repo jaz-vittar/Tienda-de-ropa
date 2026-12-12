@@ -10,6 +10,7 @@ import SeccionAdmin from '../../components/admin/SeccionAdmin';
 import ItemLocal from '../../components/admin/ItemLocal';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import { configuracionInicial } from '../../datos/admin';
+import { useTablaAngosta } from '../../hooks/useTablaAngosta';
 import '../../styles/admin/paginas/configuracion.css';
 
 const pestanias = [
@@ -53,6 +54,8 @@ const pestaniaDe = { envioGratisDesde: 'envios', stockMinimo: 'envios', cbu: 'pa
 // /admin/configuracion  (?seccion=pagos|tienda|emails)
 export default function Configuracion() {
     const [params, setParams] = useSearchParams();
+    // La tabla de zonas pasa a tarjetas cuando no entra (celulares)
+    const [refZonas, zonasAngosta] = useTablaAngosta();
     const seccion = pestanias.some((p) => p.valor === params.get('seccion')) ? params.get('seccion') : 'envios';
     const [config, setConfig] = useState(configuracionInicial);
     const [errores, setErrores] = useState({});
@@ -126,7 +129,8 @@ export default function Configuracion() {
                             <Campo etiqueta="Stock mínimo para alerta" tipo="number" min={0} value={config.stockMinimo} onChange={(e) => cambiar('stockMinimo', e.target.value)} error={errores.stockMinimo} ayuda="Con esta cantidad o menos, la variante se marca como stock bajo." />
                         </div>
 
-                        <div className="tabla-admin configuracion-admin__zonas">
+                        {/* Si no entra, cada zona es una tarjeta (data-etiqueta = título de cada dato) */}
+                        <div ref={refZonas} className={`tabla-admin configuracion-admin__zonas ${zonasAngosta ? 'tabla-admin--tarjetas' : ''}`}>
                             <table>
                                 <caption className="visually-hidden">Costos de envío por zona</caption>
                                 <thead>
@@ -141,19 +145,19 @@ export default function Configuracion() {
                                 <tbody>
                                     {config.zonas.map((z) => (
                                         <tr key={z.id}>
-                                            <td><input id={`zona-${z.id}`} className="celda-input" value={z.nombre} onChange={(e) => cambiarZona(z.id, 'nombre', e.target.value)} aria-label="Nombre de la zona" placeholder="Nueva zona" /></td>
-                                            <td>
+                                            <td data-etiqueta="Zona"><input id={`zona-${z.id}`} className="celda-input" value={z.nombre} onChange={(e) => cambiarZona(z.id, 'nombre', e.target.value)} aria-label="Nombre de la zona" placeholder="Nueva zona" /></td>
+                                            <td data-etiqueta="A domicilio">
                                                 <span className="celda-input__con-signo">$
                                                     <input className="celda-input" type="number" min={0} value={z.domicilio} onChange={(e) => cambiarZona(z.id, 'domicilio', e.target.value)} aria-label={`Envío a domicilio a ${z.nombre || 'la zona'}`} />
                                                 </span>
                                             </td>
-                                            <td>
+                                            <td data-etiqueta="Sucursal">
                                                 <span className="celda-input__con-signo">$
                                                     <input className="celda-input" type="number" min={0} value={z.sucursal} onChange={(e) => cambiarZona(z.id, 'sucursal', e.target.value)} aria-label={`Envío a sucursal en ${z.nombre || 'la zona'}`} />
                                                 </span>
                                             </td>
-                                            <td><input className="celda-input" value={z.plazo} onChange={(e) => cambiarZona(z.id, 'plazo', e.target.value)} aria-label={`Plazo de entrega a ${z.nombre || 'la zona'}`} placeholder="3 a 5 días" /></td>
-                                            <td className="tabla-admin__celda--der">
+                                            <td data-etiqueta="Plazo"><input className="celda-input" value={z.plazo} onChange={(e) => cambiarZona(z.id, 'plazo', e.target.value)} aria-label={`Plazo de entrega a ${z.nombre || 'la zona'}`} placeholder="3 a 5 días" /></td>
+                                            <td className="tabla-admin__celda--der" data-etiqueta="">
                                                 <button type="button" className="icono icono--chico icono--peligro" onClick={() => quitarZona(z.id)} aria-label={`Quitar zona ${z.nombre}`}>
                                                     <Icono nombre="papelera" tamanio={16} />
                                                 </button>

@@ -285,16 +285,18 @@
 }
 
 /* Matriz de variantes (editar producto) */
+/* El margen negativo va en la caja (no en la tabla): así los bordes quedan alineados
+   con el resto de la sección sin que aparezca un scroll de 8px */
 .matriz {
+    margin: -8px;
     overflow-x: auto;
 }
 
 .matriz table {
-    width: calc(100% + 16px);
+    width: 100%;
     min-width: 600px;
     border-collapse: separate;
     border-spacing: 8px;
-    margin: -8px;
 }
 
 .matriz th {
@@ -360,4 +362,72 @@
     font-size: 10px;
     color: var(--color-texto-suave);
     white-space: nowrap;
+}
+
+/* Matriz como tarjetas (cuando no entra, ver useTablaAngosta): una tarjeta por color,
+   un renglón por talle con el talle a la izquierda y − n + a la derecha */
+.matriz--tarjetas {
+    margin: 0;
+    overflow: visible;
+}
+
+.matriz--tarjetas table,
+.matriz--tarjetas tr,
+.matriz--tarjetas th,
+.matriz--tarjetas td {
+    display: block;
+    width: 100%;
+}
+
+.matriz--tarjetas table {
+    min-width: 0;
+    border-spacing: 0;
+}
+
+.matriz--tarjetas thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.matriz--tarjetas tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 12px;
+}
+
+.matriz--tarjetas tbody tr {
+    padding: 4px 14px 8px;
+    border: 1px solid var(--color-linea);
+    background: var(--color-fondo);
+}
+
+.matriz--tarjetas tbody th {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-linea);
+}
+
+.matriz--tarjetas td {
+    display: flex;
+    flex-wrap: wrap; /* en pantallas muy angostas el − n + baja abajo del talle */
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding-top: 8px;
+}
+
+.matriz--tarjetas td::before {
+    content: attr(data-etiqueta);
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    color: var(--color-texto-suave);
+}
+
+.matriz--tarjetas .matriz__celda {
+    flex-direction: row;
+    gap: 10px;
+    padding: 2px 10px 2px 4px;
 }

@@ -57,6 +57,7 @@
 /* Paginación */
 .paginacion {
     display: flex;
+    flex-wrap: wrap; /* en pantallas muy angostas los números bajan de línea */
     align-items: center;
     gap: 8px;
 }

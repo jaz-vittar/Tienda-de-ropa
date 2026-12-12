@@ -52,7 +52,8 @@
 
 .ficha-cliente__numeros {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* dos columnas; si no entran (pantallas muy angostas), una abajo de la otra */
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
     gap: 12px;
     margin: 0;
 }
