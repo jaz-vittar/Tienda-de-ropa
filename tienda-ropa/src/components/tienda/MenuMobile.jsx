@@ -6,7 +6,7 @@ import Logo from '../ui/Logo';
 import Pestanias from '../ui/Pestanias';
 import BuscadorPill from '../ui/BuscadorPill';
 import ImagenProducto from '../ui/ImagenProducto';
-import './MenuMobile.css';
+import '../../styles/tienda/menu-mobile.css';
 
 const seccionesPorDefecto = [
     {

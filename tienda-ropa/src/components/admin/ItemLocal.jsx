@@ -1,6 +1,6 @@
 import Icono from '../ui/Icono';
 import Interruptor from '../ui/Interruptor';
-import './Contenido.css';
+import '../../styles/admin/contenido-configuracion.css';
 
 // Local / punto de retiro en Configuración.
 // local: { nombre, direccion, horario, telefono, retiro: true, activo: true }

@@ -1,4 +1,4 @@
-import './Navegacion.css';
+import '../../styles/ui/navegacion.css';
 
 // Grupo de opciones excluyentes.
 // variante 'chips': filtros (Todos, Pagado 1, ...). 'segmento': Ingresar / Crear cuenta, Mujer / Accesorios / Sale.

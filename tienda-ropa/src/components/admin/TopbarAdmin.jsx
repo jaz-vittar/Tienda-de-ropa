@@ -1,6 +1,6 @@
 import Icono from '../ui/Icono';
 import BuscadorPill from '../ui/BuscadorPill';
-import './Estructura.css';
+import '../../styles/admin/layout-admin.css';
 
 // Buscador general + Ver tienda + campanita
 export default function TopbarAdmin({ onBuscar, onAbrirMenu, onNotificaciones, notificaciones = 0, urlTienda = '/' }) {

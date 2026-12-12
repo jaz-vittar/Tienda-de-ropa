@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import Icono from '../ui/Icono';
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 const opcionesPorDefecto = [
     { valor: 'destacados', texto: 'Destacados' },

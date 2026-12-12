@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import { dosDigitos } from '../../utils/formato';
-import './Inicio.css';
+import '../../styles/tienda/inicio.css';
 
 // slides: [{ id, imagen, alt, eyebrow, titulo (nodo), link: { texto, to } }]
 // Cambia cada 6 s (la barrita de progreso de animaciones.css dura lo mismo).

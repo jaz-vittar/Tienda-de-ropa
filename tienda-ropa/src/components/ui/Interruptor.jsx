@@ -1,4 +1,4 @@
-import './Formularios.css';
+import '../../styles/ui/formularios.css';
 
 // Toggle verde: "Activo en la tienda", visibilidad de banners, estado de productos
 export default function Interruptor({ activo, onCambiar, etiqueta, ocultarEtiqueta = false, disabled = false }) {

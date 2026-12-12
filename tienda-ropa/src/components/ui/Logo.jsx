@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import './Logo.css';
+import '../../styles/ui/logo.css';
 
 // simple: versión del checkout ("Luma" en velvet, sin punto)
 export default function Logo({ to = '/', tamanio = 'md', admin = false, simple = false }) {

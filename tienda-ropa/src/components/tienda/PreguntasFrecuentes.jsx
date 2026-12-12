@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Accordion } from 'react-bootstrap';
 import Pestanias from '../ui/Pestanias';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // preguntas: [{ id, categoria, pregunta, respuesta }]   categorias: [{ valor, texto }]
 export default function PreguntasFrecuentes({ preguntas, categorias = [] }) {

@@ -1,6 +1,6 @@
 import ImagenProducto from '../ui/ImagenProducto';
 import { formatoPrecio } from '../../utils/formato';
-import './Pedidos.css';
+import '../../styles/admin/pedidos.css';
 
 // Fila de producto dentro del detalle de un pedido
 // producto: { imagen, nombre, color, talle, sku, cantidad, precio }

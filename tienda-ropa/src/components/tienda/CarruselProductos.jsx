@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
-import './Catalogo.css';
+import '../../styles/tienda/tarjeta-producto.css';
 
 // Título + "Ver todo" + flechas, y una fila de tarjetas que se desliza.
 // titulo acepta nodos: <>Recién <span className="cursiva">llegados</span></>

@@ -1,4 +1,4 @@
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 // "12 de 41" + barrita + botón Ver más
 export default function VerMas({ mostrados, total, onVerMas, cargando = false }) {

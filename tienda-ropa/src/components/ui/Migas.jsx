@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import './Navegacion.css';
+import '../../styles/ui/navegacion.css';
 
 // items: [{ texto: 'Inicio', to: '/' }, { texto: 'Vestidos', to: '/vestidos' }, { texto: 'Midi' }]
 export default function Migas({ items }) {

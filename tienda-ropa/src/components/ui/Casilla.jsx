@@ -1,4 +1,4 @@
-import './Formularios.css';
+import '../../styles/ui/formularios.css';
 
 // Checkbox con texto: "Recordarme", "Quiero recibir novedades"...
 export default function Casilla({ etiqueta, className = '', ...resto }) {

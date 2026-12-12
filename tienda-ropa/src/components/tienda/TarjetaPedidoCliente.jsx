@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import ImagenProducto from '../ui/ImagenProducto';
 import EstadoBadge from '../ui/EstadoBadge';
 import { formatoPrecio } from '../../utils/formato';
-import './Cuenta.css';
+import '../../styles/tienda/mi-cuenta.css';
 
 // Fila de "Mis pedidos".  pedido: { numero, fecha, prendas, imagenes: [], estado, total }
 export default function TarjetaPedidoCliente({ pedido }) {

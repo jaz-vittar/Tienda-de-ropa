@@ -1,5 +1,5 @@
 import { Accordion } from 'react-bootstrap';
-import './Ficha.css';
+import '../../styles/tienda/detalle-producto.css';
 
 // Descripción / Composición y cuidados / Envíos y cambios   secciones: [{ titulo, contenido }]
 export default function DetallesProducto({ secciones, abierta = '0' }) {

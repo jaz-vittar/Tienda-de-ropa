@@ -1,4 +1,4 @@
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 // "Vista 2 · 3 · 4": cuántas columnas tiene la grilla (cambiá --columnas en .grilla-productos)
 export default function SelectorVista({ valor, onCambiar, opciones = [2, 3, 4] }) {

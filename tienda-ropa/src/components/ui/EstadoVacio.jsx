@@ -1,5 +1,5 @@
 import Icono from './Icono';
-import './EstadoVacio.css';
+import '../../styles/ui/estado-vacio.css';
 
 // Bolsa vacía, sin resultados, 404, pago rechazado...
 // tono 'error' = fondo rosado. codigo = número grande (404) en lugar del ícono.

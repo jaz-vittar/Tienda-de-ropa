@@ -1,5 +1,5 @@
 import Icono from './Icono';
-import './Formularios.css';
+import '../../styles/ui/formularios.css';
 
 // Buscador redondeado (panel, menú mobile, clientes, pedidos).
 // Funciona controlado (valor + onCambiar) o suelto (solo onBuscar).

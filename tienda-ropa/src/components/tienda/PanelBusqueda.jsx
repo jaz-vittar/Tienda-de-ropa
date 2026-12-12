@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Busqueda.css';
+import '../../styles/tienda/buscador.css';
 
 // Buscador grande con búsquedas populares y recientes.
 // Se usa suelto en la página de resultados o adentro de BuscadorDesplegable.

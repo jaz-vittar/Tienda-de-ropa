@@ -1,4 +1,4 @@
-import './Pedidos.css';
+import '../../styles/admin/pedidos.css';
 
 // Línea de tiempo: movimientos del pedido, devolución o cliente (el más nuevo arriba).
 // eventos: [{ id, texto, fecha: '12/12 · 10:30', autor: 'Lucía' }]

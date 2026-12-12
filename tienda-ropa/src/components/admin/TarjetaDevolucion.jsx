@@ -1,7 +1,7 @@
 import ImagenProducto from '../ui/ImagenProducto';
 import EstadoBadge from '../ui/EstadoBadge';
 import { formatoPrecio } from '../../utils/formato';
-import './Gestion.css';
+import '../../styles/admin/clientes-cupones-devoluciones.css';
 
 // Solicitud de devolución, cambio o arrepentimiento.
 // devolucion: { numero, tipo: 'Devolución' | 'Cambio' | 'Arrepentimiento', estado, cliente, pedido, fecha,

@@ -1,5 +1,5 @@
 import { formatoPrecio } from '../../utils/formato';
-import './Checkout.css';
+import '../../styles/tienda/checkout.css';
 
 // Subtotal / Envío / Descuento / Total.  filas: [{ texto, valor }] (número = precio, texto = tal cual)
 // variante 'tienda': total grande en velvet.  'admin': total en negrita.

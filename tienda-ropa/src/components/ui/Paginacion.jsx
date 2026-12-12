@@ -1,5 +1,5 @@
 import Icono from './Icono';
-import './Navegacion.css';
+import '../../styles/ui/navegacion.css';
 
 // 1 … 4 5 6 … 12  (con pocas páginas se muestran todas)
 function armarRango(pagina, total) {

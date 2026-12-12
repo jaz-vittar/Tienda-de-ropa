@@ -1,5 +1,5 @@
 import { formatoPrecio } from '../../utils/formato';
-import './Catalogo.css';
+import '../../styles/tienda/tarjeta-producto.css';
 
 // Precio normal, o tachado + oferta en velvet
 export default function Precio({ precio, oferta, className = '' }) {

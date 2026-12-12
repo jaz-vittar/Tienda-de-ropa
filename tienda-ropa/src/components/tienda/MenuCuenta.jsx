@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import Avatar from '../ui/Avatar';
-import './Cuenta.css';
+import '../../styles/tienda/mi-cuenta.css';
 
 const linksPorDefecto = [
     { texto: 'Mis pedidos', to: '/cuenta/pedidos' },

@@ -1,6 +1,6 @@
 import Icono from '../ui/Icono';
 import { formatoPrecio } from '../../utils/formato';
-import './Bolsa.css';
+import '../../styles/tienda/bolsa.css';
 
 // "Te faltan $ X para el envío gratis" / "¡Tenés envío gratis!" + barra
 export default function BarraEnvioGratis({ subtotal, minimo }) {

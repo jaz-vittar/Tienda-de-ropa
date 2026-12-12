@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Inicio.css';
+import '../../styles/tienda/inicio.css';
 
 const beneficiosPorDefecto = [
     { icono: 'camion', titulo: 'Envíos a todo el país', texto: 'Gratis desde $ 250.000' },

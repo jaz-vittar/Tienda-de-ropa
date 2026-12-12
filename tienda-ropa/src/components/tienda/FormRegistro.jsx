@@ -3,7 +3,7 @@ import Campo from '../ui/Campo';
 import CampoContrasena from '../ui/CampoContrasena';
 import Casilla from '../ui/Casilla';
 import Aviso from '../ui/Aviso';
-import './Acceso.css';
+import '../../styles/tienda/login-registro.css';
 
 export default function FormRegistro({ onRegistrar, error, cargando = false, pie }) {
     const [datos, setDatos] = useState({ nombre: '', apellido: '', email: '', contrasena: '', novedades: false });

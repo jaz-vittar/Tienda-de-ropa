@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Campo from '../ui/Campo';
 import Interruptor from '../ui/Interruptor';
 import { aSlug } from '../../utils/formato';
-import './CatalogoAdmin.css';
+import '../../styles/admin/productos-categorias.css';
 
 const vacia = { nombre: '', slug: '', padre: '', descripcion: '', activa: true };
 

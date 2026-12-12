@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icono from '../ui/Icono';
 import EstadoBadge from '../ui/EstadoBadge';
-import './Gestion.css';
+import '../../styles/admin/clientes-cupones-devoluciones.css';
 
 // Cupón con código copiable y barra de usos. Para ponerlas en grilla: contenedor .grilla-cupones
 // cupon: { codigo, descuento: '15% OFF', descripcion, usos, limite, vence, estado: 'Activo' | 'Programado' | 'Vencido' | 'Inactivo' }

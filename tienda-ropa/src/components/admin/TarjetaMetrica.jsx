@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Dashboard.css';
+import '../../styles/admin/dashboard.css';
 
 // VENTAS $ 18,4 M  +14% vs. noviembre
 // variacion: { texto, tipo: 'positiva' | 'negativa' }   destacada: valor en velvet

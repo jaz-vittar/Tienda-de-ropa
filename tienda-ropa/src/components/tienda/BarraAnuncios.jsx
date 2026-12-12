@@ -1,4 +1,4 @@
-import './Encabezado.css';
+import '../../styles/tienda/header.css';
 
 // Franja azul que se desplaza sola. El contenido se repite para que no se corte.
 export default function BarraAnuncios({ mensajes }) {

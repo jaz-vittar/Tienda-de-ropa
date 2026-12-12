@@ -1,4 +1,4 @@
-import './Tablas.css';
+import '../../styles/admin/tablas.css';
 
 // Tabla genérica del panel (productos, pedidos, clientes, usuarios...).
 // columnas: [{ clave, titulo, alinear: 'izq' | 'der' | 'centro', ancho, render: (fila) => node }]

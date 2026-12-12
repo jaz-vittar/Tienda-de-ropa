@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Offcanvas } from 'react-bootstrap';
 import PanelBusqueda from './PanelBusqueda';
-import './Busqueda.css';
+import '../../styles/tienda/buscador.css';
 
 // El buscador que baja desde arriba al tocar la lupa del header
 export default function BuscadorDesplegable({ abierto, onCerrar, onBuscar, populares, recientes }) {

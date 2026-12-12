@@ -2,7 +2,7 @@ import Icono from '../ui/Icono';
 import ImagenProducto from '../ui/ImagenProducto';
 import Totales from './Totales';
 import { formatoPrecio } from '../../utils/formato';
-import './Checkout.css';
+import '../../styles/tienda/checkout.css';
 
 // "Tu pedido" del checkout.  envio: número o texto ("A calcular")
 export default function ResumenPedido({ items, envio = 'A calcular', descuento = 0, titulo = 'Tu pedido' }) {

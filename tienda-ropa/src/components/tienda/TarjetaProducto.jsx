@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import ImagenProducto from '../ui/ImagenProducto';
 import Precio from './Precio';
-import './Catalogo.css';
+import '../../styles/tienda/tarjeta-producto.css';
 
 // Elige una sola etiqueta para la foto, en orden de prioridad
 function elegirBadge(producto) {

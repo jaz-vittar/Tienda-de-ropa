@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import './Inicio.css';
+import '../../styles/tienda/inicio.css';
 
 // "Noches de velvet →"
 // variante 'superpuesto': texto sobre la foto (desktop). 'tarjeta': texto + botón debajo (mobile).

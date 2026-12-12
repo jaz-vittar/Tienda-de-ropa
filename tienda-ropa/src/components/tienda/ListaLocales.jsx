@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // locales: [{ nombre, direccion, horario }]
 export default function ListaLocales({ locales, titulo = 'Locales' }) {

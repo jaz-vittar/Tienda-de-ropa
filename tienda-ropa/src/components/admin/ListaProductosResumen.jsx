@@ -1,6 +1,6 @@
 import ImagenProducto from '../ui/ImagenProducto';
 import EstadoBadge from '../ui/EstadoBadge';
-import './Dashboard.css';
+import '../../styles/admin/dashboard.css';
 
 // "Más vendidos" y "Stock bajo" del dashboard.
 // items: [{ id, nombre, detalle, imagen, valor: '42 u.' }] o con badge: { texto: '0 u.', tono: 'error' }

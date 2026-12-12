@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Checkout.css';
+import '../../styles/tienda/checkout.css';
 
 const pasosPorDefecto = ['Datos', 'Entrega', 'Pago', 'Confirmación'];
 

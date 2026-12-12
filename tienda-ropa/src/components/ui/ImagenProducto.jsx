@@ -1,4 +1,4 @@
-import './Medios.css';
+import '../../styles/ui/imagenes-y-avatar.css';
 
 // Foto con fondo de espera mientras no hay imagen
 export default function ImagenProducto({ src, alt = '', proporcion = '3 / 4', className = '' }) {

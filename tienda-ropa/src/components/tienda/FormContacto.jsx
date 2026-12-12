@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Campo from '../ui/Campo';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 const motivosPorDefecto = ['Consulta sobre un pedido', 'Cambios y devoluciones', 'Talles', 'Pagos', 'Otro'];
 

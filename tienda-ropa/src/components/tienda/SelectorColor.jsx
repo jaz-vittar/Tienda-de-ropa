@@ -1,4 +1,4 @@
-import './Ficha.css';
+import '../../styles/tienda/detalle-producto.css';
 
 // colores: [{ nombre: 'Marfil', hex: '#F3EEE3' }]   forma: 'cuadrado' (desktop) | 'circulo' (mobile)
 export default function SelectorColor({ colores, valor, onCambiar, forma = 'cuadrado' }) {

@@ -3,7 +3,7 @@ import { Accordion } from 'react-bootstrap';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
 import MediosPago from './MediosPago';
-import './Pie.css';
+import '../../styles/tienda/footer.css';
 
 const columnas = [
     {

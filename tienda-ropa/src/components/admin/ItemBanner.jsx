@@ -1,7 +1,7 @@
 import Icono from '../ui/Icono';
 import Interruptor from '../ui/Interruptor';
 import EstadoBadge from '../ui/EstadoBadge';
-import './Contenido.css';
+import '../../styles/admin/contenido-configuracion.css';
 
 // Banner del inicio en la lista de Contenido.
 // banner: { titulo, imagen, ubicacion: 'Slider principal', link, visible, programado: 'Desde 20/12' }

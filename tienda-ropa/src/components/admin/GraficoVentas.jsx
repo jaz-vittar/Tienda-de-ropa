@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import './Dashboard.css';
+import '../../styles/admin/dashboard.css';
 
 // Barras de una sola serie. El día pico va en velvet y con su valor a la vista;
 // el resto muestra el valor al pasar el mouse o con el teclado.

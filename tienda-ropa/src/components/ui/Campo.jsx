@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import Icono from './Icono';
-import './Formularios.css';
+import '../../styles/ui/formularios.css';
 
 // Etiqueta + input / select / textarea + mensaje de error o ayuda.
 // opciones (solo select): ['A', 'B'] o [{ valor, texto }]

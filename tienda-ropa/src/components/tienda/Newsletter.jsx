@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import './Pie.css';
+import '../../styles/tienda/footer.css';
 
 export default function Newsletter({ onSuscribir }) {
     const id = useId();

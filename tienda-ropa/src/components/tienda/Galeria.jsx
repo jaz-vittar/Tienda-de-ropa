@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icono from '../ui/Icono';
 import { dosDigitos } from '../../utils/formato';
-import './Ficha.css';
+import '../../styles/tienda/detalle-producto.css';
 
 // Miniaturas a la izquierda + foto grande (en mobile: foto + puntitos)
 export default function Galeria({ imagenes, nombre }) {

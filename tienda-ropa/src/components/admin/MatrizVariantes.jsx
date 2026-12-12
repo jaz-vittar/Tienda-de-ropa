@@ -1,6 +1,6 @@
 import { claveVariante } from '../../utils/formato';
-import './Tablas.css';
-import './CatalogoAdmin.css';
+import '../../styles/admin/tablas.css';
+import '../../styles/admin/productos-categorias.css';
 
 // Stock por color × talle.
 // colores: [{ nombre, hex }]   talles: ['XS', 'S', ...]

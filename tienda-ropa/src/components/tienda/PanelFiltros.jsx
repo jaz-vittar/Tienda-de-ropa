@@ -1,6 +1,6 @@
 import { Offcanvas } from 'react-bootstrap';
 import Icono from '../ui/Icono';
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 // Botón "Filtros (2)" que abre el panel
 export function BotonFiltros({ cantidad = 0, onClick }) {

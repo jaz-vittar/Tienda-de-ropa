@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { dosDigitos } from '../../utils/formato';
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 // Lateral del listado: [01] Ver todo, [02] Midi...   items: [{ texto, to }]
 export default function ListaSubcategorias({ items }) {

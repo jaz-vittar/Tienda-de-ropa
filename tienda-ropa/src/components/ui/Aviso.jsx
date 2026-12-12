@@ -1,5 +1,5 @@
 import Icono from './Icono';
-import './Avisos.css';
+import '../../styles/ui/avisos-y-badges.css';
 
 const iconos = { exito: 'check', error: 'cerrar', alerta: 'campana', info: 'camion' };
 

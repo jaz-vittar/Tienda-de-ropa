@@ -6,7 +6,7 @@ import SelectorColor from './SelectorColor';
 import SelectorTalle from './SelectorTalle';
 import DetallesProducto from './DetallesProducto';
 import { formatoPrecio } from '../../utils/formato';
-import './Ficha.css';
+import '../../styles/tienda/detalle-producto.css';
 
 // Columna derecha de la ficha.
 // producto: { nombre, titulo (nodo opcional), nuevo, precio, precioOferta, colores: [{ nombre, hex }],

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import './Inicio.css';
+import '../../styles/tienda/inicio.css';
 
 // Frase grande centrada: "Fibras naturales, talles reales y prendas pensadas para quedarse..."
 export default function Manifiesto({ eyebrow = 'Nuestra forma de hacer ropa', enlace, children }) {

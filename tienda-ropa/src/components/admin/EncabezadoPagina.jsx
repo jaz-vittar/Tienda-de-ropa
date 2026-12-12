@@ -1,4 +1,4 @@
-import './Estructura.css';
+import '../../styles/admin/layout-admin.css';
 
 // CATÁLOGO / Productos  + botones a la derecha (children)
 export default function EncabezadoPagina({ seccion, titulo, children }) {

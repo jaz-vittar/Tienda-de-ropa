@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Tablas.css';
+import '../../styles/admin/tablas.css';
 
 // Qué puede hacer cada rol. roles: ['Dueña', 'Admin', 'Vendedora']
 // permisos: [{ texto: 'Ver pedidos', roles: { Dueña: true, Admin: true, Vendedora: true } }]

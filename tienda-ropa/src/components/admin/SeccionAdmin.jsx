@@ -1,4 +1,4 @@
-import './Estructura.css';
+import '../../styles/admin/layout-admin.css';
 
 // Bloque beige con título (Estado, Productos, Envíos, Datos generales...).
 // extra: lo que va a la derecha del título (etiqueta, nota, badge)

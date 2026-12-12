@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import Icono from '../ui/Icono';
 import Interruptor from '../ui/Interruptor';
-import './Contenido.css';
+import '../../styles/admin/contenido-configuracion.css';
 
 // Mensajes de la barra de anuncios de la tienda.
 // mensajes: [{ id, texto, activo }]   onCambiar(nuevaLista)

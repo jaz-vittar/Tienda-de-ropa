@@ -1,4 +1,4 @@
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // 1 Completá el formulario...  2 Te mandamos...  3 Devolvés...
 export default function PasosNumerados({ pasos }) {

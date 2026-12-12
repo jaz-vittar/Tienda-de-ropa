@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import Icono from '../ui/Icono';
-import './CatalogoAdmin.css';
+import '../../styles/admin/productos-categorias.css';
 
 // Fotos del producto. La primera es la principal.
 // fotos: [{ id, src }]   onAgregar(File[])   onQuitar(id)   onMover(id, -1 | 1)

@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
-import './Encabezado.css';
+import '../../styles/tienda/header.css';
 
 const linksPorDefecto = [
     { texto: 'Novedades', to: '/novedades' },

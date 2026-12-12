@@ -4,8 +4,8 @@ import BarraEnvioGratis from './BarraEnvioGratis';
 import Totales from './Totales';
 import MediosPago from './MediosPago';
 import { formatoPrecio } from '../../utils/formato';
-import '../ui/Formularios.css';
-import './Bolsa.css';
+import '../../styles/ui/formularios.css';
+import '../../styles/tienda/bolsa.css';
 
 // Columna "Resumen" de la página de la bolsa
 // envio: { costo, texto } cuando ya se calculó; descuento: monto ya aplicado

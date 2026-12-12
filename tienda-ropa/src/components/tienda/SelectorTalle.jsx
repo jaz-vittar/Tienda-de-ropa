@@ -1,4 +1,4 @@
-import './Ficha.css';
+import '../../styles/tienda/detalle-producto.css';
 
 // talles: [{ talle: 'XS', stock: 4 }]  (stock 0 = tachado)
 export default function SelectorTalle({ talles, valor, onCambiar, onGuiaTalles, avisoDesde = 3 }) {

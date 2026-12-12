@@ -2,7 +2,7 @@ import Icono from '../ui/Icono';
 import Cantidad from '../ui/Cantidad';
 import ImagenProducto from '../ui/ImagenProducto';
 import Precio from './Precio';
-import './Bolsa.css';
+import '../../styles/tienda/bolsa.css';
 
 // item: { id, nombre, color, talle, precio, precioOferta, cantidad, stock, imagen }
 export default function ItemBolsa({ item, onCambiarCantidad, onEliminar, avisoDesde = 3 }) {

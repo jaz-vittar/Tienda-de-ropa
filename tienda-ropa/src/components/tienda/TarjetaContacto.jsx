@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // "WhatsApp · Lunes a viernes de 9 a 18 h"
 export default function TarjetaContacto({ icono = 'chat', titulo, texto, href }) {

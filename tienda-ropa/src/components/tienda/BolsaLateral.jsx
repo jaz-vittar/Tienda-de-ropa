@@ -5,7 +5,7 @@ import EstadoVacio from '../ui/EstadoVacio';
 import BarraEnvioGratis from './BarraEnvioGratis';
 import ItemBolsa from './ItemBolsa';
 import { formatoPrecio } from '../../utils/formato';
-import './Bolsa.css';
+import '../../styles/tienda/bolsa.css';
 
 // Carrito que entra desde la derecha
 export default function BolsaLateral({ abierto, onCerrar, items = [], envioGratisDesde = 250000, cuotas = 6, onCambiarCantidad, onEliminar }) {

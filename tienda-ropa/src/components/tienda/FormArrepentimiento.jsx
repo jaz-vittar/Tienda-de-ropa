@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Campo from '../ui/Campo';
 import Casilla from '../ui/Casilla';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // "Solicitud de cancelación" del botón de arrepentimiento
 export default function FormArrepentimiento({ onEnviar, cargando = false }) {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
-import './Ayuda.css';
+import '../../styles/tienda/ayuda.css';
 
 // "Cómo comprar", "Envíos", "Pagos"...
 export default function TarjetaAyuda({ icono, titulo, texto, to }) {

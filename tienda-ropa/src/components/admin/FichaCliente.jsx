@@ -2,7 +2,7 @@ import Avatar from '../ui/Avatar';
 import Icono from '../ui/Icono';
 import EstadoBadge from '../ui/EstadoBadge';
 import { formatoPrecio } from '../../utils/formato';
-import './Gestion.css';
+import '../../styles/admin/clientes-cupones-devoluciones.css';
 
 // Cabecera del detalle de cliente: datos de contacto + números clave.
 // cliente: { nombre, email, telefono, ciudad, desde, pedidos, totalGastado, ultimaCompra, etiquetas: ['VIP'] }

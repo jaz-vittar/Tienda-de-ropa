@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Pestanias from '../ui/Pestanias';
 import FormIngreso from './FormIngreso';
 import FormRegistro from './FormRegistro';
-import './Acceso.css';
+import '../../styles/tienda/login-registro.css';
 
 const pieLegal = <>Al continuar aceptás los <Link to="/terminos">términos y condiciones</Link>.</>;
 

@@ -1,4 +1,4 @@
-import './Estructura.css';
+import '../../styles/admin/layout-admin.css';
 
 // Tarjetas laterales con rótulo velvet: CLIENTE, ENTREGA, PAGO, NOTA INTERNA
 export default function TarjetaInfo({ titulo, children }) {

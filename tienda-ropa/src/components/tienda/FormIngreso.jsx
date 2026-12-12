@@ -3,7 +3,7 @@ import Campo from '../ui/Campo';
 import CampoContrasena from '../ui/CampoContrasena';
 import Casilla from '../ui/Casilla';
 import Aviso from '../ui/Aviso';
-import './Acceso.css';
+import '../../styles/tienda/login-registro.css';
 
 // Sirve para la tienda ("Ingresá a tu cuenta") y para el panel ("Ingresar al panel")
 export default function FormIngreso({

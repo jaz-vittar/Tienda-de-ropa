@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Pedidos.css';
+import '../../styles/admin/pedidos.css';
 
 const pasosPorDefecto = ['Pendiente de pago', 'Pagado', 'En preparación', 'Enviado', 'Entregado'];
 

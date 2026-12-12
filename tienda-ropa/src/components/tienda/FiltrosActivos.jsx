@@ -1,5 +1,5 @@
 import Icono from '../ui/Icono';
-import './Listado.css';
+import '../../styles/tienda/listado-productos.css';
 
 // Chips azules con cruz: "Talle M ×", "Lino ×"   filtros: [{ id, texto }]
 export default function FiltrosActivos({ filtros, onQuitar, onLimpiar }) {

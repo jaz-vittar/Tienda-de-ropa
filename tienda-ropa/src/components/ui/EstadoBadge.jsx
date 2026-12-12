@@ -1,4 +1,4 @@
-import './Avisos.css';
+import '../../styles/ui/avisos-y-badges.css';
 
 // Cada estado tiene su color fijo (pedidos, productos, cupones, devoluciones...)
 const tonos = {

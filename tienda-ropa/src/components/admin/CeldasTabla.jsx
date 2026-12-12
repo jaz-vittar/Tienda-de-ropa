@@ -1,7 +1,7 @@
 import ImagenProducto from '../ui/ImagenProducto';
 import Avatar from '../ui/Avatar';
 import Icono from '../ui/Icono';
-import './Tablas.css';
+import '../../styles/admin/tablas.css';
 
 // Foto + nombre + detalle (SKU, color...)
 export function CeldaProducto({ imagen, nombre, detalle }) {

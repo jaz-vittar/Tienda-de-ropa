@@ -3,7 +3,7 @@ import { Offcanvas } from 'react-bootstrap';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
 import Avatar from '../ui/Avatar';
-import './Estructura.css';
+import '../../styles/admin/layout-admin.css';
 
 const itemsPorDefecto = [
     { texto: 'Dashboard', to: '/admin', icono: 'casa', end: true },

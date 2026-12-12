@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import Icono from './Icono';
-import './Formularios.css';
+import '../../styles/ui/formularios.css';
 
 export default function CampoContrasena({ etiqueta = 'Contraseña', error, ...resto }) {
     const id = useId();

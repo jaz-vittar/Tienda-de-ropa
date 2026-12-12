@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
-import './Encabezado.css';
+import '../../styles/tienda/header.css';
 
 // Header de bolsa, checkout e ingreso: volver · Luma · compra segura
 export default function HeaderSimple({ volver = { texto: 'Seguir comprando', to: '/' }, seguridad = 'Compra segura' }) {

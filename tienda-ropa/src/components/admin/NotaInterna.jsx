@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import TarjetaInfo from './TarjetaInfo';
-import './Pedidos.css';
+import '../../styles/admin/pedidos.css';
 
 // Nota que solo ve el equipo. onGuardar(texto)
 export default function NotaInterna({ valorInicial = '', onGuardar, titulo = 'Nota interna' }) {

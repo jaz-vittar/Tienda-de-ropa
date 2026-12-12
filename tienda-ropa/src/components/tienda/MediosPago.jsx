@@ -1,4 +1,4 @@
-import './Pie.css';
+import '../../styles/tienda/footer.css';
 
 const mediosPorDefecto = ['Visa', 'Mastercard', 'Amex', 'Billetera virtual', 'Transferencia'];
 
