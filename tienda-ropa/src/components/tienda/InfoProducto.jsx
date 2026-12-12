@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Icono from '../ui/Icono';
+import Precio from './Precio';
+import SelectorColor from './SelectorColor';
+import SelectorTalle from './SelectorTalle';
+import DetallesProducto from './DetallesProducto';
+import { formatoPrecio } from '../../utils/formato';
+import './Ficha.css';
+
+// Columna derecha de la ficha.
+// producto: { nombre, titulo (nodo opcional), nuevo, precio, precioOferta, colores: [{ nombre, hex }],
+//             variantes: { Marfil: [{ talle, stock }] }, descripcion, composicion, detalles: [{ titulo, contenido }] }
+export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 250000, favorito = false, onFavorito, onAgregar, onGuiaTalles }) {
+    const [color, setColor] = useState(producto.colores[0]?.nombre);
+    const [talle, setTalle] = useState(null);
+
+    const talles = producto.variantes[color] ?? [];
+    const precioFinal = producto.precioOferta ?? producto.precio;
+    const secciones = producto.detalles ?? [
+        { titulo: 'Descripción', contenido: producto.descripcion },
+        { titulo: 'Composición y cuidados', contenido: producto.composicion },
+        { titulo: 'Envíos y cambios', contenido: `Envío gratis desde ${formatoPrecio(envioGratisDesde)}. Tenés 30 días para cambiarlo.` },
+    ];
+
+    const cambiarColor = (nuevo) => {
+        setColor(nuevo);
+        setTalle(null);
+    };
+
+    const agregar = () => onAgregar?.({ producto, color, talle });
+
+    return (
+        <div className="info-producto">
+            {producto.nuevo && <p className="etiqueta info-producto__eyebrow">Nuevo</p>}
+            <h1 className="info-producto__nombre">{producto.titulo ?? producto.nombre}</h1>
+
+            <div className="info-producto__precios">
+                <Precio precio={producto.precio} oferta={producto.precioOferta} className="info-producto__precio" />
+                <p className="info-producto__cuotas">
+                    {cuotas} cuotas sin interés de {formatoPrecio(precioFinal / cuotas)}
+                </p>
+                <p className="info-producto__impuestos">
+                    Precio sin impuestos nacionales {formatoPrecio(precioFinal / 1.21)}
+                </p>
+            </div>
+
+            <SelectorColor colores={producto.colores} valor={color} onCambiar={cambiarColor} />
+            <SelectorTalle talles={talles} valor={talle} onCambiar={setTalle} onGuiaTalles={onGuiaTalles} />
+
+            <div className="info-producto__acciones">
+                <button type="button" className="btn info-producto__agregar" disabled={!talle} onClick={agregar}>
+                    {talle ? <><Icono nombre="bolsa" tamanio={16} />Agregar a la bolsa</> : 'Elegí un talle'}
+                </button>
+                {onFavorito && (
+                    <button
+                        type="button"
+                        className={`btn btn--contorno info-producto__favorito ${favorito ? 'activo' : ''}`}
+                        aria-pressed={favorito}
+                        aria-label={favorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                        onClick={onFavorito}
+                    >
+                        <Icono nombre="corazon" />
+                    </button>
+                )}
+            </div>
+
+            <ul className="info-producto__envios">
+                <li><Icono nombre="camion" tamanio={16} />Envío gratis desde {formatoPrecio(envioGratisDesde)}</li>
+                <li>
+                    <Icono nombre="local" tamanio={16} />
+                    Retiro gratis en local · <Link to="/locales" className="link-subrayado">ver disponibilidad</Link>
+                </li>
+            </ul>
+
+            <DetallesProducto secciones={secciones} />
+
+            {/* Mobile: botón fijo abajo */}
+            <div className="barra-agregar">
+                <button type="button" className="btn barra-agregar__boton" disabled={!talle} onClick={agregar}>
+                    <Icono nombre="bolsa" tamanio={16} />
+                    {talle ? `Agregar · ${formatoPrecio(precioFinal)}` : 'Elegí un talle'}
+                </button>
+            </div>
+        </div>
+    );
+}

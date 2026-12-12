@@ -1,0 +1,305 @@
+/* Galería (base en general.css y animaciones.css) */
+.galeria__principal {
+    position: relative;
+}
+
+.miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.galeria__controles {
+    position: absolute;
+    left: 20px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.galeria__controles div {
+    display: flex;
+}
+
+.galeria__puntos {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .galeria {
+        display: block;
+    }
+
+    .galeria__miniaturas,
+    .galeria__controles .etiqueta {
+        display: none;
+    }
+
+    .galeria__principal {
+        max-width: none;
+    }
+
+    .galeria__puntos {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 24px;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .galeria__punto {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radio-pill);
+        background: rgba(255, 255, 255, 0.75);
+        transition: width var(--rapida);
+    }
+
+    .galeria__punto.activo {
+        width: 26px;
+        background: var(--color-deep);
+    }
+}
+
+/* Color */
+.selector-color {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.selector-color legend,
+.selector-talle legend {
+    margin-bottom: 12px;
+    font-size: var(--texto-xs);
+}
+
+.selector-color__nombre {
+    color: var(--color-texto-suave);
+}
+
+.selector-color__opciones {
+    display: flex;
+    gap: 12px;
+}
+
+.selector-color__muestra {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-borde-campo);
+    background: var(--muestra);
+    cursor: pointer;
+    transition: box-shadow var(--rapida);
+}
+
+.selector-color__muestra--circulo {
+    border-radius: 50%;
+}
+
+.selector-color__muestra.activa {
+    box-shadow: 0 0 0 3px var(--color-fondo), 0 0 0 4px var(--color-deep);
+}
+
+/* Talle */
+.selector-talle {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.selector-talle__guia {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--color-velvet);
+}
+
+.talle:not(:disabled):not(.talle--elegido):hover {
+    background: var(--color-superficie);
+}
+
+.selector-talle__aviso {
+    min-height: 1.6em;
+    margin: 10px 0 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.selector-talle__aviso--pocas {
+    color: var(--color-velvet);
+}
+
+/* Acordeón de detalles (+ / –) */
+.detalles-producto {
+    --bs-accordion-bg: transparent;
+    --bs-accordion-color: var(--color-texto);
+    --bs-accordion-border-width: 0;
+    --bs-accordion-border-radius: 0;
+    --bs-accordion-inner-border-radius: 0;
+    --bs-accordion-btn-padding-x: 0;
+    --bs-accordion-btn-padding-y: 20px;
+    --bs-accordion-btn-focus-box-shadow: none;
+    --bs-accordion-active-bg: transparent;
+    --bs-accordion-active-color: var(--color-texto);
+    --bs-accordion-body-padding-x: 0;
+    --bs-accordion-body-padding-y: 0;
+    border-top: 1px solid var(--color-linea);
+}
+
+.detalles-producto .accordion-item {
+    border-bottom: 1px solid var(--color-linea);
+}
+
+.detalles-producto .accordion-header {
+    margin: 0;
+}
+
+.detalles-producto .accordion-button {
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+}
+
+.detalles-producto .accordion-button::after,
+.detalles-producto .accordion-button:not(.collapsed)::after {
+    content: '+';
+    width: auto;
+    height: auto;
+    background-image: none;
+    font-family: var(--fuente-texto);
+    font-size: 20px;
+    line-height: 1;
+    transform: none;
+}
+
+.detalles-producto .accordion-button:not(.collapsed)::after {
+    content: '–';
+}
+
+.detalles-producto .accordion-body {
+    padding-bottom: 22px;
+    font-size: var(--texto-sm);
+    line-height: 1.7;
+    color: var(--color-texto-suave);
+}
+
+/* Info del producto */
+.info-producto {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.info-producto p {
+    margin: 0;
+}
+
+.info-producto__eyebrow {
+    margin-bottom: -14px !important;
+    color: var(--color-velvet);
+}
+
+.info-producto__nombre {
+    font-size: clamp(36px, 4vw, 52px);
+    line-height: 1.05;
+}
+
+.info-producto__precios {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.info-producto__precio {
+    font-size: var(--texto-lg);
+    font-weight: 400;
+}
+
+.info-producto__cuotas {
+    font-size: var(--texto-sm);
+}
+
+.info-producto__impuestos {
+    font-size: 12px;
+    color: var(--color-texto-suave);
+}
+
+.info-producto__acciones {
+    display: flex;
+    gap: 10px;
+}
+
+.info-producto__agregar {
+    flex: 1;
+    min-height: 56px;
+}
+
+.info-producto__favorito {
+    width: 56px;
+    min-height: 56px;
+    padding: 0;
+}
+
+.info-producto__favorito.activo svg {
+    fill: currentColor;
+}
+
+.info-producto__envios {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.info-producto__envios li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-producto__envios svg {
+    color: var(--color-velvet);
+}
+
+.info-producto__envios a {
+    color: var(--color-texto);
+}
+
+/* Botón fijo de mobile */
+.barra-agregar {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .info-producto__acciones {
+        display: none;
+    }
+
+    .barra-agregar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        display: block;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--color-linea);
+        background: var(--color-fondo);
+    }
+
+    .barra-agregar__boton {
+        width: 100%;
+        min-height: 56px;
+    }
+}

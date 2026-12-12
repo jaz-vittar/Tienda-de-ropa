@@ -1,0 +1,243 @@
+/* Barra de envío gratis */
+.envio-gratis {
+    padding: 18px 24px;
+    background: var(--color-cream);
+}
+
+.envio-gratis__texto {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+    color: var(--color-velvet);
+    font-weight: 400;
+}
+
+.envio-gratis__texto strong {
+    font-weight: 500;
+}
+
+.envio-gratis__barra {
+    height: 5px;
+    overflow: hidden;
+    border-radius: var(--radio-pill);
+    background: rgba(92, 31, 46, 0.15);
+}
+
+.envio-gratis__barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-velvet);
+    transform-origin: left;
+    transition: transform var(--media) var(--curva);
+}
+
+/* Ítem de la bolsa */
+.item-bolsa {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 0;
+}
+
+.item-bolsa__datos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.item-bolsa__fila {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.item-bolsa__nombre {
+    margin: 0;
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+}
+
+.item-bolsa__precio {
+    flex: none;
+    justify-content: flex-end;
+}
+
+.item-bolsa__variante {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.item-bolsa__ultimas {
+    align-self: flex-start;
+}
+
+.item-bolsa__acciones {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.item-bolsa__eliminar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    border: 0;
+    background: none;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+}
+
+.item-bolsa__eliminar:hover {
+    color: var(--color-velvet);
+}
+
+@media (max-width: 480px) {
+    .item-bolsa {
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 16px;
+    }
+}
+
+/* Bolsa lateral */
+.bolsa-lateral.offcanvas {
+    --bs-offcanvas-width: min(520px, 100vw);
+    gap: 20px;
+    padding: 32px 40px 28px;
+}
+
+.bolsa-lateral__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bolsa-lateral__titulo {
+    font-size: var(--titulo-md);
+}
+
+.bolsa-lateral__titulo .cursiva {
+    font-size: 0.55em;
+}
+
+.bolsa-lateral__items {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-linea);
+}
+
+.bolsa-lateral__items li {
+    border-bottom: 1px solid var(--color-linea);
+}
+
+.bolsa-lateral__pie {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bolsa-lateral__subtotal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: var(--texto-lg);
+    font-weight: 400;
+}
+
+.bolsa-lateral__subtotal strong {
+    font-weight: 500;
+}
+
+.bolsa-lateral__cuotas {
+    margin: 0 0 6px;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.bolsa-lateral__boton {
+    width: 100%;
+    min-height: 56px;
+}
+
+.bolsa-lateral__seguir {
+    align-self: center;
+    margin-top: 6px;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-texto);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .bolsa-lateral.offcanvas {
+        padding: 20px;
+    }
+}
+
+/* Resumen de la bolsa */
+.resumen-bolsa {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 36px;
+    background: var(--color-superficie);
+}
+
+.resumen-bolsa__titulo {
+    font-size: 34px;
+}
+
+.resumen-bolsa__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.resumen-bolsa__form .etiqueta {
+    margin: 0;
+}
+
+.resumen-bolsa__fila {
+    display: flex;
+    gap: 8px;
+}
+
+.resumen-bolsa__fila .input {
+    flex: 1;
+    min-width: 0;
+}
+
+.resumen-bolsa__fila .btn {
+    min-height: var(--alto-control);
+}
+
+.resumen-bolsa__envio {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-exito);
+}
+
+.resumen-bolsa__boton {
+    width: 100%;
+    min-height: 56px;
+}
+
+@media (max-width: 640px) {
+    .resumen-bolsa {
+        padding: 24px 20px;
+    }
+}

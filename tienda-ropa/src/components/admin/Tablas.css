@@ -1,0 +1,119 @@
+/* Tabla genérica */
+.tabla-admin {
+    overflow-x: auto;
+    border: 1px solid var(--color-linea);
+    background: var(--color-fondo);
+}
+
+.tabla-admin table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+}
+
+.tabla-admin th,
+.tabla-admin td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-linea);
+    vertical-align: middle;
+}
+
+.tabla-admin thead th {
+    padding-block: 14px;
+    background: var(--color-superficie);
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+    white-space: nowrap;
+}
+
+.tabla-admin tbody tr:last-child> * {
+    border-bottom: 0;
+}
+
+.tabla-admin tbody tr {
+    transition: background var(--rapida);
+}
+
+.tabla-admin tbody tr:hover {
+    background: rgba(243, 239, 232, 0.5);
+}
+
+.tabla-admin__fila--click {
+    cursor: pointer;
+}
+
+.tabla-admin__celda--der {
+    text-align: right;
+}
+
+.tabla-admin__celda--centro {
+    text-align: center;
+}
+
+.tabla-admin__vacio {
+    padding: 48px 20px !important;
+    text-align: center;
+    color: var(--color-texto-suave);
+}
+
+/* Celdas */
+.celda-producto,
+.celda-persona {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.celda-producto .imagen-producto {
+    flex: none;
+    width: 48px;
+}
+
+.celda-producto p,
+.celda-persona p {
+    margin: 0;
+}
+
+.celda__principal {
+    font-weight: 400;
+}
+
+.celda__secundario {
+    font-size: 12px;
+    color: var(--color-texto-suave);
+}
+
+.celda-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2px;
+}
+
+/* Permisos */
+.tabla-permisos tbody th {
+    font-weight: 400;
+}
+
+.tabla-permisos table {
+    min-width: 520px;
+}
+
+.tabla-permisos__si {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-exito-fondo);
+    color: var(--color-exito);
+}
+
+.tabla-permisos__no {
+    color: var(--color-borde-campo);
+}

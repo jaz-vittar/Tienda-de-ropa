@@ -1,0 +1,74 @@
+/* Piezas compartidas que se suman a general.css */
+
+/* Variantes de botón que aparecen en la guía */
+.btn--oscuro {
+    background: var(--color-deep);
+    border-color: var(--color-deep);
+}
+
+.btn--claro {
+    background: var(--color-fondo);
+    border-color: var(--color-fondo);
+    color: var(--color-negro);
+}
+
+/* Contorno con texto velvet: Cancelar pedido, Desactivar */
+.btn--peligro {
+    color: var(--color-velvet);
+}
+
+.btn--contorno.btn--peligro:hover {
+    background: var(--color-velvet);
+    border-color: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+.btn--ancho {
+    width: 100%;
+}
+
+.input::placeholder {
+    color: #9A948B;
+}
+
+.input:disabled {
+    background: var(--color-superficie);
+    color: var(--color-texto-suave);
+    cursor: not-allowed;
+}
+
+.input--pill {
+    border-radius: var(--radio-pill);
+    padding: 0 20px;
+}
+
+.input--chico {
+    width: auto;
+    min-height: 44px;
+}
+
+.icono--chico {
+    width: 36px;
+    height: 36px;
+}
+
+.icono--peligro {
+    color: var(--color-velvet);
+}
+
+.icono-svg {
+    flex: none;
+}
+
+/* Mostrar u ocultar según pantalla */
+@media (max-width: 768px) {
+    .solo-desktop {
+        display: none !important;
+    }
+}
+
+@media (min-width: 769px) {
+    .solo-mobile {
+        display: none !important;
+    }
+}

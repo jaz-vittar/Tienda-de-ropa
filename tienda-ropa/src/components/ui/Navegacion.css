@@ -1,0 +1,119 @@
+/* Pestañas / chips de filtro */
+.pestanias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pestanias--desplazable {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.pestanias--desplazable::-webkit-scrollbar {
+    display: none;
+}
+
+.pestanias--desplazable .chip {
+    flex: none;
+}
+
+.pestanias__cantidad {
+    margin-left: 4px;
+    opacity: 0.7;
+}
+
+.pestanias--segmento {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0;
+    padding: 5px;
+    border-radius: var(--radio-pill);
+    background: var(--color-fondo);
+}
+
+.pestanias__opcion {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radio-pill);
+    background: transparent;
+    color: var(--color-texto);
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background var(--rapida), color var(--rapida);
+}
+
+.pestanias__opcion.activa {
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+/* Paginación */
+.paginacion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.paginacion__item {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-texto);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+    transition: all var(--rapida);
+}
+
+.paginacion__item:hover:not(:disabled) {
+    border-color: var(--color-deep);
+}
+
+.paginacion__item.activa {
+    background: var(--color-velvet);
+    border-color: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+.paginacion__item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.paginacion__salto {
+    width: 20px;
+    text-align: center;
+    color: var(--color-texto-suave);
+}
+
+/* Migas de pan */
+.migas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.migas li+li::before {
+    content: '/';
+    margin-right: 12px;
+}
+
+.migas a:hover {
+    color: var(--color-velvet);
+}

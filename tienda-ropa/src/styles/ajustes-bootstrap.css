@@ -1,0 +1,79 @@
+/* Bootstrap se carga primero (main.jsx). Acá se acomodan las piezas
+   suyas que chocan con nuestros estilos o que usamos desde React Bootstrap. */
+
+legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* .btn: Bootstrap usa variables para :active y :disabled */
+.btn {
+    --bs-btn-active-bg: var(--color-velvet);
+    --bs-btn-active-border-color: var(--color-velvet);
+    --bs-btn-active-color: var(--color-fondo);
+    --bs-btn-disabled-bg: var(--color-negro);
+    --bs-btn-disabled-border-color: var(--color-negro);
+    --bs-btn-disabled-color: var(--color-fondo);
+    --bs-btn-disabled-opacity: 0.4;
+    --bs-btn-focus-box-shadow: 0 0 0 3px rgba(92, 31, 46, 0.25);
+    --bs-btn-font-weight: 400;
+    --bs-btn-line-height: 1.2;
+}
+
+.btn--contorno {
+    --bs-btn-active-bg: var(--color-negro);
+    --bs-btn-active-border-color: var(--color-negro);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-color: var(--color-negro);
+}
+
+/* .badge: sin bordes redondeados ni negrita */
+.badge {
+    --bs-badge-color: var(--color-texto);
+    --bs-badge-font-weight: 400;
+    --bs-badge-border-radius: 0;
+    line-height: 1.35;
+}
+
+/* Offcanvas (menú, bolsa, filtros, buscador, sidebar del panel) */
+.offcanvas,
+.offcanvas-lg {
+    --bs-offcanvas-transition: transform 0.55s var(--curva);
+    --bs-offcanvas-bg: var(--color-fondo);
+    --bs-offcanvas-color: var(--color-texto);
+    --bs-offcanvas-border-width: 0;
+}
+
+.offcanvas-backdrop {
+    --bs-backdrop-bg: var(--color-texto);
+    --bs-backdrop-opacity: 0.35;
+}
+
+/* Dropdown (Ordenar) */
+.dropdown-menu {
+    --bs-dropdown-bg: var(--color-fondo);
+    --bs-dropdown-border-color: var(--color-linea);
+    --bs-dropdown-border-radius: 0;
+    --bs-dropdown-link-color: var(--color-texto);
+    --bs-dropdown-link-hover-bg: var(--color-superficie);
+    --bs-dropdown-link-hover-color: var(--color-texto);
+    --bs-dropdown-link-active-bg: var(--color-superficie);
+    --bs-dropdown-link-active-color: var(--color-velvet);
+    --bs-dropdown-font-size: var(--texto-sm);
+    --bs-dropdown-item-padding-x: 18px;
+    --bs-dropdown-item-padding-y: 10px;
+    box-shadow: var(--sombra-suave);
+}
+
+/* Toast (avisos flotantes) */
+.toast {
+    --bs-toast-bg: transparent;
+    --bs-toast-border-width: 0;
+    --bs-toast-border-radius: 0;
+    --bs-toast-box-shadow: var(--sombra-suave);
+    --bs-toast-max-width: 420px;
+}

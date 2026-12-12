@@ -1,0 +1,179 @@
+/* Totales */
+.totales {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-borde-campo);
+}
+
+.totales dl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.totales__fila {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.totales__fila dt {
+    font-weight: 400;
+}
+
+.totales__fila dd {
+    margin: 0;
+    text-align: right;
+}
+
+.totales__total {
+    align-items: baseline;
+    margin-top: 12px;
+}
+
+.totales--tienda .totales__total dt {
+    font-family: var(--fuente-titulos);
+    font-size: 26px;
+}
+
+.totales--tienda .totales__total dd {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1;
+    color: var(--color-velvet);
+}
+
+.totales--admin .totales__total dt,
+.totales--admin .totales__total dd {
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.totales__nota {
+    margin: 8px 0 0;
+    text-align: right;
+    font-size: 12px;
+}
+
+/* Pasos del checkout */
+.pasos-checkout {
+    display: flex;
+    justify-content: center;
+    gap: clamp(16px, 6vw, 120px);
+    margin: 0;
+    padding: 32px 20px;
+    list-style: none;
+}
+
+.pasos-checkout__paso {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--color-texto-suave);
+}
+
+.pasos-checkout__numero {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: 50%;
+}
+
+.pasos-checkout__paso--actual,
+.pasos-checkout__paso--hecho {
+    color: var(--color-velvet);
+}
+
+.pasos-checkout__paso--actual .pasos-checkout__numero,
+.pasos-checkout__paso--hecho .pasos-checkout__numero {
+    background: var(--color-velvet);
+    border-color: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+@media (max-width: 640px) {
+    .pasos-checkout__paso:not(.pasos-checkout__paso--actual) .pasos-checkout__nombre {
+        display: none;
+    }
+}
+
+/* Tu pedido */
+.resumen-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 36px;
+    background: var(--color-superficie);
+}
+
+.resumen-pedido__titulo {
+    font-size: 34px;
+}
+
+.resumen-pedido__items {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.resumen-pedido__item {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    align-items: center;
+    gap: 16px;
+}
+
+.resumen-pedido__item p {
+    margin: 0;
+}
+
+.resumen-pedido__nombre {
+    font-weight: 400;
+}
+
+.resumen-pedido__variante {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.resumen-pedido__seguro {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.resumen-pedido__seguro svg {
+    color: var(--color-velvet);
+}
+
+@media (max-width: 640px) {
+    .resumen-pedido {
+        padding: 24px 20px;
+    }
+}
+
+/* ¿Ya tenés cuenta? */
+.aviso-cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    background: var(--color-cream);
+}
+
+.aviso-cuenta p {
+    margin: 0;
+    color: var(--color-velvet);
+    font-weight: 400;
+}

@@ -1,0 +1,53 @@
+/* Foto de producto */
+.imagen-producto {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-placeholder);
+}
+
+.imagen-producto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Avatar con iniciales */
+.avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.avatar--sm {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+}
+
+.avatar--md {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+}
+
+.avatar--lg {
+    width: 92px;
+    height: 92px;
+    font-family: var(--fuente-titulos);
+    font-size: 32px;
+    font-weight: 400;
+}
+
+.avatar--crema {
+    background: var(--color-cream);
+    color: var(--color-velvet);
+}
+
+.avatar--velvet {
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+}

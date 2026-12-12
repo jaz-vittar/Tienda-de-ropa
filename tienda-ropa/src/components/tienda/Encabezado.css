@@ -1,0 +1,179 @@
+/* Barra de anuncios */
+.barra-anuncios {
+    padding: 9px 0;
+    background: var(--color-deep);
+    color: var(--color-fondo);
+}
+
+.barra-anuncios__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 56px;
+    font-size: 10.5px;
+    white-space: nowrap;
+}
+
+.barra-anuncios__estrella {
+    font-size: 9px;
+    color: var(--color-cream);
+}
+
+/* Header de la tienda (la grilla base está en general.css) */
+.header__izquierda {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-width: 0;
+}
+
+.header__links {
+    display: flex;
+    gap: 28px;
+}
+
+.header__link {
+    padding: 6px 0;
+    color: var(--color-texto);
+    white-space: nowrap;
+}
+
+.header__link:hover,
+.header__link.active,
+.header__link--sale {
+    color: var(--color-velvet);
+}
+
+.header__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+.header--links .header__menu {
+    display: none;
+}
+
+.header .marca .logo {
+    font-size: 34px;
+}
+
+.header__bolsa {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 6px 0 10px;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.header__bolsa:hover {
+    color: var(--color-velvet);
+}
+
+.header__contador {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radio-pill);
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+    font-size: 11px;
+}
+
+.header--menu .header__bolsa-texto {
+    display: none;
+}
+
+.header--menu .header__contador {
+    position: absolute;
+    top: 2px;
+    right: 0;
+}
+
+@media (max-width: 1100px) {
+    .header--links .header__links {
+        display: none;
+    }
+
+    .header--links .header__menu {
+        display: inline-flex;
+    }
+
+    .header--links .header__menu-texto,
+    .header__bolsa-texto {
+        display: none;
+    }
+
+    .header__contador {
+        position: absolute;
+        top: 2px;
+        right: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .header {
+        padding: 10px 16px;
+    }
+
+    .header__ocultar-mobile,
+    .header__menu-texto {
+        display: none !important;
+    }
+
+    .header .marca .logo {
+        font-size: 28px;
+    }
+}
+
+/* Header simple (bolsa, checkout, ingreso) */
+.header-simple {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 18px var(--espacio-lg);
+    border-bottom: 1px solid var(--color-linea);
+    background: var(--color-fondo);
+}
+
+.header-simple__volver {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.header-simple__seguro {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.header-simple__seguro svg {
+    color: var(--color-velvet);
+}
+
+@media (max-width: 640px) {
+    .header-simple {
+        padding: 12px 16px;
+    }
+
+    .header-simple__volver span,
+    .header-simple__seguro span {
+        display: none;
+    }
+}

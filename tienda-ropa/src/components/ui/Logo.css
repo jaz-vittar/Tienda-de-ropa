@@ -1,0 +1,35 @@
+.marca {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--color-texto);
+    line-height: 1;
+}
+
+.marca:hover {
+    color: var(--color-texto);
+}
+
+.marca .logo {
+    font-size: 38px;
+    letter-spacing: -0.02em;
+}
+
+.marca--sm .logo {
+    font-size: 30px;
+}
+
+.marca--lg .logo {
+    font-size: 56px;
+}
+
+.marca__admin {
+    color: var(--color-texto-suave);
+    font-size: 10px;
+}
+
+.marca--simple .logo {
+    font-weight: 400;
+    color: var(--color-velvet);
+    font-variation-settings: 'SOFT' 100;
+}

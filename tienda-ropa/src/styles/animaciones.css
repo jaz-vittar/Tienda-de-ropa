@@ -1,0 +1,227 @@
+@keyframes aparecer-subiendo {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes zoom-lento {
+    from {
+        transform: scale(1.1);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes desplazar {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes entrar-derecha {
+    from {
+        transform: translateX(100%);
+    }
+}
+
+/* Textos del hero que aparecen de a uno */
+.anim-subir {
+    animation: aparecer-subiendo 1s var(--curva) both;
+}
+
+.delay-1 {
+    animation-delay: 0.15s;
+}
+
+.delay-2 {
+    animation-delay: 0.3s;
+}
+
+.delay-3 {
+    animation-delay: 0.45s;
+}
+
+.delay-4 {
+    animation-delay: 0.6s;
+}
+
+/* Aparición suave (pasos del checkout, modales, fondos oscuros) */
+.anim-aparecer {
+    animation: aparecer var(--media) ease both;
+}
+
+/* Foto principal que se acerca de a poco */
+.anim-zoom-lento {
+    animation: zoom-lento 3s var(--curva) both;
+}
+
+/* Carrito lateral que entra desde la derecha */
+.anim-drawer {
+    animation: entrar-derecha 0.55s var(--curva) both;
+}
+
+/* Barra de anuncios / franja que se mueve sola.
+   Repetí el contenido dos veces adentro para que no se corte. */
+.marquesina {
+    overflow: hidden;
+}
+
+.marquesina__pista {
+    display: flex;
+    gap: 56px;
+    width: max-content;
+    animation: desplazar 38s linear infinite;
+}
+
+/* Foto de producto que se agranda al pasar el mouse
+   + barra de "Agregar rápido" que sube */
+.foto-zoom {
+    position: relative;
+    overflow: hidden;
+}
+
+.foto-zoom img {
+    transition: transform var(--lenta) var(--curva);
+}
+
+.foto-zoom:hover img {
+    transform: scale(1.06);
+}
+
+.agregar-rapido {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    transform: translateY(calc(100% + 16px));
+    transition: transform 0.45s var(--curva);
+}
+
+.foto-zoom:hover .agregar-rapido {
+    transform: none;
+}
+
+/* Link con subrayado que se dibuja */
+.link-subrayado {
+    padding-bottom: 3px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.4s;
+}
+
+.link-subrayado:hover {
+    background-size: 100% 1px;
+}
+
+/* Piezas nuevas del rediseño */
+
+@keyframes entrar-izquierda {
+    from {
+        transform: translateX(-100%);
+    }
+}
+
+@keyframes llenar {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Menú lateral que entra desde la izquierda */
+.anim-menu {
+    animation: entrar-izquierda 0.55s var(--curva) both;
+}
+
+/* Slider de la portada: las fotos se superponen y cambian con fundido.
+   Poné la clase .activa en la foto visible (desde React, cada 6 s). */
+.slider {
+    position: relative;
+    overflow: hidden;
+}
+
+.slider__foto {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.slider__foto.activa {
+    opacity: 1;
+}
+
+.slider__foto.activa img {
+    animation: zoom-lento 3s var(--curva) both;
+}
+
+/* Barritas de progreso del slider: la activa se llena en 6 s */
+.slider__barra {
+    position: relative;
+    height: 1px;
+    background: var(--color-borde-campo);
+    overflow: hidden;
+}
+
+.slider__barra.activa::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-deep);
+    transform-origin: left;
+    animation: llenar 6s linear both;
+}
+
+/* Miniaturas de la ficha: la elegida se marca, el resto queda transparente */
+.miniatura {
+    width: 76px;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 1px solid transparent;
+    background: var(--color-superficie);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity var(--rapida), border-color var(--rapida);
+}
+
+.miniatura:hover {
+    opacity: 0.85;
+}
+
+.miniatura.activa {
+    opacity: 1;
+    border-color: var(--color-deep);
+}
+
+/* La foto grande cambia con un fundido corto al elegir otra miniatura */
+.galeria__principal img {
+    animation: aparecer 0.5s ease both;
+}
+
+/* Respeta a quien prefiere menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

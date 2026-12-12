@@ -1,0 +1,56 @@
+import { Link } from 'react-router-dom';
+import Icono from '../ui/Icono';
+import ImagenProducto from '../ui/ImagenProducto';
+import Precio from './Precio';
+import './Catalogo.css';
+
+// Elige una sola etiqueta para la foto, en orden de prioridad
+function elegirBadge(producto) {
+    if (producto.sinStock) return { texto: 'Sin stock', clase: 'tarjeta-producto__badge--sin-stock' };
+    if (producto.precioOferta && producto.precioOferta < producto.precio) {
+        const descuento = Math.round((1 - producto.precioOferta / producto.precio) * 100);
+        return { texto: `-${descuento}%`, clase: 'badge--oferta' };
+    }
+    if (producto.ultimasUnidades) return { texto: 'Últimas unidades', clase: 'badge--ultimas' };
+    if (producto.nuevo) return { texto: 'Nuevo', clase: 'badge--nuevo' };
+    return null;
+}
+
+// producto: { slug, nombre, precio, precioOferta, imagen, nuevo, ultimasUnidades, sinStock }
+// disposicion 'fila': nombre y precio en la misma línea (desktop). 'apilada': uno debajo del otro (mobile).
+export default function TarjetaProducto({ producto, disposicion = 'fila', favorito = false, onFavorito, onAgregarRapido }) {
+    const { slug, nombre, precio, precioOferta, imagen, sinStock } = producto;
+    const badge = elegirBadge(producto);
+    const url = `/producto/${slug}`;
+
+    return (
+        <article className={`tarjeta-producto tarjeta-producto--${disposicion} ${sinStock ? 'tarjeta-producto--sin-stock' : ''}`}>
+            <div className="tarjeta-producto__foto foto-zoom">
+                <Link to={url} tabIndex={-1} aria-hidden="true">
+                    <ImagenProducto src={imagen} proporcion="2 / 3" />
+                </Link>
+                {badge && <span className={`badge tarjeta-producto__badge ${badge.clase}`}>{badge.texto}</span>}
+                {onFavorito && (
+                    <button
+                        type="button"
+                        className={`tarjeta-producto__favorito ${favorito ? 'activo' : ''}`}
+                        aria-pressed={favorito}
+                        aria-label={favorito ? `Quitar ${nombre} de favoritos` : `Guardar ${nombre} en favoritos`}
+                        onClick={() => onFavorito(producto)}
+                    >
+                        <Icono nombre="corazon" tamanio={16} />
+                    </button>
+                )}
+                {onAgregarRapido && !sinStock && (
+                    <button type="button" className="btn btn--chico agregar-rapido" onClick={() => onAgregarRapido(producto)}>
+                        Agregar rápido
+                    </button>
+                )}
+            </div>
+            <div className="tarjeta-producto__info">
+                <h3 className="tarjeta-producto__nombre etiqueta"><Link to={url}>{nombre}</Link></h3>
+                <Precio precio={precio} oferta={precioOferta} />
+            </div>
+        </article>
+    );
+}

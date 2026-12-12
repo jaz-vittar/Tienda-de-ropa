@@ -1,0 +1,312 @@
+/* Ficha de cliente */
+.ficha-cliente {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 40px;
+    background: var(--color-superficie);
+}
+
+.ficha-cliente__persona {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.ficha-cliente__persona>div:nth-child(2) {
+    flex: 1;
+    min-width: 220px;
+}
+
+.ficha-cliente__nombre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.ficha-cliente__nombre h2 {
+    font-size: clamp(30px, 3.5vw, 42px);
+}
+
+.ficha-cliente__persona p {
+    margin: 4px 0 0;
+}
+
+.ficha-cliente__contacto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ficha-cliente__contacto li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--texto-sm);
+}
+
+.ficha-cliente__contacto svg {
+    color: var(--color-texto-suave);
+}
+
+.ficha-cliente__acciones {
+    display: flex;
+    gap: 12px;
+}
+
+.ficha-cliente__numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--color-borde-campo);
+    background: var(--color-borde-campo);
+}
+
+.ficha-cliente__numeros div {
+    padding: 20px 24px;
+    background: var(--color-fondo);
+}
+
+.ficha-cliente__numeros dt {
+    font-weight: 400;
+    color: var(--color-texto-suave);
+}
+
+.ficha-cliente__numeros dd {
+    margin: 6px 0 0;
+    font-family: var(--fuente-titulos);
+    font-size: 30px;
+    line-height: 1.1;
+}
+
+@media (max-width: 640px) {
+    .ficha-cliente {
+        padding: 24px 20px;
+    }
+}
+
+/* Cupones */
+.grilla-cupones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.tarjeta-cupon {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    border: 1px solid var(--color-borde-campo);
+    background: var(--color-fondo);
+    transition: border-color var(--rapida);
+}
+
+.tarjeta-cupon:hover {
+    border-color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon--apagado {
+    background: var(--color-superficie);
+}
+
+.tarjeta-cupon--apagado .tarjeta-cupon__descuento,
+.tarjeta-cupon--apagado .tarjeta-cupon__codigo span:first-child {
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon p {
+    margin: 0;
+}
+
+.tarjeta-cupon__cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tarjeta-cupon__descuento {
+    font-family: var(--fuente-titulos);
+    font-size: 38px;
+    line-height: 1;
+    color: var(--color-velvet);
+}
+
+.tarjeta-cupon__codigo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px dashed var(--color-texto-suave);
+    background: transparent;
+    color: var(--color-texto);
+    font-family: var(--fuente-etiquetas);
+    letter-spacing: var(--tracking-etiqueta);
+    text-align: left;
+    transition: border-color var(--rapida);
+}
+
+.tarjeta-cupon__codigo:hover {
+    border-color: var(--color-velvet);
+}
+
+.tarjeta-cupon__copiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--fuente-texto);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon__descripcion {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon__usos {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tarjeta-cupon__usos-texto {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-cupon__barra {
+    height: 4px;
+    border-radius: var(--radio-pill);
+    background: var(--color-superficie);
+    overflow: hidden;
+}
+
+.tarjeta-cupon--apagado .tarjeta-cupon__barra {
+    background: var(--color-linea);
+}
+
+.tarjeta-cupon__barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-velvet);
+}
+
+.tarjeta-cupon__acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-linea);
+}
+
+/* Devoluciones */
+.tarjeta-devolucion {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px 32px;
+    border: 1px solid var(--color-borde-campo);
+    background: var(--color-fondo);
+}
+
+.tarjeta-devolucion p {
+    margin: 0;
+}
+
+.tarjeta-devolucion__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tarjeta-devolucion__numero {
+    color: var(--color-velvet);
+}
+
+.tarjeta-devolucion__cliente {
+    margin: 4px 0 2px;
+    font-size: 26px;
+}
+
+.tarjeta-devolucion__meta,
+.tarjeta-devolucion__detalle {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-devolucion__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tarjeta-devolucion__productos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tarjeta-devolucion__productos li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    gap: 14px;
+}
+
+.tarjeta-devolucion__motivo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    background: var(--color-superficie);
+}
+
+.tarjeta-devolucion__motivo .etiqueta {
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-devolucion__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tarjeta-devolucion__monto {
+    font-family: var(--fuente-titulos);
+    font-size: 26px;
+}
+
+.tarjeta-devolucion__acciones {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+@media (max-width: 640px) {
+    .tarjeta-devolucion {
+        padding: 22px 20px;
+    }
+}

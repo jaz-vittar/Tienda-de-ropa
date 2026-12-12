@@ -1,0 +1,251 @@
+/* Campo: etiqueta + control + nota */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo__etiqueta {
+    margin: 0;
+    color: var(--color-texto);
+}
+
+.campo__area {
+    min-height: 110px;
+    padding: 14px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.campo__select {
+    position: relative;
+}
+
+.campo__select select {
+    appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+}
+
+.campo__flecha {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.campo__con-prefijo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.campo__prefijo {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+    white-space: nowrap;
+}
+
+.campo__error,
+.campo__ayuda {
+    margin: 0;
+    font-size: 12px;
+}
+
+.campo__error {
+    color: var(--color-error);
+}
+
+.campo__ayuda {
+    color: var(--color-texto-suave);
+}
+
+/* Contraseña con ojito */
+.campo__contrasena {
+    position: relative;
+}
+
+.campo__contrasena .input {
+    padding-right: 52px;
+}
+
+.campo__ver {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+/* Casilla */
+.casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-size: var(--texto-base);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.casilla input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--color-velvet);
+    cursor: pointer;
+}
+
+/* Interruptor */
+.interruptor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.interruptor input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.interruptor__pista {
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 32px;
+    border-radius: var(--radio-pill);
+    background: var(--color-borde-campo);
+    transition: background var(--rapida);
+}
+
+.interruptor__pista::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-blanco);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: transform var(--rapida) var(--curva);
+}
+
+.interruptor input:checked+.interruptor__pista {
+    background: var(--color-exito);
+}
+
+.interruptor input:checked+.interruptor__pista::after {
+    transform: translateX(24px);
+}
+
+.interruptor input:focus-visible+.interruptor__pista {
+    outline: 2px solid var(--color-velvet);
+    outline-offset: 2px;
+}
+
+.interruptor input:disabled+.interruptor__pista {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.interruptor__texto {
+    font-weight: 400;
+}
+
+/* Cantidad − 1 + */
+.cantidad {
+    display: inline-flex;
+    align-items: center;
+}
+
+.cantidad button {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    cursor: pointer;
+    transition: color var(--rapida);
+}
+
+.cantidad button:hover:not(:disabled) {
+    color: var(--color-velvet);
+}
+
+.cantidad button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.cantidad output {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 400;
+}
+
+.cantidad--pill {
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-pill);
+    background: var(--color-superficie);
+}
+
+.cantidad--caja {
+    border: 1px solid var(--color-borde-campo);
+    background: var(--color-blanco);
+}
+
+.cantidad--plano button {
+    width: 30px;
+    height: 34px;
+}
+
+/* Buscador redondeado */
+.buscador-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--alto-control);
+    padding: 0 20px;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-pill);
+    background: var(--color-blanco);
+    color: var(--color-texto-suave);
+    transition: border-color var(--rapida);
+}
+
+.buscador-pill:focus-within {
+    border-color: var(--color-velvet);
+}
+
+.buscador-pill input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--color-texto);
+    font-family: var(--fuente-texto);
+    font-size: var(--texto-base);
+}
+
+.buscador-pill input::placeholder {
+    color: #8F897F;
+}

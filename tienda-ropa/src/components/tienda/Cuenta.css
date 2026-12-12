@@ -1,0 +1,137 @@
+/* Menú de Mi cuenta */
+.menu-cuenta {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px 24px;
+    background: var(--color-superficie);
+}
+
+.menu-cuenta__usuario {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 4px;
+}
+
+.menu-cuenta__usuario p {
+    margin: 0;
+}
+
+.menu-cuenta__nombre {
+    font-weight: 400;
+}
+
+.menu-cuenta__email {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+    word-break: break-all;
+}
+
+.menu-cuenta ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-cuenta__link {
+    display: block;
+    padding: 12px 16px;
+    color: var(--color-texto);
+    font-weight: 400;
+    transition: background var(--rapida), color var(--rapida);
+}
+
+.menu-cuenta__link:hover {
+    background: var(--color-fondo);
+    color: var(--color-texto);
+}
+
+.menu-cuenta__link.active {
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+.menu-cuenta__salir {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px 0;
+    border: 0;
+    border-top: 1px solid var(--color-borde-campo);
+    background: none;
+    color: var(--color-velvet);
+    cursor: pointer;
+}
+
+/* Pedido del cliente */
+.tarjeta-pedido {
+    display: grid;
+    grid-template-areas: 'fotos datos estado total boton';
+    grid-template-columns: auto 1fr auto auto auto;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 28px;
+    background: var(--color-superficie);
+}
+
+.tarjeta-pedido p {
+    margin: 0;
+}
+
+.tarjeta-pedido__fotos {
+    grid-area: fotos;
+    display: flex;
+    gap: 6px;
+}
+
+.tarjeta-pedido__foto {
+    width: 54px;
+}
+
+.tarjeta-pedido__datos {
+    grid-area: datos;
+}
+
+.tarjeta-pedido__datos .etiqueta {
+    font-size: 12px;
+}
+
+.tarjeta-pedido__fecha {
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-pedido__estado {
+    grid-area: estado;
+}
+
+.tarjeta-pedido__total {
+    grid-area: total;
+    min-width: 110px;
+    text-align: right;
+    font-size: var(--texto-lg);
+    font-weight: 500;
+}
+
+.tarjeta-pedido__boton {
+    grid-area: boton;
+}
+
+@media (max-width: 768px) {
+    .tarjeta-pedido {
+        grid-template-areas:
+            'fotos datos'
+            'estado total'
+            'boton boton';
+        grid-template-columns: auto 1fr;
+        gap: 14px 16px;
+        padding: 18px;
+    }
+
+    .tarjeta-pedido__estado {
+        justify-self: start;
+    }
+}

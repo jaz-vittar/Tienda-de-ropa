@@ -1,0 +1,485 @@
+/* Tipografías (Google Fonts) */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Jost:wght@300;400;500&family=Tenor+Sans&display=swap');
+
+:root {
+    /* Colores base */
+    --color-fondo: #FBFAF7;
+    --color-superficie: #F3EFE8;
+    --color-blanco: #FFFFFF;
+    --color-texto: #1B2A3D;
+    --color-texto-suave: #6B665F;
+    --color-negro: #1A1A1A;
+    --color-linea: #E4DED3;
+    --color-borde-campo: #DDD6CA;
+    --color-placeholder: #EEE9E0;
+
+    /*  Colores de detalle */
+    --color-velvet: #5C1F2E;
+    /* ofertas, activos, hover, punto del logo */
+    --color-velvet-oscuro: #45131F;
+    --color-deep: #1B2A3D;
+    /* barra de anuncios, chips activos */
+    --color-cream: #EDE3C8;
+    /* etiquetas, avisos suaves */
+
+    /* Estados (pedidos y avisos)  */
+    --color-exito-fondo: #DCE6D2;
+    --color-exito: #2F4A22;
+    --color-alerta-fondo: #F3E3B5;
+    --color-alerta: #6B4E0E;
+    --color-error-fondo: #F6EEEC;
+    --color-error: #5C1F2E;
+    --color-info-fondo: #D5DEEA;
+    --color-info: #1B2A3D;
+
+    /* Tipografías */
+    --fuente-titulos: 'Fraunces', Georgia, serif;
+    /* títulos y logo */
+    --fuente-etiquetas: 'Tenor Sans', 'Jost', sans-serif;
+    /* menú, botones, etiquetas */
+    --fuente-texto: 'Jost', Helvetica, Arial, sans-serif;
+    /* párrafos y formularios */
+
+    /* Tamaños */
+    --texto-xs: 11px;
+    --texto-sm: 13px;
+    --texto-base: 15px;
+    --texto-lg: 18px;
+    --titulo-sm: 28px;
+    --titulo-md: 44px;
+    --titulo-lg: 64px;
+    --titulo-xl: clamp(56px, 9vw, 120px);
+
+    /* Espaciado de letras */
+    --tracking-etiqueta: 0.16em;
+    --tracking-titulo: -0.02em;
+
+    /* Espacios y medidas */
+    --espacio-xs: 8px;
+    --espacio-sm: 16px;
+    --espacio-md: 24px;
+    --espacio-lg: 40px;
+    --espacio-xl: 96px;
+    --ancho-max: 1360px;
+    --alto-control: 48px;
+    /* botones e inputs (mínimo 44px para el dedo) */
+
+    /* Bordes y sombras */
+    --radio-0: 0;
+    /* botones e inputs rectos */
+    --radio-sm: 2px;
+    /* tarjetas */
+    --radio-pill: 999px;
+    /* chips de filtro */
+    --radio-arco: 280px 280px 0 0;
+    /* foto en forma de arco */
+    --sombra-suave: 0 8px 30px rgba(27, 42, 61, 0.08);
+
+    /* Animaciones */
+    --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --rapida: 0.3s;
+    --media: 0.5s;
+    --lenta: 1.2s;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--fuente-texto);
+    font-size: var(--texto-base);
+    font-weight: 300;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    object-fit: cover;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--rapida);
+}
+
+a:hover {
+    color: var(--color-velvet);
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: var(--fuente-titulos);
+    font-weight: 400;
+    font-variation-settings: 'SOFT' 100;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1;
+}
+
+h1 {
+    font-size: var(--titulo-xl);
+    font-weight: 300;
+}
+
+h2 {
+    font-size: var(--titulo-lg);
+}
+
+h3 {
+    font-size: var(--titulo-sm);
+}
+
+/* Clases de texto reutilizables */
+.logo {
+    font-family: var(--fuente-titulos);
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+.logo span {
+    color: var(--color-velvet);
+}
+
+/* el punto de "Luma." */
+
+.cursiva {
+    font-family: var(--fuente-titulos);
+    font-style: italic;
+    font-weight: 300;
+}
+
+.etiqueta {
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+}
+
+.texto-suave {
+    color: var(--color-texto-suave);
+}
+
+.precio-oferta {
+    color: var(--color-velvet);
+    font-weight: 500;
+}
+
+.precio-anterior {
+    color: var(--color-texto-suave);
+    text-decoration: line-through;
+}
+
+.contenedor {
+    max-width: var(--ancho-max);
+    margin: 0 auto;
+    padding: 0 var(--espacio-lg);
+}
+
+/* Botones, campos y chips */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--alto-control);
+    padding: 0 30px;
+    border: 1px solid var(--color-negro);
+    border-radius: var(--radio-0);
+    background: var(--color-negro);
+    color: var(--color-fondo);
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background var(--rapida), color var(--rapida), border-color var(--rapida);
+}
+
+.btn:hover {
+    background: var(--color-velvet);
+    border-color: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn--contorno {
+    background: transparent;
+    color: var(--color-negro);
+}
+
+.btn--contorno:hover {
+    background: var(--color-negro);
+    color: var(--color-fondo);
+}
+
+.btn--chico {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 10.5px;
+}
+
+.input {
+    width: 100%;
+    min-height: var(--alto-control);
+    padding: 0 14px;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-0);
+    background: var(--color-blanco);
+    color: var(--color-texto);
+    font-family: var(--fuente-texto);
+    font-size: 14px;
+    transition: border-color var(--rapida);
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--color-velvet);
+}
+
+.input--error {
+    border-color: var(--color-error);
+    background: var(--color-error-fondo);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-pill);
+    background: transparent;
+    font-family: var(--fuente-etiquetas);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--rapida);
+}
+
+.chip:hover {
+    border-color: var(--color-deep);
+}
+
+.chip--activo {
+    background: var(--color-deep);
+    border-color: var(--color-deep);
+    color: var(--color-superficie);
+}
+
+.badge {
+    display: inline-flex;
+    padding: 5px 10px;
+    font-family: var(--fuente-etiquetas);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.badge--nuevo {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+}
+
+.badge--oferta {
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+}
+
+.badge--ultimas {
+    background: var(--color-deep);
+    color: var(--color-fondo);
+}
+
+.tarjeta {
+    background: var(--color-superficie);
+    border-radius: var(--radio-sm);
+    padding: 28px;
+}
+
+/* Piezas nuevas del rediseño (Inicio, Listado, Ficha) */
+
+/* Link de texto en mayúsculas: "Menú", "Ver todo", "Filtros", "Ordenar" */
+.link-texto {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+}
+
+/* Número de categoría: [01] Vestidos */
+.numero {
+    font-family: var(--fuente-etiquetas);
+    font-size: 10px;
+    color: var(--color-texto-suave);
+    margin-right: 10px;
+}
+
+/* Header: menú a la izquierda, logo al centro, íconos a la derecha */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--espacio-md);
+    padding: 16px var(--espacio-lg);
+    background: var(--color-fondo);
+    border-bottom: 1px solid var(--color-linea);
+}
+
+.header__iconos {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+/* Botón de ícono (buscar, cuenta, bolsa, cerrar) */
+.icono {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-texto);
+    cursor: pointer;
+    transition: background var(--rapida);
+}
+
+.icono:hover {
+    background: var(--color-superficie);
+}
+
+/* Circulito con la cantidad de la bolsa */
+.contador-bolsa {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-velvet);
+    color: var(--color-fondo);
+    font-size: 9.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Carrusel horizontal de productos */
+.carrusel {
+    display: flex;
+    gap: var(--espacio-sm);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.carrusel::-webkit-scrollbar {
+    display: none;
+}
+
+.carrusel>* {
+    flex: 0 0 calc((100% - 48px) / 4.3);
+    /* se ven 4 y un pedacito de la 5ta */
+    scroll-snap-align: start;
+}
+
+/* Grilla del listado: cambiá --columnas con la "Vista 2 · 3 · 4" */
+.grilla-productos {
+    --columnas: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    gap: 40px 14px;
+}
+
+/* Ficha: miniaturas a la izquierda + foto grande */
+.galeria {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.galeria__miniaturas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 0 0 76px;
+    position: sticky;
+    top: 96px;
+}
+
+.galeria__principal {
+    flex: 1;
+    min-width: 0;
+    max-width: 720px;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--color-superficie);
+}
+
+.galeria__principal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Selector de talles en una sola barra */
+.talles {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--color-linea);
+}
+
+.talle {
+    min-height: 50px;
+    border: 0;
+    border-right: 1px solid var(--color-linea);
+    background: transparent;
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: all var(--rapida);
+}
+
+.talle:last-child {
+    border-right: 0;
+}
+
+.talle--elegido {
+    background: var(--color-deep);
+    color: var(--color-fondo);
+}
+
+.talle:disabled {
+    color: #B5AFA6;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
