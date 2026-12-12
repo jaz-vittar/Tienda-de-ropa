@@ -1,0 +1,68 @@
+/* Página de resultados de búsqueda */
+.buscar__resultados {
+    padding-top: 56px;
+    padding-bottom: var(--espacio-xl);
+}
+
+.buscar__encabezado {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.buscar__titulo {
+    margin: 0 0 32px;
+    font-size: clamp(30px, 3.5vw, 48px);
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.buscar__encabezado .buscar__titulo {
+    margin: 0;
+}
+
+.buscar__titulo--sugeridos {
+    margin-top: 64px;
+}
+
+.buscar__cantidad {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: var(--texto-base);
+    color: var(--color-texto-suave);
+}
+
+.buscar__grilla {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 40px 24px;
+}
+
+@media (max-width: 1100px) {
+    .buscar__grilla {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .buscar__resultados {
+        padding-top: 32px;
+    }
+
+    .buscar__encabezado {
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 24px;
+    }
+
+    .buscar__titulo {
+        margin-bottom: 24px;
+    }
+
+    .buscar__grilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 12px;
+    }
+}

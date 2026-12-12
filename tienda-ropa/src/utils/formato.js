@@ -15,3 +15,6 @@ export const dosDigitos = (n) => String(n).padStart(2, '0');
 
 // "Arena", "XS" -> "Arena|XS" (clave del stock por variante)
 export const claveVariante = (color, talle) => `${color}|${talle}`;
+
+// "Sastrería" -> "sastreria" (para buscar sin importar tildes ni mayúsculas)
+export const normalizar = (texto = '') => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

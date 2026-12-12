@@ -7,6 +7,7 @@ import BuscadorDesplegable from '../components/tienda/BuscadorDesplegable';
 import BolsaLateral from '../components/tienda/BolsaLateral';
 import Newsletter from '../components/tienda/Newsletter';
 import Footer from '../components/tienda/Footer';
+import { useBolsa } from '../hooks/useBolsa';
 
 const anuncios = [
     '3 y 6 cuotas sin interés',
@@ -15,7 +16,7 @@ const anuncios = [
     'Retiro gratis en local',
 ];
 
-const busquedasPopulares = ['Vestidos', 'Lino', 'Blazer', 'Sweater', 'Velvet'];
+const busquedasPopulares = ['Lino', 'Vestido', 'Blazer', 'Velvet', 'Sandalias'];
 
 // Lo que comparten todas las páginas de la tienda. La página va en <Outlet />.
 export default function LayoutTienda() {
@@ -23,9 +24,8 @@ export default function LayoutTienda() {
 
     const [menuAbierto, setMenuAbierto] = useState(false);
     const [buscadorAbierto, setBuscadorAbierto] = useState(false);
-    const [bolsaAbierta, setBolsaAbierta] = useState(false);
-    // Prendas de la bolsa (se llena cuando armemos la ficha de producto y el carrito)
-    const [itemsBolsa, setItemsBolsa] = useState([]);
+    // La bolsa es compartida por toda la app (ver context/BolsaProvider.jsx)
+    const bolsa = useBolsa();
 
     // Cada página nueva arranca arriba de todo.
     // Para no saltar (ej: filtros que cambian la URL): navigate(url, { state: { mantenerScroll: true } })
@@ -35,8 +35,6 @@ export default function LayoutTienda() {
         if (!mantenerScroll) window.scrollTo(0, 0);
     }, [pathname, mantenerScroll]);
 
-    const cantidadBolsa = itemsBolsa.reduce((suma, item) => suma + item.cantidad, 0);
-
     const buscar = (texto) => navigate(`/buscar?q=${encodeURIComponent(texto)}`);
 
     return (
@@ -45,15 +43,15 @@ export default function LayoutTienda() {
             {/* Todas las páginas usan el mismo header que el inicio (botón "Menú") */}
             <Header
                 variante="menu"
-                cantidadBolsa={cantidadBolsa}
+                cantidadBolsa={bolsa.cantidad}
                 onAbrirMenu={() => setMenuAbierto(true)}
                 onAbrirBuscador={() => setBuscadorAbierto(true)}
-                onAbrirBolsa={() => setBolsaAbierta(true)}
+                onAbrirBolsa={bolsa.abrir}
             />
 
             <main>
-                {/* Las páginas pueden abrir el buscador o la bolsa con useOutletContext() */}
-                <Outlet context={{ abrirBuscador: () => setBuscadorAbierto(true), abrirBolsa: () => setBolsaAbierta(true) }} />
+                {/* Las páginas pueden abrir el buscador con useOutletContext() (la bolsa, con useBolsa()) */}
+                <Outlet context={{ abrirBuscador: () => setBuscadorAbierto(true) }} />
             </main>
 
             <Newsletter />
@@ -72,11 +70,11 @@ export default function LayoutTienda() {
                 populares={busquedasPopulares}
             />
             <BolsaLateral
-                abierto={bolsaAbierta}
-                onCerrar={() => setBolsaAbierta(false)}
-                items={itemsBolsa}
-                onCambiarCantidad={(id, cantidad) => setItemsBolsa((items) => items.map((i) => (i.id === id ? { ...i, cantidad } : i)))}
-                onEliminar={(id) => setItemsBolsa((items) => items.filter((i) => i.id !== id))}
+                abierto={bolsa.abierta}
+                onCerrar={bolsa.cerrar}
+                items={bolsa.items}
+                onCambiarCantidad={bolsa.cambiarCantidad}
+                onEliminar={bolsa.eliminar}
             />
         </>
     );

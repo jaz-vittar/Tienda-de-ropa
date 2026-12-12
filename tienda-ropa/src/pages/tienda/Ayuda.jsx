@@ -8,6 +8,7 @@ import PreguntasFrecuentes from '../../components/tienda/PreguntasFrecuentes';
 import FormContacto from '../../components/tienda/FormContacto';
 import TarjetaContacto from '../../components/tienda/TarjetaContacto';
 import ListaLocales from '../../components/tienda/ListaLocales';
+import { normalizar } from '../../utils/formato';
 import '../../styles/paginas/ayuda.css';
 
 // ── Contenido ─────────────────────────────────────────────────────
@@ -74,9 +75,6 @@ const locales = [
 ];
 
 // ──────────────────────────────────────────────────────────────────
-
-// Sin tildes ni mayúsculas, para que "envio" encuentre "envío"
-const normalizar = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // /ayuda, /ayuda/:tema (filtra las preguntas) y /contacto (baja hasta el formulario)
 export default function Ayuda() {

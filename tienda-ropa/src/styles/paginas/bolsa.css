@@ -1,0 +1,107 @@
+/* Página de la bolsa completa */
+.bolsa {
+    padding-top: 56px;
+    padding-bottom: var(--espacio-xl);
+}
+
+.bolsa__titulo {
+    margin: 0 0 32px;
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.bolsa__cantidad {
+    font-size: 0.38em;
+}
+
+.bolsa__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    align-items: start;
+    gap: clamp(32px, 5vw, 64px);
+}
+
+.bolsa__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-linea);
+}
+
+.bolsa__items li {
+    border-bottom: 1px solid var(--color-linea);
+}
+
+/* En la página las fotos son un poco más grandes que en la bolsa lateral */
+.bolsa .item-bolsa {
+    grid-template-columns: 140px minmax(0, 1fr);
+}
+
+.bolsa__seguir {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    color: var(--color-texto);
+}
+
+.bolsa .resumen-bolsa {
+    position: sticky;
+    top: 110px;
+}
+
+/* Sumá a tu bolsa */
+.bolsa__sumar {
+    margin-top: var(--espacio-xl);
+}
+
+.bolsa__eyebrow {
+    margin: 0 0 10px;
+    color: var(--color-velvet);
+}
+
+.bolsa__subtitulo {
+    margin: 0 0 32px;
+    font-size: clamp(34px, 4.5vw, 64px);
+    font-weight: 400;
+}
+
+.bolsa__sugeridos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .bolsa__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bolsa .resumen-bolsa {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .bolsa {
+        padding-top: 32px;
+    }
+
+    .bolsa__titulo {
+        margin-bottom: 20px;
+    }
+
+    .bolsa .item-bolsa {
+        grid-template-columns: 90px minmax(0, 1fr);
+    }
+
+    .bolsa__sumar {
+        margin-top: 64px;
+    }
+
+    .bolsa__sugeridos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 12px;
+    }
+}

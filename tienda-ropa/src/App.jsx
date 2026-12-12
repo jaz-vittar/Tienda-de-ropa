@@ -1,11 +1,17 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import BolsaProvider from './context/BolsaProvider'
 import LayoutTienda from './layouts/LayoutTienda'
 import Inicio from './pages/tienda/Inicio'
 import Login from './pages/tienda/Login'
 import Ayuda from './pages/tienda/Ayuda'
 import Arrepentimiento from './pages/tienda/Arrepentimiento'
 import EstadosEspeciales from './pages/tienda/EstadosEspeciales'
+import Buscar from './pages/tienda/Buscar'
 import NoEncontrada from './pages/tienda/NoEncontrada'
+import Listado from './pages/tienda/Listado'
+import Producto from './pages/tienda/Producto'
+import Bolsa from './pages/tienda/Bolsa'
+import Checkout from './pages/tienda/Checkout'
 import MiCuenta from './pages/tienda/cuenta/MiCuenta'
 import MisPedidos from './pages/tienda/cuenta/MisPedidos'
 import DetallePedido from './pages/tienda/cuenta/DetallePedido'
@@ -15,36 +21,58 @@ import Favoritos from './pages/tienda/cuenta/Favoritos'
 
 function App() {
   return (
-    <Routes>
-      {/* Páginas con header, newsletter y footer de la tienda */}
-      <Route element={<LayoutTienda />}>
-        <Route index element={<Inicio />} />
+    // La bolsa (carrito) está disponible en todas las páginas con useBolsa()
+    <BolsaProvider>
+      <Routes>
+        {/* Páginas con header, newsletter y footer de la tienda */}
+        <Route element={<LayoutTienda />}>
+          <Route index element={<Inicio />} />
+  
+          {/* Ayuda: /ayuda, /ayuda/envios (filtra las preguntas) y /contacto (baja al formulario) */}
+          <Route path="ayuda/:tema?" element={<Ayuda />} />
+          <Route path="contacto" element={<Ayuda />} />
+          <Route path="arrepentimiento" element={<Arrepentimiento />} />
+  
+          {/* Ficha de producto: /producto/vestido-midi-de-lino */}
+          <Route path="producto/:slug" element={<Producto />} />
+  
+          {/* Bolsa completa (la bolsa lateral está en el layout) */}
+          <Route path="bolsa" element={<Bolsa />} />
 
-        {/* Ayuda: /ayuda, /ayuda/envios (filtra las preguntas) y /contacto (baja al formulario) */}
-        <Route path="ayuda/:tema?" element={<Ayuda />} />
-        <Route path="contacto" element={<Ayuda />} />
-        <Route path="arrepentimiento" element={<Arrepentimiento />} />
+          {/* Checkout en 4 pasos: datos, entrega, pago y confirmación */}
+          <Route path="checkout" element={<Checkout />} />
 
-        {/* Mi cuenta: /cuenta abre directo en Mis pedidos */}
-        <Route path="cuenta" element={<MiCuenta />}>
-          <Route index element={<Navigate to="pedidos" replace />} />
-          <Route path="pedidos" element={<MisPedidos />} />
-          <Route path="pedidos/:numero" element={<DetallePedido />} />
-          <Route path="datos" element={<MisDatos />} />
-          <Route path="direcciones" element={<Direcciones />} />
-          <Route path="favoritos" element={<Favoritos />} />
+          {/* Resultados de búsqueda: /buscar?q=lino */}
+          <Route path="buscar" element={<Buscar />} />
+  
+          {/* Mi cuenta: /cuenta abre directo en Mis pedidos */}
+          <Route path="cuenta" element={<MiCuenta />}>
+            <Route index element={<Navigate to="pedidos" replace />} />
+            <Route path="pedidos" element={<MisPedidos />} />
+            <Route path="pedidos/:numero" element={<DetallePedido />} />
+            <Route path="datos" element={<MisDatos />} />
+            <Route path="direcciones" element={<Direcciones />} />
+            <Route path="favoritos" element={<Favoritos />} />
+          </Route>
+  
+          {/* El corazón del header lleva a los favoritos de la cuenta */}
+          <Route path="favoritos" element={<Navigate to="/cuenta/favoritos" replace />} />
+  
+          {/* Pantallas especiales juntas: 404, estados vacíos y avisos */}
+          <Route path="estados" element={<EstadosEspeciales />} />
+  
+          {/* 404: cualquier URL que no existe (siempre al final) */}
+          <Route path="*" element={<NoEncontrada />} />
+  
+          {/* Listado de categoría: /vestidos, /vestidos/midi, /novedades, /sale...
+              (las rutas fijas de arriba tienen prioridad; si no es una categoría muestra el 404) */}
+          <Route path=":categoria/:subcategoria?" element={<Listado />} />
         </Route>
-
-        {/* Pantallas especiales juntas: 404, estados vacíos y avisos */}
-        <Route path="estados" element={<EstadosEspeciales />} />
-
-        {/* 404: cualquier URL que no existe (siempre al final) */}
-        <Route path="*" element={<NoEncontrada />} />
-      </Route>
-
-      {/* Login único para clientes y equipo (tiene su propio header) */}
-      <Route path="/ingresar" element={<Login />} />
-    </Routes>
+  
+        {/* Login único para clientes y equipo (tiene su propio header) */}
+        <Route path="/ingresar" element={<Login />} />
+      </Routes>
+    </BolsaProvider>
   )
 }
 

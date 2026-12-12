@@ -1,19 +1,26 @@
+import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import Cantidad from '../ui/Cantidad';
 import ImagenProducto from '../ui/ImagenProducto';
 import Precio from './Precio';
 import '../../styles/tienda/bolsa.css';
 
-// item: { id, nombre, color, talle, precio, precioOferta, cantidad, stock, imagen }
-export default function ItemBolsa({ item, onCambiarCantidad, onEliminar, avisoDesde = 3 }) {
-    const { nombre, color, talle, precio, precioOferta, cantidad, stock, imagen } = item;
+// item: { id, slug, nombre, color, talle, precio, precioOferta, cantidad, stock, imagen }
+// Con slug, la foto y el nombre llevan a la ficha (onIrAProducto: ej. cerrar la bolsa lateral)
+export default function ItemBolsa({ item, onCambiarCantidad, onEliminar, onIrAProducto, avisoDesde = 3 }) {
+    const { slug, nombre, color, talle, precio, precioOferta, cantidad, stock, imagen } = item;
+    const url = slug ? `/producto/${slug}` : null;
+
+    const foto = <ImagenProducto src={imagen} alt={nombre} className="item-bolsa__foto" />;
 
     return (
         <article className="item-bolsa">
-            <ImagenProducto src={imagen} alt={nombre} className="item-bolsa__foto" />
+            {url ? <Link to={url} onClick={onIrAProducto} tabIndex={-1} aria-hidden="true">{foto}</Link> : foto}
             <div className="item-bolsa__datos">
                 <div className="item-bolsa__fila">
-                    <h3 className="item-bolsa__nombre etiqueta">{nombre}</h3>
+                    <h3 className="item-bolsa__nombre etiqueta">
+                        {url ? <Link to={url} onClick={onIrAProducto}>{nombre}</Link> : nombre}
+                    </h3>
                     <Precio precio={precio} oferta={precioOferta} className="item-bolsa__precio" />
                 </div>
                 <p className="item-bolsa__variante">{color} · Talle {talle}</p>

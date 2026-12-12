@@ -61,6 +61,14 @@
     line-height: 1.5;
 }
 
+.item-bolsa__nombre a {
+    color: inherit;
+}
+
+.item-bolsa__nombre a:hover {
+    color: var(--color-velvet);
+}
+
 .item-bolsa__precio {
     flex: none;
     justify-content: flex-end;
@@ -104,6 +112,13 @@
     .item-bolsa {
         grid-template-columns: 90px minmax(0, 1fr);
         gap: 16px;
+    }
+
+    /* Precio tachado arriba y oferta abajo, para que el nombre tenga lugar */
+    .item-bolsa__precio {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
     }
 }
 
@@ -178,7 +193,9 @@
     border: 0;
     background-color: transparent;
     color: var(--color-texto);
-    font-size: var(--texto-sm);
+    font-size: var(--texto-base);
+    text-decoration: underline;
+    text-underline-offset: 5px;
     cursor: pointer;
 }
 
@@ -223,6 +240,32 @@
 
 .resumen-bolsa__fila .btn {
     min-height: var(--alto-control);
+}
+
+/* Cupón ya aplicado */
+.resumen-bolsa__cupon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--alto-control);
+    padding: 0 20px;
+    border-radius: var(--radio-pill);
+    background: var(--color-exito-fondo);
+    color: var(--color-exito);
+    font-size: var(--texto-sm);
+}
+
+.resumen-bolsa__cupon strong {
+    font-weight: 500;
+    letter-spacing: 0.06em;
+}
+
+.resumen-bolsa__cupon .link-texto {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
 }
 
 .resumen-bolsa__envio {
