@@ -22,7 +22,7 @@ export default function SliderInicio({ slides, intervalo = 6000 }) {
         <section className="slider-inicio slider" aria-roledescription="carrusel" aria-label="Colecciones destacadas">
             {slides.map((slide, i) => (
                 <div key={slide.id} className={`slider__foto ${i === activa ? 'activa' : ''}`} aria-hidden={i !== activa}>
-                    <img src={slide.imagen} alt={slide.alt ?? ''} />
+                    {slide.imagen && <img src={slide.imagen} alt={slide.alt ?? ''} />}
                     {/* El texto se monta solo en la activa para que la animación arranque de nuevo */}
                     {i === activa && (
                         <div className="slider-inicio__texto contenedor">

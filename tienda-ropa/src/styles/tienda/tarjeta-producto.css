@@ -140,6 +140,7 @@
 
 .carrusel-productos__controles .link-texto {
     margin-right: 16px;
+    white-space: nowrap;
 }
 
 @media (max-width: 900px) {
@@ -151,5 +152,25 @@
 @media (max-width: 640px) {
     .carrusel-productos__controles .icono {
         display: none;
+    }
+
+    .carrusel-productos__controles .link-texto {
+        margin-right: 0;
+    }
+
+    .carrusel-productos__titulo {
+        font-size: 30px;
+    }
+
+    /* En celular el nombre y el precio van siempre uno debajo del otro */
+    .tarjeta-producto--fila .tarjeta-producto__info {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .tarjeta-producto--fila .precio {
+        justify-content: flex-start;
+        font-size: var(--texto-base);
+        text-align: left;
     }
 }

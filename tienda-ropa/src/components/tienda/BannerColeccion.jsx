@@ -7,7 +7,7 @@ export default function BannerColeccion({ imagen, alt = '', eyebrow, titulo, to,
     return (
         <Link to={to} className={`banner-coleccion banner-coleccion--${variante}`}>
             <div className="banner-coleccion__foto">
-                <img src={imagen} alt={alt} loading="lazy" />
+                {imagen && <img src={imagen} alt={alt} loading="lazy" />}
             </div>
             <div className="banner-coleccion__texto">
                 {eyebrow && <p className="etiqueta">{eyebrow}</p>}

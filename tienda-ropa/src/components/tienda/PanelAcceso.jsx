@@ -8,8 +8,13 @@ import '../../styles/tienda/login-registro.css';
 const pieLegal = <>Al continuar aceptás los <Link to="/terminos">términos y condiciones</Link>.</>;
 
 // Tarjeta con pestañas Ingresar / Crear cuenta
-export default function PanelAcceso({ modoInicial = 'ingresar', onIngresar, onRegistrar, onOlvide, error, cargando }) {
+// onCambiarModo(modo): avisa cuando se cambia de pestaña (ej: para limpiar el error)
+export default function PanelAcceso({ modoInicial = 'ingresar', onIngresar, onRegistrar, onOlvide, onCambiarModo, error, cargando }) {
     const [modo, setModo] = useState(modoInicial);
+    const cambiarModo = (nuevo) => {
+        setModo(nuevo);
+        onCambiarModo?.(nuevo);
+    };
 
     return (
         <div className="panel-acceso">
@@ -18,7 +23,7 @@ export default function PanelAcceso({ modoInicial = 'ingresar', onIngresar, onRe
                 etiqueta="Ingresar o crear cuenta"
                 opciones={[{ valor: 'ingresar', texto: 'Ingresar' }, { valor: 'registro', texto: 'Crear cuenta' }]}
                 valor={modo}
-                onCambiar={setModo}
+                onCambiar={cambiarModo}
             />
             {modo === 'ingresar'
                 ? <FormIngreso onIngresar={onIngresar} onOlvide={onOlvide} error={error} cargando={cargando} pie={pieLegal} />

@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import Campo from '../../../components/ui/Campo';
+import CampoContrasena from '../../../components/ui/CampoContrasena';
+import Casilla from '../../../components/ui/Casilla';
+import Aviso from '../../../components/ui/Aviso';
+
+const contrasenaVacia = { actual: '', nueva: '', repetir: '' };
+
+export default function MisDatos() {
+    const { usuario, setUsuario } = useOutletContext();
+    const [datos, setDatos] = useState(usuario);
+    const [guardado, setGuardado] = useState(false);
+
+    const [cambiandoContrasena, setCambiandoContrasena] = useState(false);
+    const [contrasena, setContrasena] = useState(contrasenaVacia);
+    const [errorContrasena, setErrorContrasena] = useState('');
+    const [contrasenaOk, setContrasenaOk] = useState(false);
+
+    const cambiar = (campo) => (e) => {
+        const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        setDatos((d) => ({ ...d, [campo]: valor }));
+        setGuardado(false);
+    };
+
+    const guardar = (e) => {
+        e.preventDefault();
+        setUsuario(datos);
+        setGuardado(true);
+    };
+
+    const cambiarContrasena = (e) => {
+        e.preventDefault();
+        if (contrasena.nueva.length < 8) {
+            setErrorContrasena('La nueva contraseña tiene que tener al menos 8 caracteres.');
+            return;
+        }
+        if (contrasena.nueva !== contrasena.repetir) {
+            setErrorContrasena('Las contraseñas no coinciden.');
+            return;
+        }
+        setErrorContrasena('');
+        setContrasena(contrasenaVacia);
+        setCambiandoContrasena(false);
+        setContrasenaOk(true);
+    };
+
+    const escribirContrasena = (campo) => (e) => {
+        setContrasena((c) => ({ ...c, [campo]: e.target.value }));
+        setErrorContrasena('');
+    };
+
+    return (
+        <section className="cuenta-tarjeta mis-datos" aria-labelledby="titulo-mis-datos">
+            <h2 id="titulo-mis-datos" className="cuenta-titulo">Mis datos</h2>
+
+            <form className="mis-datos__form" onSubmit={guardar}>
+                {guardado && <Aviso tipo="exito" onCerrar={() => setGuardado(false)}>Guardamos tus datos.</Aviso>}
+
+                <div className="mis-datos__grilla">
+                    <Campo etiqueta="Nombre" autoComplete="given-name" required value={datos.nombre} onChange={cambiar('nombre')} />
+                    <Campo etiqueta="Apellido" autoComplete="family-name" required value={datos.apellido} onChange={cambiar('apellido')} />
+                    <Campo etiqueta="Email" tipo="email" autoComplete="email" required value={datos.email} onChange={cambiar('email')} />
+                    <Campo etiqueta="Teléfono" tipo="tel" autoComplete="tel" value={datos.telefono} onChange={cambiar('telefono')} />
+                    <Campo
+                        etiqueta="DNI"
+                        inputMode="numeric"
+                        className="mis-datos__ancho"
+                        value={datos.dni}
+                        onChange={cambiar('dni')}
+                    />
+                </div>
+
+                <Casilla etiqueta="Recibir novedades por email" checked={datos.novedades} onChange={cambiar('novedades')} />
+
+                <div className="mis-datos__acciones">
+                    <button type="submit" className="btn">Guardar cambios</button>
+                    {!cambiandoContrasena && (
+                        <button
+                            type="button"
+                            className="btn btn--contorno"
+                            onClick={() => { setCambiandoContrasena(true); setContrasenaOk(false); }}
+                        >
+                            Cambiar contraseña
+                        </button>
+                    )}
+                </div>
+            </form>
+
+            {contrasenaOk && <Aviso tipo="exito" onCerrar={() => setContrasenaOk(false)}>Cambiamos tu contraseña.</Aviso>}
+
+            {cambiandoContrasena && (
+                <form className="mis-datos__contrasena" onSubmit={cambiarContrasena} noValidate>
+                    <h3 className="etiqueta cuenta-tarjeta__titulo">Cambiar contraseña</h3>
+                    {errorContrasena && <Aviso tipo="error">{errorContrasena}</Aviso>}
+                    <CampoContrasena etiqueta="Contraseña actual" autoComplete="current-password" value={contrasena.actual} onChange={escribirContrasena('actual')} />
+                    <div className="mis-datos__grilla">
+                        <CampoContrasena etiqueta="Nueva contraseña" autoComplete="new-password" value={contrasena.nueva} onChange={escribirContrasena('nueva')} />
+                        <CampoContrasena etiqueta="Repetir nueva contraseña" autoComplete="new-password" value={contrasena.repetir} onChange={escribirContrasena('repetir')} />
+                    </div>
+                    <div className="mis-datos__acciones">
+                        <button type="submit" className="btn">Guardar contraseña</button>
+                        <button
+                            type="button"
+                            className="btn btn--contorno"
+                            onClick={() => { setCambiandoContrasena(false); setContrasena(contrasenaVacia); setErrorContrasena(''); }}
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            )}
+        </section>
+    );
+}

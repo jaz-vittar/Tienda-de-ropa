@@ -7,12 +7,14 @@ import '../../styles/tienda/mi-cuenta.css';
 // Fila de "Mis pedidos".  pedido: { numero, fecha, prendas, imagenes: [], estado, total }
 export default function TarjetaPedidoCliente({ pedido }) {
     const { numero, fecha, prendas, imagenes = [], estado, total } = pedido;
+    // Sin fotos todavía: un recuadro de espera por prenda (hasta 3)
+    const fotos = imagenes.length > 0 ? imagenes.slice(0, 3) : Array(Math.min(prendas, 3)).fill(null);
 
     return (
         <article className="tarjeta-pedido">
             <div className="tarjeta-pedido__fotos">
-                {imagenes.slice(0, 3).map((src) => (
-                    <ImagenProducto key={src} src={src} className="tarjeta-pedido__foto" />
+                {fotos.map((src, i) => (
+                    <ImagenProducto key={src ?? i} src={src} className="tarjeta-pedido__foto" />
                 ))}
             </div>
             <div className="tarjeta-pedido__datos">
