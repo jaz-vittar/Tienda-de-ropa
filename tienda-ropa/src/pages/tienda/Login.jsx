@@ -13,41 +13,16 @@ export default function Login() {
     const navigate = useNavigate();
     const location = useLocation();
     const [params] = useSearchParams();
+    // Para mostrar un mensaje arriba del formulario (ej: "El email o la contraseña no son correctos.")
     const [error, setError] = useState('');
-    const [cargando, setCargando] = useState(false);
 
     // Si llegó desde una ruta protegida, vuelve ahí después de ingresar
     const destino = location.state?.desde ?? '/cuenta';
 
-    const ingresar = async ({ email, contrasena, recordar }) => {
-        setError('');
-        setCargando(true);
-        try {
-            // TODO: acá va la llamada al back con { email, contrasena, recordar }
-            console.log('ingresar', { email, recordar, conContrasena: Boolean(contrasena) });
-            await new Promise((resolver) => setTimeout(resolver, 800));
-            navigate(destino, { replace: true });
-        } catch {
-            setError('El email o la contraseña no son correctos.');
-        } finally {
-            setCargando(false);
-        }
-    };
-
-    const registrar = async (datos) => {
-        setError('');
-        setCargando(true);
-        try {
-            // TODO: acá va la llamada al back con los datos del registro
-            console.log('registrar', { ...datos, contrasena: undefined });
-            await new Promise((resolver) => setTimeout(resolver, 800));
-            navigate('/cuenta', { replace: true });
-        } catch {
-            setError('No pudimos crear tu cuenta. Probá de nuevo en unos minutos.');
-        } finally {
-            setCargando(false);
-        }
-    };
+    // Por ahora ingresar y crear cuenta llevan directo a Mi cuenta.
+    // Cuando armemos las rutas protegidas, acá se guarda la sesión.
+    const ingresar = () => navigate(destino, { replace: true });
+    const registrar = () => navigate('/cuenta', { replace: true });
 
     return (
         <div className="pagina-login">
@@ -67,7 +42,6 @@ export default function Login() {
                         onOlvide={() => navigate('/recuperar-contrasena')}
                         onCambiarModo={() => setError('')}
                         error={error}
-                        cargando={cargando}
                     />
                 </div>
             </main>

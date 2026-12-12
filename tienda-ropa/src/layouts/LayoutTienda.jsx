@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BarraAnuncios from '../components/tienda/BarraAnuncios';
 import Header from '../components/tienda/Header';
 import MenuMobile from '../components/tienda/MenuMobile';
@@ -24,8 +24,16 @@ export default function LayoutTienda() {
     const [menuAbierto, setMenuAbierto] = useState(false);
     const [buscadorAbierto, setBuscadorAbierto] = useState(false);
     const [bolsaAbierta, setBolsaAbierta] = useState(false);
-    // TODO: la bolsa va a venir del back / de un contexto cuando esté el carrito
+    // Prendas de la bolsa (se llena cuando armemos la ficha de producto y el carrito)
     const [itemsBolsa, setItemsBolsa] = useState([]);
+
+    // Cada página nueva arranca arriba de todo.
+    // Para no saltar (ej: filtros que cambian la URL): navigate(url, { state: { mantenerScroll: true } })
+    const { pathname, state } = useLocation();
+    const mantenerScroll = Boolean(state?.mantenerScroll);
+    useEffect(() => {
+        if (!mantenerScroll) window.scrollTo(0, 0);
+    }, [pathname, mantenerScroll]);
 
     const cantidadBolsa = itemsBolsa.reduce((suma, item) => suma + item.cantidad, 0);
 
@@ -44,7 +52,8 @@ export default function LayoutTienda() {
             />
 
             <main>
-                <Outlet />
+                {/* Las páginas pueden abrir el buscador o la bolsa con useOutletContext() */}
+                <Outlet context={{ abrirBuscador: () => setBuscadorAbierto(true), abrirBolsa: () => setBolsaAbierta(true) }} />
             </main>
 
             <Newsletter />

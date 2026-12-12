@@ -1,0 +1,26 @@
+/* Página 404 */
+.no-encontrada {
+    padding-top: 40px;
+    padding-bottom: var(--espacio-xl);
+}
+
+.no-encontrada .estado-vacio {
+    min-height: 520px;
+    justify-content: center;
+}
+
+.no-encontrada .estado-vacio__texto {
+    max-width: none;
+    font-size: var(--texto-base);
+}
+
+@media (max-width: 768px) {
+    .no-encontrada {
+        padding-top: 24px;
+    }
+
+    .no-encontrada .estado-vacio {
+        min-height: 0;
+        padding: 56px 20px;
+    }
+}

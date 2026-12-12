@@ -25,7 +25,6 @@ export default function MisDatos() {
 
     const guardar = (e) => {
         e.preventDefault();
-        // TODO: mandar los datos al back
         setUsuario(datos);
         setGuardado(true);
     };
@@ -40,7 +39,6 @@ export default function MisDatos() {
             setErrorContrasena('Las contraseñas no coinciden.');
             return;
         }
-        // TODO: mandar al back { actual, nueva }
         setErrorContrasena('');
         setContrasena(contrasenaVacia);
         setCambiandoContrasena(false);

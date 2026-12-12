@@ -4,7 +4,7 @@ import Campo from '../../../components/ui/Campo';
 import Casilla from '../../../components/ui/Casilla';
 import EstadoBadge from '../../../components/ui/EstadoBadge';
 
-// TODO: reemplazar por las direcciones que devuelva el back
+// Direcciones de ejemplo
 const direccionesEjemplo = [
     { id: 1, alias: 'Casa', calle: 'Av. Corrientes 1234, 5° B', ciudad: 'CABA', cp: '1043', principal: true },
     { id: 2, alias: 'Trabajo', calle: 'Florida 500, piso 3', ciudad: 'CABA', cp: '1005', principal: false },
@@ -44,7 +44,6 @@ export default function Direcciones() {
     const [editando, setEditando] = useState(null);
 
     const guardar = (datos) => {
-        // TODO: mandar al back
         setDirecciones((lista) => {
             const conId = datos.id ? datos : { ...datos, id: Date.now() };
             let nuevaLista = datos.id ? lista.map((d) => (d.id === datos.id ? conId : d)) : [...lista, conId];
@@ -57,7 +56,6 @@ export default function Direcciones() {
     };
 
     const eliminar = (id) => {
-        // TODO: avisar al back
         setDirecciones((lista) => {
             const resto = lista.filter((d) => d.id !== id);
             if (resto.length && !resto.some((d) => d.principal)) resto[0] = { ...resto[0], principal: true };

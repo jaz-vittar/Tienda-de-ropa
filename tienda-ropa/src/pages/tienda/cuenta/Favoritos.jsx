@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import TarjetaProducto from '../../../components/tienda/TarjetaProducto';
 import EstadoVacio from '../../../components/ui/EstadoVacio';
 
-// TODO: reemplazar por los favoritos guardados en la cuenta (back)
+// Favoritos de ejemplo
 const favoritosEjemplo = [
     { slug: 'vestido-midi-velvet', nombre: 'Vestido midi velvet', precio: 205000, nuevo: true, imagen: null },
     { slug: 'blazer-cruzado-marfil', nombre: 'Blazer cruzado marfil', precio: 264000, nuevo: true, imagen: null },
@@ -16,7 +16,6 @@ export default function Favoritos() {
 
     // Tocar el corazón lo saca de la lista
     const quitar = (producto) => {
-        // TODO: avisar al back
         setFavoritos((lista) => lista.filter((p) => p.slug !== producto.slug));
     };
 
@@ -39,8 +38,8 @@ export default function Favoritos() {
                     ))}
                 </div>
             ) : (
-                <EstadoVacio icono="corazon" titulo="Todavía no guardaste favoritos" texto="Tocá el corazón de una prenda para guardarla acá.">
-                    <Link to="/novedades" className="btn">Ver novedades</Link>
+                <EstadoVacio icono="corazon" titulo="Todavía no hay favoritos" texto="Tocá el corazón de cualquier prenda para guardarla acá.">
+                    <Link to="/novedades" className="btn">Explorar</Link>
                 </EstadoVacio>
             )}
         </section>

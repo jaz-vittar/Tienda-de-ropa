@@ -4,8 +4,9 @@ import Casilla from '../ui/Casilla';
 import '../../styles/tienda/ayuda.css';
 
 // "Solicitud de cancelación" del botón de arrepentimiento
-export default function FormArrepentimiento({ onEnviar, cargando = false }) {
-    const [datos, setDatos] = useState({ nombre: '', dni: '', email: '', pedido: '', comentario: '', confirmo: false });
+// pedidoInicial: número de pedido ya cargado (ej: si viene desde el detalle del pedido)
+export default function FormArrepentimiento({ onEnviar, cargando = false, pedidoInicial = '' }) {
+    const [datos, setDatos] = useState({ nombre: '', dni: '', email: '', pedido: pedidoInicial, comentario: '', confirmo: false });
     const cambiar = (campo) => (e) => {
         const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
         setDatos((d) => ({ ...d, [campo]: valor }));

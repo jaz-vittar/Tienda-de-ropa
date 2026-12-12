@@ -5,7 +5,7 @@ import MenuCuenta from '../../../components/tienda/MenuCuenta';
 import '../../../styles/paginas/mi-cuenta.css';
 
 // ── Datos de ejemplo ──────────────────────────────────────────────
-// TODO: el usuario va a venir del login y los pedidos del back
+// El usuario va a salir del login cuando armemos las rutas protegidas
 
 const usuarioEjemplo = {
     nombre: 'Camila',
@@ -112,7 +112,7 @@ export default function MiCuenta() {
     ];
 
     const cerrarSesion = () => {
-        // TODO: avisarle al back y borrar la sesión guardada
+        // Cuando armemos las rutas protegidas, acá se borra la sesión
         navigate('/', { replace: true });
     };
 

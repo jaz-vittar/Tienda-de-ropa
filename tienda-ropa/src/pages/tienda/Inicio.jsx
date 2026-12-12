@@ -10,8 +10,7 @@ import Beneficios from '../../components/tienda/Beneficios';
 import '../../styles/paginas/inicio.css';
 
 // ── Datos de ejemplo ──────────────────────────────────────────────
-// TODO: reemplazar por lo que devuelva el back. Las imágenes van en "imagen"
-// (mientras estén en null se ve el fondo de espera).
+// Las imágenes van en "imagen" (mientras estén en null se ve el fondo de espera).
 
 const slides = [
     {
