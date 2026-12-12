@@ -5,7 +5,10 @@ import Login from './pages/tienda/Login'
 import Ayuda from './pages/tienda/Ayuda'
 import Arrepentimiento from './pages/tienda/Arrepentimiento'
 import EstadosEspeciales from './pages/tienda/EstadosEspeciales'
+import Buscar from './pages/tienda/Buscar'
 import NoEncontrada from './pages/tienda/NoEncontrada'
+import Listado from './pages/tienda/Listado'
+import Producto from './pages/tienda/Producto'
 import MiCuenta from './pages/tienda/cuenta/MiCuenta'
 import MisPedidos from './pages/tienda/cuenta/MisPedidos'
 import DetallePedido from './pages/tienda/cuenta/DetallePedido'
@@ -25,6 +28,12 @@ function App() {
         <Route path="contacto" element={<Ayuda />} />
         <Route path="arrepentimiento" element={<Arrepentimiento />} />
 
+        {/* Ficha de producto: /producto/vestido-midi-de-lino */}
+        <Route path="producto/:slug" element={<Producto />} />
+
+        {/* Resultados de búsqueda: /buscar?q=lino */}
+        <Route path="buscar" element={<Buscar />} />
+
         {/* Mi cuenta: /cuenta abre directo en Mis pedidos */}
         <Route path="cuenta" element={<MiCuenta />}>
           <Route index element={<Navigate to="pedidos" replace />} />
@@ -35,11 +44,18 @@ function App() {
           <Route path="favoritos" element={<Favoritos />} />
         </Route>
 
+        {/* El corazón del header lleva a los favoritos de la cuenta */}
+        <Route path="favoritos" element={<Navigate to="/cuenta/favoritos" replace />} />
+
         {/* Pantallas especiales juntas: 404, estados vacíos y avisos */}
         <Route path="estados" element={<EstadosEspeciales />} />
 
         {/* 404: cualquier URL que no existe (siempre al final) */}
         <Route path="*" element={<NoEncontrada />} />
+
+        {/* Listado de categoría: /vestidos, /vestidos/midi, /novedades, /sale...
+            (las rutas fijas de arriba tienen prioridad; si no es una categoría muestra el 404) */}
+        <Route path=":categoria/:subcategoria?" element={<Listado />} />
       </Route>
 
       {/* Login único para clientes y equipo (tiene su propio header) */}

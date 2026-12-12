@@ -1,0 +1,129 @@
+/* Listado de categoría: lateral fijo a la izquierda + grilla de productos */
+.listado {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 40px var(--espacio-lg) 0;
+}
+
+.listado__lateral {
+    /* El título mide su tamaño en base al ancho del lateral (unidad cqi) */
+    container-type: inline-size;
+    position: sticky;
+    top: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.listado__lateral .migas {
+    margin-bottom: -4px;
+}
+
+.listado__titulo {
+    --letras: 8;
+    margin: 0;
+    /* Máximo 60px; si la palabra es larga, se achica para ocupar como mucho el ancho del lateral */
+    font-size: min(60px, calc(100cqi / (var(--letras) * 0.56)));
+    font-weight: 400;
+    line-height: 1;
+}
+
+.listado__cantidad {
+    margin: -18px 0 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.listado__herramientas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Barra de arriba: filtros activos a la izquierda, ordenar a la derecha */
+.listado__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    margin-bottom: 20px;
+}
+
+.listado__ordenar {
+    margin-left: auto;
+}
+
+.listado__grilla {
+    --columnas: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    gap: 48px 18px;
+}
+
+.listado .estado-vacio {
+    padding: 80px 32px;
+}
+
+/* En pantallas medianas la vista de 4 pasa a 3 */
+@media (max-width: 1100px) {
+    .listado__grilla--4 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Celular: el lateral pasa arriba y las subcategorías se deslizan de costado */
+@media (max-width: 768px) {
+    .listado {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding: 24px 20px 0;
+    }
+
+    .listado__lateral {
+        position: static;
+        gap: 20px;
+    }
+
+    .listado__titulo {
+        font-size: min(44px, calc(100cqi / (var(--letras) * 0.56)));
+    }
+
+    .listado__cantidad {
+        margin-top: -12px;
+    }
+
+    .listado__subcategorias {
+        margin: 0 -20px;
+        padding: 0 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .listado__subcategorias .lista-subcategorias {
+        flex-direction: row;
+        gap: 20px;
+        white-space: nowrap;
+    }
+
+    .listado__herramientas {
+        padding: 4px 0;
+        border-top: 1px solid var(--color-linea);
+        border-bottom: 1px solid var(--color-linea);
+    }
+
+    .listado__barra {
+        min-height: 0;
+        margin-bottom: 16px;
+    }
+
+    .listado__grilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 12px;
+    }
+}

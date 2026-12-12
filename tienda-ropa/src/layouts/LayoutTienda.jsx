@@ -15,7 +15,7 @@ const anuncios = [
     'Retiro gratis en local',
 ];
 
-const busquedasPopulares = ['Vestidos', 'Lino', 'Blazer', 'Sweater', 'Velvet'];
+const busquedasPopulares = ['Lino', 'Vestido', 'Blazer', 'Velvet', 'Sandalias'];
 
 // Lo que comparten todas las páginas de la tienda. La página va en <Outlet />.
 export default function LayoutTienda() {
@@ -24,7 +24,7 @@ export default function LayoutTienda() {
     const [menuAbierto, setMenuAbierto] = useState(false);
     const [buscadorAbierto, setBuscadorAbierto] = useState(false);
     const [bolsaAbierta, setBolsaAbierta] = useState(false);
-    // Prendas de la bolsa (se llena cuando armemos la ficha de producto y el carrito)
+    // Prendas de la bolsa (se llenan con "Agregar a la bolsa" en la ficha de producto)
     const [itemsBolsa, setItemsBolsa] = useState([]);
 
     // Cada página nueva arranca arriba de todo.
@@ -36,6 +36,16 @@ export default function LayoutTienda() {
     }, [pathname, mantenerScroll]);
 
     const cantidadBolsa = itemsBolsa.reduce((suma, item) => suma + item.cantidad, 0);
+
+    // Desde la ficha: si ya está la misma prenda (mismo color y talle) suma una, si no la agrega. Después abre la bolsa.
+    const agregarABolsa = (nuevo) => {
+        setItemsBolsa((items) => {
+            const existe = items.find((i) => i.id === nuevo.id);
+            if (!existe) return [...items, { ...nuevo, cantidad: 1 }];
+            return items.map((i) => (i.id === nuevo.id ? { ...i, cantidad: Math.min(i.cantidad + 1, i.stock ?? Infinity) } : i));
+        });
+        setBolsaAbierta(true);
+    };
 
     const buscar = (texto) => navigate(`/buscar?q=${encodeURIComponent(texto)}`);
 
@@ -52,8 +62,8 @@ export default function LayoutTienda() {
             />
 
             <main>
-                {/* Las páginas pueden abrir el buscador o la bolsa con useOutletContext() */}
-                <Outlet context={{ abrirBuscador: () => setBuscadorAbierto(true), abrirBolsa: () => setBolsaAbierta(true) }} />
+                {/* Las páginas pueden abrir el buscador o la bolsa, y agregar prendas, con useOutletContext() */}
+                <Outlet context={{ abrirBuscador: () => setBuscadorAbierto(true), abrirBolsa: () => setBolsaAbierta(true), agregarABolsa }} />
             </main>
 
             <Newsletter />

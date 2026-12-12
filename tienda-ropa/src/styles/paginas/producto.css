@@ -1,0 +1,169 @@
+/* Ficha de producto: galería a la izquierda + info fija a la derecha */
+.producto__principal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    align-items: start;
+    gap: clamp(32px, 6vw, 120px);
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 28px var(--espacio-lg) 0;
+}
+
+.producto__info {
+    position: sticky;
+    top: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 20px;
+}
+
+/* Completá el look */
+.producto__look {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: var(--espacio-xl) var(--espacio-lg);
+}
+
+.producto__look .carrusel-productos__titulo {
+    font-size: clamp(32px, 4vw, 56px);
+}
+
+/* Badge y corazón arriba de la foto (solo celular) */
+.producto__badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1;
+}
+
+.producto__favorito {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(251, 250, 247, 0.85);
+    color: var(--color-velvet);
+    cursor: pointer;
+}
+
+.producto__favorito.activo svg {
+    fill: currentColor;
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    .producto__principal {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 32px;
+    }
+}
+
+/* Celular: foto de borde a borde, info abajo y botón "Agregar" fijo */
+@media (max-width: 768px) {
+    .producto__principal {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 0;
+    }
+
+    .producto__info {
+        position: static;
+        padding: 0 20px;
+    }
+
+    /* En celular el "Nuevo" va sobre la foto */
+    .producto .info-producto__eyebrow {
+        display: none;
+    }
+
+    .producto .info-producto__precio {
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--color-velvet);
+    }
+
+    .producto .info-producto__envios {
+        display: none;
+    }
+
+    /* Colores redondos y talles como botones separados */
+    .producto .selector-color__muestra {
+        border-radius: 50%;
+    }
+
+    .producto .talles {
+        gap: 8px;
+        border: 0;
+    }
+
+    .producto .talle {
+        min-height: 58px;
+        border: 1px solid var(--color-borde-campo);
+        background: var(--color-superficie);
+        font-family: var(--fuente-texto);
+        font-size: var(--texto-base);
+        letter-spacing: 0;
+    }
+
+    .producto .talle:last-child {
+        border-right: 1px solid var(--color-borde-campo);
+    }
+
+    .producto .talle--elegido {
+        border-color: var(--color-deep);
+        background: var(--color-deep);
+    }
+
+    .producto .talle:disabled {
+        background: transparent;
+    }
+
+    .producto .selector-talle__guia {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-family: var(--fuente-texto);
+        font-size: var(--texto-base);
+    }
+
+    .producto__look {
+        padding: 56px 20px;
+    }
+
+    .producto__look .carrusel-productos__titulo {
+        font-size: 34px;
+    }
+
+    .producto__look .carrusel-productos__controles {
+        display: none;
+    }
+
+    .producto .info-producto__nombre {
+        font-size: 40px;
+    }
+
+    /* "Completá el look" pasa a grilla de 2 columnas con 4 productos */
+    .producto__look .carrusel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 12px;
+        overflow: visible;
+    }
+
+    .producto__look .carrusel>*:nth-child(n + 5) {
+        display: none;
+    }
+
+    /* Que el botón fijo de "Agregar" no tape el final del footer */
+    body:has(.barra-agregar) .footer {
+        padding-bottom: 96px;
+    }
+}
