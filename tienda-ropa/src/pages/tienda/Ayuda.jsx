@@ -40,7 +40,7 @@ const preguntas = [
         id: 'demora-envio',
         categoria: 'envios',
         pregunta: '¿Cuánto tarda el envío?',
-        respuesta: 'En CABA y GBA llega en 24 a 72 h hábiles. En el resto del país, entre 3 y 7 días hábiles. Cuando sale el pedido te mandamos el número de seguimiento por email.',
+        respuesta: 'En San Miguel de Tucumán y Yerba Buena llega en 24 a 72 h hábiles. En el resto del país, entre 3 y 7 días hábiles. Cuando sale el pedido te mandamos el número de seguimiento por email.',
     },
     {
         id: 'envio-gratis',
@@ -52,7 +52,7 @@ const preguntas = [
         id: 'medios-pago',
         categoria: 'pagos',
         pregunta: '¿Qué medios de pago aceptan?',
-        respuesta: 'Tarjetas de crédito y débito (Visa, Mastercard, Amex), billeteras virtuales y transferencia. Con crédito tenés 3 y 6 cuotas sin interés.',
+        respuesta: 'Tarjetas de crédito y débito (Visa y Mastercard), billeteras virtuales y transferencia. Con crédito tenés 3 y 6 cuotas sin interés.',
     },
     {
         id: 'cambio',
@@ -69,9 +69,9 @@ const preguntas = [
 ];
 
 const locales = [
-    { nombre: 'Palermo', direccion: 'Honduras 4800', horario: '10 a 20 h' },
-    { nombre: 'Recoleta', direccion: 'Av. Alvear 1600', horario: '10 a 20 h' },
-    { nombre: 'Córdoba', direccion: 'Nueva Córdoba', horario: '10 a 20 h' },
+    { nombre: 'Centro', direccion: '25 de Mayo 450', horario: '10 a 20 h' },
+    { nombre: 'Yerba Buena', direccion: 'Av. Aconquija 1850', horario: '10 a 20 h' },
+    { nombre: 'Barrio Norte', direccion: 'Santiago del Estero 920', horario: '10 a 20 h' },
 ];
 
 // ──────────────────────────────────────────────────────────────────

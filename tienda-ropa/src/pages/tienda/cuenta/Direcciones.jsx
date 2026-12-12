@@ -6,8 +6,8 @@ import EstadoBadge from '../../../components/ui/EstadoBadge';
 
 // Direcciones de ejemplo
 const direccionesEjemplo = [
-    { id: 1, alias: 'Casa', calle: 'Av. Corrientes 1234, 5° B', ciudad: 'CABA', cp: '1043', principal: true },
-    { id: 2, alias: 'Trabajo', calle: 'Florida 500, piso 3', ciudad: 'CABA', cp: '1005', principal: false },
+    { id: 1, alias: 'Casa', calle: 'Av. Mate de Luna 2150, 5° B', ciudad: 'San Miguel de Tucumán', cp: '4000', principal: true },
+    { id: 2, alias: 'Trabajo', calle: 'San Martín 650, piso 3', ciudad: 'San Miguel de Tucumán', cp: '4000', principal: false },
 ];
 
 const nueva = { alias: '', calle: '', ciudad: '', cp: '', principal: false };

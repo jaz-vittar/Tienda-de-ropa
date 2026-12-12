@@ -12,6 +12,8 @@ import Listado from './pages/tienda/Listado'
 import Producto from './pages/tienda/Producto'
 import Bolsa from './pages/tienda/Bolsa'
 import Checkout from './pages/tienda/Checkout'
+import Legales from './pages/tienda/Legales'
+import Historia from './pages/tienda/Historia'
 import MiCuenta from './pages/tienda/cuenta/MiCuenta'
 import MisPedidos from './pages/tienda/cuenta/MisPedidos'
 import DetallePedido from './pages/tienda/cuenta/DetallePedido'
@@ -32,6 +34,15 @@ function App() {
           <Route path="ayuda/:tema?" element={<Ayuda />} />
           <Route path="contacto" element={<Ayuda />} />
           <Route path="arrepentimiento" element={<Arrepentimiento />} />
+
+          {/* Legales: /legales/terminos, /legales/privacidad, /legales/cambios, /legales/consumidor */}
+          <Route path="legales/:seccion?" element={<Legales />} />
+          <Route path="terminos" element={<Navigate to="/legales/terminos" replace />} />
+          <Route path="privacidad" element={<Navigate to="/legales/privacidad" replace />} />
+
+          {/* Nuestra historia; /locales abre la misma página en la sección de locales */}
+          <Route path="historia" element={<Historia />} />
+          <Route path="locales" element={<Historia />} />
   
           {/* Ficha de producto: /producto/vestido-midi-de-lino */}
           <Route path="producto/:slug" element={<Producto />} />
@@ -71,6 +82,7 @@ function App() {
   
         {/* Login único para clientes y equipo (tiene su propio header) */}
         <Route path="/ingresar" element={<Login />} />
+        <Route path="/recuperar-contrasena" element={<Navigate to="/ingresar?modo=recuperar" replace />} />
       </Routes>
     </BolsaProvider>
   )

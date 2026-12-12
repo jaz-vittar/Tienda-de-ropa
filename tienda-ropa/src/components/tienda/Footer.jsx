@@ -28,8 +28,8 @@ const columnas = [
     {
         titulo: 'Legales',
         links: [
-            { texto: 'Términos y condiciones', to: '/terminos' },
-            { texto: 'Política de privacidad', to: '/privacidad' },
+            { texto: 'Términos y condiciones', to: '/legales/terminos' },
+            { texto: 'Política de privacidad', to: '/legales/privacidad' },
         ],
     },
 ];

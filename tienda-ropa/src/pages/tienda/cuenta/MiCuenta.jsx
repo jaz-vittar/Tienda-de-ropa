@@ -26,7 +26,7 @@ const pedidosEjemplo = [
             { id: 2, nombre: 'Pantalón palazzo navy', color: 'Navy', talle: 'M', cantidad: 1, precio: 137600, imagen: null },
         ],
         envio: { texto: 'Envío a domicilio', costo: 6000 },
-        entrega: ['Av. Corrientes 1234, 5° B', 'CABA (1043)'],
+        entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],
         pago: 'Pagado con tarjeta · 6 cuotas',
         seguimiento: [
             { texto: 'Pedido recibido', detalle: '10/12 · 14:32', hecho: true },
@@ -44,7 +44,7 @@ const pedidosEjemplo = [
             { id: 1, nombre: 'Camisa de lino rosa', color: 'Rosa', talle: 'M', cantidad: 1, precio: 148000, imagen: null },
         ],
         envio: { texto: 'Envío a domicilio', costo: 0 },
-        entrega: ['Florida 500, piso 3', 'CABA (1005)'],
+        entrega: ['San Martín 650, piso 3', 'San Miguel de Tucumán (4000)'],
         pago: 'Pagado con transferencia',
         seguimiento: [
             { texto: 'Pedido recibido', detalle: '02/11 · 10:05', hecho: true },
@@ -63,7 +63,7 @@ const pedidosEjemplo = [
             { id: 2, nombre: 'Aros dorados', color: 'Dorado', talle: 'Único', cantidad: 1, precio: 34000, imagen: null },
         ],
         envio: { texto: 'Retiro en local', costo: 0 },
-        entrega: ['Local Palermo', 'Honduras 4800, CABA'],
+        entrega: ['Local Centro', '25 de Mayo 450, San Miguel de Tucumán'],
         pago: 'Pagado con tarjeta · 3 cuotas',
         seguimiento: [
             { texto: 'Pedido recibido', detalle: '18/09 · 16:40', hecho: true },
@@ -81,7 +81,7 @@ const pedidosEjemplo = [
             { id: 1, nombre: 'Pollera midi arena', color: 'Arena', talle: 'M', cantidad: 1, precio: 98000, imagen: null },
         ],
         envio: { texto: 'Envío a domicilio', costo: 0 },
-        entrega: ['Av. Corrientes 1234, 5° B', 'CABA (1043)'],
+        entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],
         pago: 'Pago devuelto a la tarjeta',
         seguimiento: [
             { texto: 'Pedido recibido', detalle: '05/07 · 09:12', hecho: true },

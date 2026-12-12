@@ -12,6 +12,7 @@ export const categorias = {
     pantalones: { titulo: 'Pantalones', subcategorias: [] },
     accesorios: { titulo: 'Accesorios', subcategorias: ['Carteras', 'Calzado', 'Bijou', 'Sombreros'] },
     sale: { titulo: 'Sale', subcategorias: [] },
+    'mas-vendidos': { titulo: 'Más vendidos', subcategorias: [] },
 };
 
 // Color de cada muestra del selector de color
@@ -69,11 +70,19 @@ export const productos = [
     p('aros-dorados', 'Aros dorados', ['accesorios'], ['bijou'], 'Bronce', 'Dorado', ['Único'], 34000, { nuevo: true }),
     p('bolso-de-lino', 'Bolso de lino', ['accesorios'], ['carteras'], 'Lino', 'Crudo', ['Único'], 98000, { precioOferta: 78400 }),
     p('sandalias-de-cuero', 'Sandalias de cuero', ['accesorios'], ['calzado'], 'Cuero', 'Suela', ['36', '37', '38', '39', '40'], 128000),
+    p('pollera-midi-arena', 'Pollera midi arena', ['sale'], [], 'Lino', 'Arena', ['XS', 'S', 'M', 'L'], 140000, { precioOferta: 98000 }),
+];
+
+// Más vendidos (/mas-vendidos): lista de ejemplo, en orden
+const masVendidos = [
+    'sweater-trenzado', 'pollera-midi-arena', 'cartera-de-cuero-trenzado', 'sandalias-velvet',
+    'vestido-midi-de-lino', 'pantalon-palazzo-navy', 'blazer-cruzado-marfil', 'vestido-midi-velvet',
 ];
 
 // Productos de una categoría (Novedades y Sale se arman solas)
 export function productosDeCategoria(clave) {
     if (clave === 'novedades') return productos.filter((pr) => pr.nuevo);
+    if (clave === 'mas-vendidos') return masVendidos.map((slug) => productos.find((pr) => pr.slug === slug));
     if (clave === 'sale') return productos.filter((pr) => pr.precioOferta);
     return productos.filter((pr) => pr.categorias.includes(clave));
 }

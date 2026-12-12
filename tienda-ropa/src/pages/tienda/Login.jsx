@@ -9,10 +9,14 @@ const imagenLogin = null;
 
 // /ingresar  → pestaña "Ingresar"
 // /ingresar?modo=registro → pestaña "Crear cuenta"
+// /ingresar?modo=recuperar (o /recuperar-contrasena) → "Recuperar contraseña"
+const modos = ['ingresar', 'registro', 'recuperar'];
+
 export default function Login() {
     const navigate = useNavigate();
     const location = useLocation();
     const [params] = useSearchParams();
+    const modoInicial = modos.includes(params.get('modo')) ? params.get('modo') : 'ingresar';
     // Para mostrar un mensaje arriba del formulario (ej: "El email o la contraseña no son correctos.")
     const [error, setError] = useState('');
 
@@ -36,10 +40,10 @@ export default function Login() {
                 </div>
                 <div className="pagina-login__formulario anim-subir">
                     <PanelAcceso
-                        modoInicial={params.get('modo') === 'registro' ? 'registro' : 'ingresar'}
+                        key={modoInicial}
+                        modoInicial={modoInicial}
                         onIngresar={ingresar}
                         onRegistrar={registrar}
-                        onOlvide={() => navigate('/recuperar-contrasena')}
                         onCambiarModo={() => setError('')}
                         error={error}
                     />

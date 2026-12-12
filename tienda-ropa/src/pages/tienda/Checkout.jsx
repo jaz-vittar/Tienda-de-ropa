@@ -24,9 +24,9 @@ const opcionesEntrega = [
 ];
 
 const locales = [
-    { valor: 'palermo', texto: 'Palermo · Honduras 4800' },
-    { valor: 'recoleta', texto: 'Recoleta · Av. Alvear 1600' },
-    { valor: 'cordoba', texto: 'Córdoba · Nueva Córdoba' },
+    { valor: 'centro', texto: 'Centro · 25 de Mayo 450' },
+    { valor: 'yerba-buena', texto: 'Yerba Buena · Av. Aconquija 1850' },
+    { valor: 'barrio-norte', texto: 'Barrio Norte · Santiago del Estero 920' },
 ];
 
 const provincias = ['Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa',
@@ -76,7 +76,7 @@ export default function Checkout() {
     const [errores, setErrores] = useState({});
     const [datos, setDatos] = useState({ email: '', nombre: '', apellido: '', telefono: '', dni: '', novedades: true });
     const [entrega, setEntrega] = useState({
-        tipo: 'domicilio', calle: '', numero: '', piso: '', ciudad: '', provincia: 'Buenos Aires', cp: '', indicaciones: '', local: 'palermo',
+        tipo: 'domicilio', calle: '', numero: '', piso: '', ciudad: '', provincia: 'Tucumán', cp: '', indicaciones: '', local: 'centro',
     });
     const [pago, setPago] = useState({ medio: 'tarjeta', cuotas: '1', terminos: false });
     // Al confirmar se guarda una copia del pedido (la bolsa se vacía)
@@ -264,7 +264,7 @@ export default function Checkout() {
                                     name="terminos"
                                     checked={pago.terminos}
                                     onChange={cambiar(setPago)}
-                                    etiqueta={<>Acepto los <Link to="/ayuda" className="checkout__link" target="_blank">términos y condiciones</Link></>}
+                                    etiqueta={<>Acepto los <Link to="/legales/terminos" className="checkout__link" target="_blank">términos y condiciones</Link></>}
                                 />
                                 {errores.terminos && <p className="campo__error" role="alert">{errores.terminos}</p>}
                             </div>

@@ -49,6 +49,31 @@
     margin-top: 8px;
 }
 
+/* Recuperar contraseña */
+.form-acceso__ayuda {
+    margin: -8px 0 0;
+    color: var(--color-velvet);
+}
+
+.form-acceso__boton--separado {
+    margin-top: 56px;
+}
+
+.form-acceso__volver {
+    align-self: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.form-acceso__volver:hover {
+    color: var(--color-velvet);
+}
+
 .form-acceso__pie {
     margin: 0;
     text-align: center;

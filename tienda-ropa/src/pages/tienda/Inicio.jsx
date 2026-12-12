@@ -55,7 +55,7 @@ const recienLlegados = [
 const masElegidos = [
     { slug: 'sweater-trenzado', nombre: 'Sweater trenzado', precio: 132000, imagen: null },
     { slug: 'pollera-midi-arena', nombre: 'Pollera midi arena', precio: 140000, precioOferta: 98000, imagen: null },
-    { slug: 'cartera-cuero-trenzado', nombre: 'Cartera de cuero trenzado', precio: 156000, imagen: null },
+    { slug: 'cartera-de-cuero-trenzado', nombre: 'Cartera de cuero trenzado', precio: 156000, imagen: null },
     { slug: 'sandalias-velvet', nombre: 'Sandalias velvet', precio: 142000, imagen: null },
 ];
 

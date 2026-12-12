@@ -1,6 +1,6 @@
 import '../../styles/tienda/footer.css';
 
-const mediosPorDefecto = ['Visa', 'Mastercard', 'Amex', 'Billetera virtual', 'Transferencia'];
+const mediosPorDefecto = ['Visa', 'Mastercard', 'Billetera virtual', 'Transferencia'];
 
 export default function MediosPago({ medios = mediosPorDefecto, centrado = false }) {
     return (
