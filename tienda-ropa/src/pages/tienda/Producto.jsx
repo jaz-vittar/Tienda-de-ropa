@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useOutletContext, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { useBolsa } from '../../hooks/useBolsa';
 import Migas from '../../components/ui/Migas';
 import Icono from '../../components/ui/Icono';
 import Galeria from '../../components/tienda/Galeria';
@@ -69,7 +70,7 @@ export default function Producto() {
 }
 
 function FichaProducto({ producto }) {
-    const { agregarABolsa } = useOutletContext();
+    const { agregar: agregarABolsa } = useBolsa();
     const [favoritos, setFavoritos] = useState(() => new Set());
     const [guiaAbierta, setGuiaAbierta] = useState(false);
 
@@ -85,7 +86,7 @@ function FichaProducto({ producto }) {
     };
     const esFavorito = favoritos.has(producto.slug);
 
-    const agregar = ({ color, talle }) => {
+    const agregar = ({ color, talle, cantidad }) => {
         const variante = ficha.variantes[color].find((v) => v.talle === talle);
         agregarABolsa({
             id: `${producto.slug}|${color}|${talle}`,
@@ -97,7 +98,7 @@ function FichaProducto({ producto }) {
             precioOferta: producto.precioOferta,
             stock: variante?.stock,
             imagen: producto.imagen,
-        });
+        }, cantidad);
     };
 
     // Migas: Inicio / Vestidos / Midi

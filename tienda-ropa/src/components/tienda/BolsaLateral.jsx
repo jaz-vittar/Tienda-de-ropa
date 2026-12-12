@@ -38,6 +38,7 @@ export default function BolsaLateral({ abierto, onCerrar, items = [], envioGrati
                                     item={item}
                                     onCambiarCantidad={(n) => onCambiarCantidad?.(item.id, n)}
                                     onEliminar={() => onEliminar?.(item.id)}
+                                    onIrAProducto={onCerrar}
                                 />
                             </li>
                         ))}
@@ -53,7 +54,7 @@ export default function BolsaLateral({ abierto, onCerrar, items = [], envioGrati
                         </p>
                         <Link to="/checkout" className="btn bolsa-lateral__boton" onClick={onCerrar}>Finalizar compra</Link>
                         <Link to="/bolsa" className="btn btn--contorno bolsa-lateral__boton" onClick={onCerrar}>Ver bolsa completa</Link>
-                        <button type="button" className="bolsa-lateral__seguir link-subrayado" onClick={onCerrar}>Seguir comprando</button>
+                        <button type="button" className="bolsa-lateral__seguir" onClick={onCerrar}>Seguir comprando</button>
                     </div>
                 </>
             )}

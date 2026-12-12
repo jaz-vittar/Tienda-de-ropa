@@ -4,14 +4,14 @@ import Totales from './Totales';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/tienda/checkout.css';
 
-// "Tu pedido" del checkout.  envio: número o texto ("A calcular")
-export default function ResumenPedido({ items, envio = 'A calcular', descuento = 0, titulo = 'Tu pedido' }) {
+// "Tu pedido" del checkout.  envio: número o texto ("A calcular").  cupon: código para la fila de descuento
+export default function ResumenPedido({ items, envio = 'A calcular', descuento = 0, cupon, titulo = 'Tu pedido' }) {
     const subtotal = items.reduce((suma, i) => suma + (i.precioOferta ?? i.precio) * i.cantidad, 0);
     const total = subtotal - descuento + (typeof envio === 'number' ? envio : 0);
 
     const filas = [
         { texto: 'Subtotal', valor: subtotal },
-        ...(descuento ? [{ texto: 'Descuento', valor: `− ${formatoPrecio(descuento)}` }] : []),
+        ...(descuento ? [{ texto: cupon ? `Descuento (${cupon})` : 'Descuento', valor: `− ${formatoPrecio(descuento)}` }] : []),
         { texto: 'Envío', valor: envio === 0 ? 'Gratis' : envio },
     ];
 

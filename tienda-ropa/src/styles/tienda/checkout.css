@@ -95,6 +95,20 @@
 }
 
 @media (max-width: 640px) {
+    .pasos-checkout {
+        gap: 12px;
+        padding: 24px 0;
+    }
+
+    .pasos-checkout__paso {
+        gap: 10px;
+    }
+
+    .pasos-checkout__numero {
+        width: 36px;
+        height: 36px;
+    }
+
     .pasos-checkout__paso:not(.pasos-checkout__paso--actual) .pasos-checkout__nombre {
         display: none;
     }
@@ -158,6 +172,65 @@
 @media (max-width: 640px) {
     .resumen-pedido {
         padding: 24px 20px;
+    }
+}
+
+/* Opción con radio (envío / pago) */
+.opcion-checkout {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    border: 1px solid var(--color-borde-campo);
+    background: var(--color-fondo);
+    cursor: pointer;
+    transition: border-color var(--rapida), background var(--rapida);
+}
+
+.opcion-checkout:hover {
+    border-color: var(--color-texto-suave);
+}
+
+.opcion-checkout--elegida,
+.opcion-checkout--elegida:hover {
+    border-color: var(--color-velvet);
+    background: var(--color-superficie);
+}
+
+.opcion-checkout input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-velvet);
+}
+
+.opcion-checkout__textos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.opcion-checkout__titulo {
+    color: var(--color-texto);
+}
+
+.opcion-checkout__detalle {
+    font-size: 12px;
+    color: var(--color-texto-suave);
+}
+
+.opcion-checkout__precio {
+    flex: none;
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .opcion-checkout {
+        gap: 14px;
+        padding: 16px;
     }
 }
 

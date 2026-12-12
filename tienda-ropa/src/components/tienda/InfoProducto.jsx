@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
+import Cantidad from '../ui/Cantidad';
 import Precio from './Precio';
 import SelectorColor from './SelectorColor';
 import SelectorTalle from './SelectorTalle';
@@ -14,8 +15,11 @@ import '../../styles/tienda/detalle-producto.css';
 export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 250000, favorito = false, onFavorito, onAgregar, onGuiaTalles }) {
     const [color, setColor] = useState(producto.colores[0]?.nombre);
     const [talle, setTalle] = useState(null);
+    const [cantidad, setCantidad] = useState(1);
 
     const talles = producto.variantes[color] ?? [];
+    // Tope de la cantidad: lo que queda del talle elegido
+    const stockTalle = talles.find((t) => t.talle === talle)?.stock ?? Infinity;
     const precioFinal = producto.precioOferta ?? producto.precio;
     const secciones = producto.detalles ?? [
         { titulo: 'Descripción', contenido: producto.descripcion },
@@ -26,9 +30,15 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
     const cambiarColor = (nuevo) => {
         setColor(nuevo);
         setTalle(null);
+        setCantidad(1);
     };
 
-    const agregar = () => onAgregar?.({ producto, color, talle });
+    const cambiarTalle = (nuevo) => {
+        setTalle(nuevo);
+        setCantidad(1);
+    };
+
+    const agregar = () => onAgregar?.({ producto, color, talle, cantidad });
 
     return (
         <div className="info-producto">
@@ -46,9 +56,10 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
             </div>
 
             <SelectorColor colores={producto.colores} valor={color} onCambiar={cambiarColor} />
-            <SelectorTalle talles={talles} valor={talle} onCambiar={setTalle} onGuiaTalles={onGuiaTalles} />
+            <SelectorTalle talles={talles} valor={talle} onCambiar={cambiarTalle} onGuiaTalles={onGuiaTalles} />
 
             <div className="info-producto__acciones">
+                <Cantidad valor={cantidad} min={1} max={stockTalle} onCambiar={setCantidad} etiqueta="Cantidad" />
                 <button type="button" className="btn info-producto__agregar" disabled={!talle} onClick={agregar}>
                     {talle ? <><Icono nombre="bolsa" tamanio={16} />Agregar a la bolsa</> : 'Elegí un talle'}
                 </button>
@@ -77,9 +88,10 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
 
             {/* Mobile: botón fijo abajo */}
             <div className="barra-agregar">
+                <Cantidad valor={cantidad} min={1} max={stockTalle} onCambiar={setCantidad} etiqueta="Cantidad" />
                 <button type="button" className="btn barra-agregar__boton" disabled={!talle} onClick={agregar}>
                     <Icono nombre="bolsa" tamanio={16} />
-                    {talle ? `Agregar · ${formatoPrecio(precioFinal)}` : 'Elegí un talle'}
+                    {talle ? `Agregar · ${formatoPrecio(precioFinal * cantidad)}` : 'Elegí un talle'}
                 </button>
             </div>
         </div>
