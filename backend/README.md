@@ -21,6 +21,8 @@ npm run dev               # se reinicia sola al guardar cambios
 
 Probá en el navegador: <http://localhost:3000/api/salud> y <http://localhost:3000/api/productos>.
 
+Para probar todas las rutas de una: `npm run probar` (prueba la API publicada en Render) o `npm run probar -- http://localhost:3000/api` (la local). Hace una compra de prueba y la cancela, así el stock queda igual.
+
 Usuarios de prueba: `admin@tienda.com` / `admin123` (dueña) · `cliente@tienda.com` / `cliente123`.
 Cupón válido: `BIENVENIDA15`. Cupón vencido: `INVIERNO20`.
 
