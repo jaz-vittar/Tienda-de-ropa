@@ -1,0 +1,61 @@
+/* Página de login (única para clientes y equipo): foto a la izquierda, formulario a la derecha */
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-fondo);
+}
+
+.pagina-login__contenido {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Mientras no haya foto queda el fondo de espera */
+.pagina-login__imagen {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-placeholder);
+}
+
+.pagina-login__imagen img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pagina-login__formulario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px var(--espacio-lg);
+}
+
+/* Tablet y celular: solo el formulario */
+@media (max-width: 900px) {
+    .pagina-login__contenido {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pagina-login__imagen {
+        display: none;
+    }
+
+    .pagina-login__formulario {
+        align-items: flex-start;
+        padding: 40px 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pagina-login__formulario {
+        padding: 0;
+    }
+
+    .pagina-login .panel-acceso {
+        min-height: 100%;
+    }
+}

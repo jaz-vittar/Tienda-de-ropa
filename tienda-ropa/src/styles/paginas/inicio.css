@@ -1,0 +1,73 @@
+/* Página de inicio de la tienda */
+.inicio__seccion {
+    padding-top: 40px;
+    padding-bottom: var(--espacio-xl);
+}
+
+/* Chips de categorías (solo celular) */
+.inicio__chips {
+    display: flex;
+    gap: 10px;
+    padding: 24px 20px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.inicio__chips::-webkit-scrollbar {
+    display: none;
+}
+
+.inicio__chips .chip {
+    flex: none;
+}
+
+/* Dos banners de colección lado a lado */
+.inicio__banners {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Beneficios antes del newsletter */
+.inicio__beneficios {
+    padding-top: var(--espacio-xl);
+    padding-bottom: 56px;
+}
+
+/* Los más elegidos: con 4 productos se ven los 4 enteros */
+@media (min-width: 901px) {
+    .inicio__elegidos .carrusel>* {
+        flex-basis: calc((100% - 48px) / 4);
+    }
+}
+
+@media (max-width: 768px) {
+    .inicio__seccion {
+        padding-top: 28px;
+        padding-bottom: 56px;
+    }
+
+    .inicio__banners {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .inicio__beneficios {
+        padding-top: 48px;
+        padding-bottom: 40px;
+    }
+}
+
+/* Celular: "Recién llegados" pasa a grilla de 2 columnas con 4 productos */
+@media (max-width: 640px) {
+    .inicio__recien .carrusel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 12px;
+        overflow: visible;
+    }
+
+    .inicio__recien .carrusel>*:nth-child(n + 5) {
+        display: none;
+    }
+}

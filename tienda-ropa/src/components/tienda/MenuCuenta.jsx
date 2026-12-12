@@ -11,6 +11,7 @@ const linksPorDefecto = [
 ];
 
 // Lateral de "Mi cuenta".  usuario: { nombre, email }
+// links: [{ texto, to, end }]  (end: solo se marca si la ruta es exactamente esa)
 export default function MenuCuenta({ usuario, links = linksPorDefecto, onCerrarSesion }) {
     return (
         <aside className="menu-cuenta">
@@ -25,7 +26,7 @@ export default function MenuCuenta({ usuario, links = linksPorDefecto, onCerrarS
                 <ul>
                     {links.map((link) => (
                         <li key={link.to}>
-                            <NavLink to={link.to} className="menu-cuenta__link">{link.texto}</NavLink>
+                            <NavLink to={link.to} end={link.end} className="menu-cuenta__link">{link.texto}</NavLink>
                         </li>
                     ))}
                 </ul>
