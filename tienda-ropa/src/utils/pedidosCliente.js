@@ -64,7 +64,7 @@ export function adaptarPedido(pedido) {
         envio: { texto: entregas[envio.tipo] ?? 'Envío', costo: envio.costo },
         entrega: dir
             ? [dir.calle, `${dir.ciudad}, ${dir.provincia} (${dir.cp})`]
-            : [entregas[envio.tipo] ?? 'Retiro en local', envio.local ?? 'Te avisamos por email cuando esté listo'],
+            : [entregas[envio.tipo] ?? 'Retiro en local', envio.local ?? 'Seguí el estado del pedido acá'],
         pago: textoPago(pedido.pago),
         cupon: pedido.cupon,
         subtotal: pedido.subtotal,

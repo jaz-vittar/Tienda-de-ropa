@@ -87,7 +87,10 @@ const aGuardar = (f) => {
         talles: f.talles,
         stock,
         // Las fotos recién elegidas son archivos de esta compu (blob:): la API recibe URLs
-        imagenes: f.fotos.map((foto) => foto.src).filter((src) => src && !src.startsWith('blob:')),
+        imagenes: f.fotos
+            .filter((foto) => foto.src && !foto.src.startsWith('blob:'))
+            // Con color: se ve solo en ese color. Sin color (o si ya no está en el producto): en todos
+            .map((foto) => ({ url: foto.src, color: f.colores.includes(foto.color) ? foto.color : null })),
         detalles: [
             ...camposDetalle
                 .map((titulo, i) => ({ titulo, texto: [f.composicion, f.cuidados][i].trim() }))
