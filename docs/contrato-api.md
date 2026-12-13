@@ -193,7 +193,7 @@ El back **recalcula todo** (precios, descuento, envío, total) y descuenta el st
 | [MVP] | `GET /admin/dashboard` | — | `{ ventasHoy, ventasMes, pedidosPendientes, ticketPromedio, ventasPorDia: [{ fecha, total }], stockBajo: [{ productoId, nombre, color, talle, stock }] }` |
 | [MVP] | `GET /admin/productos` | query: `q`, `categoria`, `activo`, `pagina` | `{ productos: [listado + { activo, stockTotal, categoria }], total, pagina, paginas }` |
 | [MVP] | `GET /admin/productos/:id` | — | producto en detalle + `activo` |
-| [MVP] | `POST /admin/productos` | `{ nombre, descripcion, categoriaId, precio, precioOferta, colores, talles, stock, imagenes, detalles, activo }` | `201 { producto }` (el back arma el `slug`) |
+| [MVP] | `POST /admin/productos` | `{ nombre, descripcion, categoriaId, precio, precioOferta, colores, talles, stock, imagenes, detalles, activo }` | `201 { producto }` (el back arma el `slug`). Cada foto de `imagenes` puede ser `{ url, color }` (solo en ese color) o la URL sola / `color: null` (va en todos los colores) |
 | [MVP] | `PUT /admin/productos/:id` | igual que POST | `{ producto }` |
 | [MVP] | `PATCH /admin/productos/:id/activo` | `{ activo }` | `{ producto }` |
 | | `POST /admin/imagenes` | `multipart/form-data`, campo `imagen` (jpg/png/webp, máx. 2 MB) | `201 { url }` |

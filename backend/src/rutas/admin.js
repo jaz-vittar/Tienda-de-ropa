@@ -51,6 +51,9 @@ router.get('/productos/:id', async (req, res) => {
     res.json(await obtenerProducto({ id: idValido(req.params.id) }, { admin: true }));
 });
 
+// URL completa o ruta de public/ del front (/img/productos/...)
+const urlImagen = z.string().trim().regex(/^(https?:\/\/|\/)\S+$/, 'URL de imagen inválida');
+
 const esquemaProducto = z.object({
     nombre: z.string().trim().min(2, 'Ingresá el nombre'),
     descripcion: z.string().trim().optional().default(''),
@@ -64,8 +67,11 @@ const esquemaProducto = z.object({
         .min(1, 'Agregá al menos un color'),
     talles: z.array(z.enum(TALLES)).min(1, 'Agregá al menos un talle'),
     stock: z.record(z.string(), z.number().int().nonnegative()).optional().default({}),   // { "Arena|XS": 3 }
-    // URL completa o ruta de public/ del front (/img/productos/...)
-    imagenes: z.array(z.string().trim().regex(/^(https?:\/\/|\/)\S+$/, 'URL de imagen inválida')).optional().default([]),
+    // Cada foto: "url" (va en todos los colores) o { url, color } (solo en ese color)
+    imagenes: z.array(z.union([
+        urlImagen.transform((url) => ({ url, color: null })),
+        z.object({ url: urlImagen, color: z.string().trim().min(1).nullable().optional().transform((c) => c ?? null) }),
+    ])).optional().default([]),
     detalles: z.array(z.object({ titulo: z.string().min(1), texto: z.string().min(1) })).optional().default([]),
 }).refine((p) => p.precioOferta == null || p.precioOferta < p.precio, {
     path: ['precioOferta'], message: 'La oferta tiene que ser menor al precio',
@@ -98,8 +104,9 @@ async function guardarProducto(tx, id, datos) {
     await tx.query('UPDATE productos SET slug = $1 WHERE id = $2', [choca.rowCount ? `${base}-${id}` : base, id]);
 
     await tx.query('DELETE FROM producto_imagenes WHERE producto_id = $1', [id]);
-    for (const [orden, url] of datos.imagenes.entries()) {
-        await tx.query('INSERT INTO producto_imagenes (producto_id, url, orden) VALUES ($1, $2, $3)', [id, url, orden]);
+    for (const [orden, foto] of datos.imagenes.entries()) {
+        await tx.query('INSERT INTO producto_imagenes (producto_id, url, color, orden) VALUES ($1, $2, $3, $4)',
+            [id, foto.url, foto.color, orden]);
     }
 
     await tx.query('DELETE FROM producto_colores WHERE producto_id = $1', [id]);
