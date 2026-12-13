@@ -8,13 +8,16 @@ export const costoEnvio = (tipo, subtotal) =>
 // bloquear = true dentro de una compra, para que dos pedidos no usen el último cupón a la vez.
 export async function calcularCupon(db, codigo, subtotal, { bloquear = false } = {}) {
     const { rows } = await db.query(
-        `SELECT codigo, tipo, valor, limite, usos, activo, (vence IS NULL OR vence >= CURRENT_DATE) AS vigente
+        `SELECT codigo, tipo, valor, minimo, limite, usos, activo, (vence IS NULL OR vence >= CURRENT_DATE) AS vigente
          FROM cupones WHERE UPPER(codigo) = UPPER($1) ${bloquear ? 'FOR UPDATE' : ''}`,
         [codigo],
     );
     const cupon = rows[0];
     if (!cupon || !cupon.activo || !cupon.vigente || (cupon.limite != null && cupon.usos >= cupon.limite)) {
         throw new ApiError(404, 'CUPON_INVALIDO', 'El cupón no existe o ya venció');
+    }
+    if (subtotal < cupon.minimo) {
+        throw new ApiError(409, 'CUPON_MINIMO', `El cupón es para compras desde $${cupon.minimo.toLocaleString('es-AR')}`);
     }
     const descuento = cupon.tipo === 'porcentaje'
         ? Math.round((subtotal * cupon.valor) / 100)

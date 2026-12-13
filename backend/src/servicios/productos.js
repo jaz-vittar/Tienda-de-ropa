@@ -49,9 +49,13 @@ export async function listarProductos(filtros, { admin = false } = {}) {
     // "novedades" y "sale" no son categorías de la base: son filtros
     if (categoria === 'novedades') condiciones.push('p.nuevo');
     else if (categoria === 'sale') condiciones.push('p.precio_oferta IS NOT NULL');
+    else if (categoria === 'mas-vendidos') condiciones.push('p.destacado');
     else if (categoria) {
-        // incluye las subcategorías
-        condiciones.push(`(c.slug = ${param(categoria)} OR c.padre_id = (SELECT id FROM categorias WHERE slug = $${params.length}))`);
+        // su categoría principal (o una subcategoría de ella) o cualquiera de las extra de producto_categorias
+        const cat = param(categoria);
+        condiciones.push(`(c.slug = ${cat} OR c.padre_id = (SELECT id FROM categorias WHERE slug = ${cat})
+            OR EXISTS (SELECT 1 FROM producto_categorias pc JOIN categorias c2 ON c2.id = pc.categoria_id
+                       WHERE pc.producto_id = p.id AND c2.slug = ${cat}))`);
     }
 
     // talle y color en la MISMA variante y con stock (que "S + Negro" exista de verdad)
@@ -99,7 +103,7 @@ export async function obtenerProducto({ slug, id }, { admin = false } = {}) {
     if (!fila) throw noEncontrado('El producto');
 
     const [imagenes, colores, variantes, relacionados] = await Promise.all([
-        query('SELECT url FROM producto_imagenes WHERE producto_id = $1 ORDER BY orden', [fila.id]),
+        query('SELECT url, color FROM producto_imagenes WHERE producto_id = $1 ORDER BY orden', [fila.id]),
         query('SELECT nombre, hex FROM producto_colores WHERE producto_id = $1 ORDER BY orden', [fila.id]),
         query('SELECT color, talle, stock FROM variantes WHERE producto_id = $1', [fila.id]),
         query(
@@ -112,11 +116,20 @@ export async function obtenerProducto({ slug, id }, { admin = false } = {}) {
     const stock = {};
     for (const v of variantes.rows) stock[`${v.color}|${v.talle}`] = v.stock;
 
+    // fotos: { Color: [urls] }. Las fotos sin color van en todos. imagenes = las del color principal.
+    const fotos = {};
+    for (const c of colores.rows) {
+        fotos[c.nombre] = imagenes.rows.filter((i) => i.color === c.nombre || i.color == null).map((i) => i.url);
+    }
+    const principal = colores.rows[0]?.nombre;
+    const imagenesPrincipal = principal && fotos[principal].length ? fotos[principal] : imagenes.rows.map((i) => i.url);
+
     return {
         ...formatoListado(fila, { admin }),
         descripcion: fila.descripcion,
         categoria: fila.categoria_id ? { id: fila.categoria_id, slug: fila.categoria_slug, nombre: fila.categoria_nombre } : null,
-        imagenes: imagenes.rows.map((i) => i.url),
+        imagenes: imagenesPrincipal,
+        fotos,
         colores: colores.rows,
         talles: [...new Set(variantes.rows.map((v) => v.talle))].sort(ordenTalle),
         stock,

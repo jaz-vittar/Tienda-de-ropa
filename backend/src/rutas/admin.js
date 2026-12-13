@@ -64,7 +64,8 @@ const esquemaProducto = z.object({
         .min(1, 'Agregá al menos un color'),
     talles: z.array(z.enum(TALLES)).min(1, 'Agregá al menos un talle'),
     stock: z.record(z.string(), z.number().int().nonnegative()).optional().default({}),   // { "Arena|XS": 3 }
-    imagenes: z.array(z.string().url('URL de imagen inválida')).optional().default([]),
+    // URL completa o ruta de public/ del front (/img/productos/...)
+    imagenes: z.array(z.string().trim().regex(/^(https?:\/\/|\/)\S+$/, 'URL de imagen inválida')).optional().default([]),
     detalles: z.array(z.object({ titulo: z.string().min(1), texto: z.string().min(1) })).optional().default([]),
 }).refine((p) => p.precioOferta == null || p.precioOferta < p.precio, {
     path: ['precioOferta'], message: 'La oferta tiene que ser menor al precio',

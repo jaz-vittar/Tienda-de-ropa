@@ -69,6 +69,14 @@ revisar(`GET /productos/${conStock.slug} trae colores, talles y stock`, r.status
 const [clave] = Object.entries(detalle.stock).find(([, cantidad]) => cantidad > 0);
 const [color, talle] = clave.split('|');
 
+revisar('Trae las fotos de cada color', detalle.colores.every((c) => detalle.fotos?.[c.nombre]?.length > 0), JSON.stringify(detalle.fotos)?.slice(0, 200));
+
+r = await api('GET', '/productos?categoria=pantalones&porPagina=48');
+revisar('Un producto puede estar en dos categorías (Pantalón Corvus en Pantalones)', r.status === 200 && r.datos.productos.some((p) => p.slug === 'pantalon-corvus'), muestra(r));
+
+r = await api('GET', '/productos?categoria=vestidos-fiesta&porPagina=48');
+revisar('Filtra por subcategoría (vestidos-fiesta)', r.status === 200 && r.datos.total > 0 && r.datos.productos.some((p) => p.slug === 'vestido-halter'), muestra(r));
+
 r = await api('GET', '/productos/no-existe-este-producto');
 revisar('GET /productos/(inexistente) da 404', r.status === 404, muestra(r));
 
@@ -80,8 +88,11 @@ revisar('GET /inicio trae banners, destacados y novedades', r.status === 200 && 
 
 // ---------- Cupones y envío ----------
 console.log('\nCupones y envío');
-r = await api('POST', '/cupones/validar', { body: { codigo: 'BIENVENIDA15', subtotal: 100000 } });
-revisar('Cupón BIENVENIDA15 descuenta 15%', r.status === 200 && r.datos.descuento === 15000, muestra(r));
+r = await api('POST', '/cupones/validar', { body: { codigo: 'HIBIA10', subtotal: 100000 } });
+revisar('Cupón HIBIA10 descuenta 10%', r.status === 200 && r.datos.descuento === 10000, muestra(r));
+
+r = await api('POST', '/cupones/validar', { body: { codigo: 'VERANO20', subtotal: 100000 } });
+revisar('Cupón VERANO20 con menos del mínimo da 409', r.status === 409, muestra(r));
 
 r = await api('POST', '/cupones/validar', { body: { codigo: 'INVIERNO20', subtotal: 100000 } });
 revisar('Cupón vencido INVIERNO20 da 404', r.status === 404, muestra(r));
@@ -138,7 +149,7 @@ r = await api('POST', '/pedidos', {
         items: [{ productoId: detalle.id, color, talle, cantidad: 1, precio: 1 }],
         envio: { tipo: 'retiro' },
         pago: { metodo: 'tarjeta' },
-        cupon: 'BIENVENIDA15',
+        cupon: 'HIBIA10',
         contacto,
     },
 });
