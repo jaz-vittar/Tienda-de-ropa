@@ -9,9 +9,11 @@ import OrdenarPor from '../../components/tienda/OrdenarPor';
 import SelectorVista from '../../components/tienda/SelectorVista';
 import VerMas from '../../components/tienda/VerMas';
 import PanelFiltros, { BotonFiltros } from '../../components/tienda/PanelFiltros';
+import { TarjetasCargando, ErrorCarga } from '../../components/tienda/TarjetaCargando';
 import NoEncontrada from './NoEncontrada';
 import { aSlug } from '../../utils/formato';
 import { categorias, productosDeCategoria } from '../../datos/catalogo';
+import { catalogo, slugCategoria, useApi } from '../../api';
 import '../../styles/paginas/listado.css';
 
 // Orden de los talles en el panel de filtros
@@ -19,15 +21,12 @@ const ordenTalles = ['XS', 'S', 'M', 'L', 'XL', '36', '37', '38', '39', '40', '�
 
 const porTanda = 12; // cuántas prendas suma cada "Ver más"
 
-const precioFinal = (pr) => pr.precioOferta ?? pr.precio;
-
-const ordenar = (lista, orden) => {
-    const copia = [...lista];
-    if (orden === 'precio-asc') return copia.sort((a, b) => precioFinal(a) - precioFinal(b));
-    if (orden === 'precio-desc') return copia.sort((a, b) => precioFinal(b) - precioFinal(a));
-    if (orden === 'nuevos') return copia.sort((a, b) => Number(Boolean(b.nuevo)) - Number(Boolean(a.nuevo)));
-    return copia;
-};
+// Orden: el valor del front y cómo se llama en la API
+const ordenes = [
+    { valor: 'nuevos', texto: 'Más nuevos', api: 'nuevos' },
+    { valor: 'precio-asc', texto: 'Menor precio', api: 'precio_asc' },
+    { valor: 'precio-desc', texto: 'Mayor precio', api: 'precio_desc' },
+];
 
 // /vestidos, /vestidos/midi, /novedades, /sale...
 export default function Listado() {
@@ -44,28 +43,31 @@ export default function Listado() {
 
 function ListadoCategoria({ clave, datos, subcategoria }) {
     const [seleccion, setSeleccion] = useState({});
-    const [orden, setOrden] = useState('destacados');
+    const [orden, setOrden] = useState('nuevos');
     const [columnas, setColumnas] = useState(4);
     const [mostrados, setMostrados] = useState(porTanda);
     const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
-    const [favoritos, setFavoritos] = useState(() => new Set());
 
-    // Productos de la categoría (y subcategoría, si hay)
+    // Opciones de filtro: los talles y colores que hay en esta categoría (salen del catálogo del front,
+    // que es el mismo con el que se cargó la base). Dentro de un grupo alcanza con una opción.
     const base = productosDeCategoria(clave).filter((pr) => !subcategoria || pr.subcategorias.includes(aSlug(subcategoria)));
-
-    // Opciones de filtro: solo las que existen en estos productos
     const opciones = (campo) => [...new Set(base.flatMap((pr) => pr[campo]))];
     const grupos = [
         { clave: 'talles', titulo: 'Talle', opciones: opciones('talles').sort((a, b) => ordenTalles.indexOf(a) - ordenTalles.indexOf(b)) },
-        { clave: 'tela', titulo: 'Tela', opciones: opciones('tela').sort() },
         { clave: 'colores', titulo: 'Color', opciones: opciones('colores').sort() },
     ];
 
-    // Aplica filtros: dentro de un grupo alcanza con una opción; entre grupos tienen que cumplirse todos
-    const filtrados = base.filter((pr) =>
-        Object.entries(seleccion).every(([campo, elegidas]) =>
-            !elegidas.length || [pr[campo]].flat().some((valor) => elegidas.includes(valor))));
-    const productos = ordenar(filtrados, orden);
+    // Productos de la API (GET /productos). "Ver más" pide la misma lista, pero más larga.
+    const filtros = {
+        categoria: slugCategoria(clave, subcategoria && aSlug(subcategoria)),
+        talle: seleccion.talles,
+        color: seleccion.colores,
+        orden: ordenes.find((o) => o.valor === orden)?.api,
+        porPagina: mostrados,
+    };
+    const { datos: respuesta, cargando, error, recargar } = useApi(() => catalogo.productos(filtros), [JSON.stringify(filtros)]);
+    const productos = respuesta?.productos ?? [];
+    const total = respuesta?.total ?? 0;
 
     // Chips de filtros activos: "Talle M", "Lino", "Bordó"
     const activos = Object.entries(seleccion).flatMap(([campo, elegidas]) =>
@@ -78,14 +80,9 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
     const quitarFiltro = ({ campo, valor }) =>
         cambiarFiltros({ ...seleccion, [campo]: seleccion[campo].filter((v) => v !== valor) });
     const limpiarFiltros = () => cambiarFiltros({});
-
-    const alternarFavorito = (producto) => {
-        setFavoritos((prev) => {
-            const nuevos = new Set(prev);
-            if (nuevos.has(producto.slug)) nuevos.delete(producto.slug);
-            else nuevos.add(producto.slug);
-            return nuevos;
-        });
+    const cambiarOrden = (nuevo) => {
+        setOrden(nuevo);
+        setMostrados(porTanda);
     };
 
     const url = `/${clave}`;
@@ -105,7 +102,7 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
                     {subcategoria ?? datos.titulo}
                 </h1>
                 <p className="listado__cantidad">
-                    {productos.length} {productos.length === 1 ? 'prenda' : 'prendas'}
+                    {respuesta ? `${total} ${total === 1 ? 'prenda' : 'prendas'}` : '\u00a0'}
                 </p>
 
                 {subcategorias.length > 0 && (
@@ -117,7 +114,7 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
                 <div className="listado__herramientas">
                     <BotonFiltros cantidad={activos.length} onClick={() => setFiltrosAbiertos(true)} />
                     <div className="solo-mobile">
-                        <OrdenarPor valor={orden} onCambiar={setOrden} />
+                        <OrdenarPor valor={orden} onCambiar={cambiarOrden} opciones={ordenes} />
                     </div>
                 </div>
 
@@ -130,25 +127,27 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
                 <div className="listado__barra">
                     <FiltrosActivos filtros={activos} onQuitar={quitarFiltro} onLimpiar={limpiarFiltros} />
                     <div className="listado__ordenar solo-desktop">
-                        <OrdenarPor valor={orden} onCambiar={setOrden} />
+                        <OrdenarPor valor={orden} onCambiar={cambiarOrden} opciones={ordenes} />
                     </div>
                 </div>
 
-                {productos.length > 0 ? (
+                {error && !respuesta ? (
+                    <ErrorCarga error={error} onReintentar={recargar} />
+                ) : !respuesta ? (
+                    <div className={`listado__grilla listado__grilla--${columnas}`} style={{ '--columnas': columnas }}>
+                        <TarjetasCargando cantidad={Math.min(columnas * 2, porTanda)} />
+                    </div>
+                ) : productos.length > 0 ? (
                     <>
                         <div className={`listado__grilla listado__grilla--${columnas}`} style={{ '--columnas': columnas }}>
-                            {productos.slice(0, mostrados).map((producto) => (
-                                <TarjetaProducto
-                                    key={producto.slug}
-                                    producto={producto}
-                                    favorito={favoritos.has(producto.slug)}
-                                    onFavorito={alternarFavorito}
-                                />
+                            {productos.map((producto) => (
+                                <TarjetaProducto key={producto.slug} producto={producto} />
                             ))}
                         </div>
                         <VerMas
-                            mostrados={Math.min(mostrados, productos.length)}
-                            total={productos.length}
+                            mostrados={productos.length}
+                            total={total}
+                            cargando={cargando}
                             onVerMas={() => setMostrados((n) => n + porTanda)}
                         />
                     </>
@@ -166,7 +165,7 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
                 seleccion={seleccion}
                 onCambiar={cambiarFiltros}
                 onLimpiar={limpiarFiltros}
-                resultados={productos.length}
+                resultados={respuesta ? total : null}
             />
         </div>
     );

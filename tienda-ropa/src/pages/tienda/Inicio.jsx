@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SliderInicio from '../../components/tienda/SliderInicio';
 import CategoriasDestacadas from '../../components/tienda/CategoriasDestacadas';
@@ -7,10 +6,11 @@ import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import BannerColeccion from '../../components/tienda/BannerColeccion';
 import Manifiesto from '../../components/tienda/Manifiesto';
 import Beneficios from '../../components/tienda/Beneficios';
-import { buscarPorSlug } from '../../datos/catalogo';
+import { TarjetasCargando } from '../../components/tienda/TarjetaCargando';
+import { catalogo, useApi } from '../../api';
 import '../../styles/paginas/inicio.css';
 
-// ── Datos de ejemplo ──────────────────────────────────────────────
+// ── Contenido fijo (los productos llegan de la API: GET /inicio) ──────
 // imagen: una foto, o varias (en compu se ven lado a lado; en celular, la primera).
 
 const slides = [
@@ -45,10 +45,6 @@ const categorias = [
     { texto: 'Accesorios', to: '/accesorios' },
 ];
 
-const recienLlegados = ['vestido-halter', 'blazer-corvus', 'vestido-lucca', 'camisa-kitty', 'pollera-taipei', 'aros-brillos'].map(buscarPorSlug);
-
-const masElegidos = ['sweater-vito', 'pantalon-lagos', 'bolso-hombro', 'skort-dublin'].map(buscarPorSlug);
-
 const banners = [
     { id: 'saten', eyebrow: 'Edición de fiesta', titulo: 'Noches de satén', tituloMobile: <>Noches <span className="cursiva">de satén</span></>, to: '/vestidos/fiesta', imagen: '/img/productos/vestidos/vestido-asimetrico-satinado/rojo-2.jpg' },
     { id: 'sastreria', eyebrow: 'Oficina y ocasiones', titulo: 'Sastrería', tituloMobile: 'Sastrería', to: '/sastreria', imagen: '/img/productos/sastreria/blazer-lagos/negro-2.jpg' },
@@ -57,26 +53,13 @@ const banners = [
 // ──────────────────────────────────────────────────────────────────
 
 export default function Inicio() {
-    // TODO: los favoritos se van a guardar en la cuenta; por ahora quedan en la página
-    const [favoritos, setFavoritos] = useState(() => new Set());
+    // Recién llegados = novedades · Los más elegidos = destacados
+    const { datos, error } = useApi(() => catalogo.inicio(), []);
 
-    const alternarFavorito = (producto) => {
-        setFavoritos((prev) => {
-            const nuevos = new Set(prev);
-            if (nuevos.has(producto.slug)) nuevos.delete(producto.slug);
-            else nuevos.add(producto.slug);
-            return nuevos;
-        });
-    };
-
-    const tarjeta = (producto) => (
-        <TarjetaProducto
-            key={producto.slug}
-            producto={producto}
-            favorito={favoritos.has(producto.slug)}
-            onFavorito={alternarFavorito}
-        />
-    );
+    // Mientras cargan: tarjetas en gris. Si la API falla, la sección no se muestra.
+    const tarjetas = (lista) => (lista
+        ? lista.map((producto) => <TarjetaProducto key={producto.slug} producto={producto} />)
+        : <TarjetasCargando cantidad={4} />);
 
     return (
         <div className="inicio">
@@ -93,14 +76,16 @@ export default function Inicio() {
                 ))}
             </nav>
 
-            <div className="contenedor inicio__seccion inicio__recien">
-                <CarruselProductos
-                    titulo={<>Recién <span className="cursiva">llegados</span></>}
-                    verTodo="/novedades"
-                >
-                    {recienLlegados.map(tarjeta)}
-                </CarruselProductos>
-            </div>
+            {!error && (
+                <div className="contenedor inicio__seccion inicio__recien">
+                    <CarruselProductos
+                        titulo={<>Recién <span className="cursiva">llegados</span></>}
+                        verTodo="/novedades"
+                    >
+                        {tarjetas(datos?.novedades)}
+                    </CarruselProductos>
+                </div>
+            )}
 
             <section className="contenedor inicio__banners" aria-label="Colecciones">
                 {banners.map((b) => (
@@ -120,14 +105,16 @@ export default function Inicio() {
                 tu placard más de una temporada.
             </Manifiesto>
 
-            <div className="contenedor inicio__seccion inicio__elegidos">
-                <CarruselProductos
-                    titulo={<>Los más <span className="cursiva">elegidos</span></>}
-                    verTodo="/mas-vendidos"
-                >
-                    {masElegidos.map(tarjeta)}
-                </CarruselProductos>
-            </div>
+            {!error && (
+                <div className="contenedor inicio__seccion inicio__elegidos">
+                    <CarruselProductos
+                        titulo={<>Los más <span className="cursiva">elegidos</span></>}
+                        verTodo="/mas-vendidos"
+                    >
+                        {tarjetas(datos?.destacados)}
+                    </CarruselProductos>
+                </div>
+            )}
 
             <div className="contenedor inicio__beneficios">
                 <Beneficios />

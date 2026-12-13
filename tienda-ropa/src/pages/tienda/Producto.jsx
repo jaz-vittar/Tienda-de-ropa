@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useBolsa } from '../../hooks/useBolsa';
+import { useFavoritos } from '../../hooks/useFavoritos';
 import Migas from '../../components/ui/Migas';
 import Icono from '../../components/ui/Icono';
 import Galeria from '../../components/tienda/Galeria';
@@ -8,34 +9,14 @@ import InfoProducto from '../../components/tienda/InfoProducto';
 import GuiaTalles from '../../components/tienda/GuiaTalles';
 import CarruselProductos from '../../components/tienda/CarruselProductos';
 import TarjetaProducto from '../../components/tienda/TarjetaProducto';
+import { ErrorCarga } from '../../components/tienda/TarjetaCargando';
 import NoEncontrada from './NoEncontrada';
-import { buscarPorSlug, categorias, coloresHex, productos, stockDeTalle } from '../../datos/catalogo';
+import { categorias, buscarPorSlug } from '../../datos/catalogo';
+import { catalogo, useApi } from '../../api';
 import { aSlug } from '../../utils/formato';
 import '../../styles/paginas/producto.css';
 
-// Composición y cuidados según la tela (texto de ejemplo)
-const cuidados = {
-    'Lino': '100% lino. Lavar a mano o en lavarropas con agua fría. Planchar a temperatura media.',
-    'Velvet': '92% poliéster, 8% elastano. Lavar a mano con agua fría. No usar secadora.',
-    'Seda': '100% seda. Limpieza en seco. Planchar del revés a baja temperatura.',
-    'Algodón': '100% algodón. Lavar en lavarropas con agua fría. No usar lavandina.',
-    'Crepe': '100% viscosa. Lavar a mano con agua fría. Secar a la sombra.',
-    'Lana fría': '98% lana, 2% elastano. Limpieza en seco.',
-    'Lana merino': '100% lana merino. Lavar a mano con agua fría y secar en horizontal.',
-    'Cuero': 'Cuero vacuno. Limpiar con paño seco. Guardar en su bolsa de tela.',
-    'Bronce': 'Bronce bañado en oro. Evitar el contacto con agua y perfumes.',
-    'Paja': 'Paja natural. Limpiar con paño seco. No mojar.',
-    'Satén': '97% poliéster, 3% elastano. Lavar a mano con agua fría. Planchar del revés a baja temperatura.',
-    'Punto': '80% viscosa, 20% poliamida. Lavar a mano con agua fría y secar en horizontal.',
-    'Crochet': '100% algodón tejido a mano. Lavar a mano con agua fría y secar en horizontal.',
-    'Lana': '80% lana, 20% poliamida. Lavar a mano con agua fría y secar en horizontal.',
-    'Gamuza': 'Gamuza sintética. Limpiar con cepillo suave. No lavar en lavarropas.',
-    'Metal': 'Metal con baño de rodio. Evitar el contacto con agua y perfumes.',
-    'Resina': 'Resina y metal bañado en oro. Limpiar con paño seco.',
-};
-
-
-// Arma lo que necesita InfoProducto a partir del catálogo
+// Arma lo que necesita InfoProducto a partir del producto de la API (GET /productos/:slug)
 function armarFicha(producto) {
     // "Vestido midi de lino" -> Vestido midi <cursiva>de lino</cursiva>
     const corte = producto.nombre.indexOf(' de ');
@@ -44,97 +25,118 @@ function armarFicha(producto) {
         ? [producto.nombre.slice(0, corte), producto.nombre.slice(corte + 1)]
         : [palabras.slice(0, -1).join(' '), palabras.at(-1)];
 
-    const variantes = Object.fromEntries(producto.colores.map((color) => [
-        color,
-        producto.talles.map((talle) => ({ talle, stock: stockDeTalle(producto, talle) })),
+    // stock: { 'Negro|S': 3 } -> variantes: { Negro: [{ talle: 'S', stock: 3 }] }
+    const variantes = Object.fromEntries(producto.colores.map(({ nombre }) => [
+        nombre,
+        producto.talles.map((talle) => ({ talle, stock: producto.stock[`${nombre}|${talle}`] ?? 0 })),
     ]));
 
     return {
         ...producto,
         titulo: <>{normal} <span className="cursiva">{cursiva}</span></>,
-        colores: producto.colores.map((nombre) => ({ nombre, hex: coloresHex[nombre] ?? '#DDD' })),
         variantes,
-        descripcion: producto.descripcion ?? `${producto.nombre} confeccionado en ${producto.tela.toLowerCase()}, de calce cómodo y terminaciones a mano.`,
-        composicion: cuidados[producto.tela] ?? 'Consultá las indicaciones de la etiqueta.',
+        agotado: Object.values(producto.stock).every((n) => n === 0),
+        // Descripción + lo que manda el back (composición, cuidados, envíos y cambios)
+        detalles: [
+            { titulo: 'Descripción', contenido: producto.descripcion },
+            ...(producto.detalles ?? []).map((d) => ({ titulo: d.titulo, contenido: d.texto })),
+        ],
     };
 }
 
 // /producto/:slug
 export default function Producto() {
     const { slug } = useParams();
-    const producto = buscarPorSlug(slug);
+    const { datos: producto, error, recargar } = useApi(() => catalogo.producto(slug), [slug]);
 
-    if (!producto) return <NoEncontrada />;
+    if (error?.status === 404) return <NoEncontrada />;
+    if (error) return <div className="contenedor producto__error"><ErrorCarga error={error} onReintentar={recargar} titulo="No pudimos cargar el producto" /></div>;
+    // Mientras carga (o si quedó el de antes al pasar a otro): foto y textos en gris
+    if (!producto || producto.slug !== slug) return <FichaCargando />;
 
-    // key: al pasar a otro producto (ej: desde "Completá el look") se reinician color, talle y galería
+    // key: al pasar a otro producto (ej: desde "También te puede gustar") se reinician color, talle y galería
     return <FichaProducto key={slug} producto={producto} />;
+}
+
+function FichaCargando() {
+    return (
+        <div className="producto" aria-busy="true">
+            <div className="producto__principal">
+                <Galeria imagenes={[null]} nombre="Cargando producto" />
+                <div className="producto__info tarjeta-cargando" aria-hidden="true">
+                    <div className="tarjeta-cargando__linea tarjeta-cargando__linea--corta" />
+                    <div className="tarjeta-cargando__linea producto__cargando-titulo" />
+                    <div className="tarjeta-cargando__linea tarjeta-cargando__linea--corta" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Migas: Inicio / Vestidos / Midi. La subcategoría sale del catálogo del front (la API manda solo la principal).
+function armarMigas(producto) {
+    const local = buscarPorSlug(producto.slug);
+    const clave = local?.categorias[0] ?? producto.categoria?.slug;
+    const categoria = categorias[clave];
+    if (!categoria) return [{ texto: 'Inicio', to: '/' }, { texto: producto.nombre }];
+
+    const migas = [{ texto: 'Inicio', to: '/' }, { texto: categoria.titulo, to: `/${clave}` }];
+    const sub = categoria.subcategorias.find((s) => local?.subcategorias[0] === aSlug(s));
+    if (sub) migas.push({ texto: sub, to: `/${clave}/${aSlug(sub)}` });
+    else migas.push({ texto: producto.nombre });
+    return migas;
 }
 
 function FichaProducto({ producto }) {
     const { agregar: agregarABolsa } = useBolsa();
-    const [favoritos, setFavoritos] = useState(() => new Set());
+    const { esFavorito, alternar } = useFavoritos();
     const [guiaAbierta, setGuiaAbierta] = useState(false);
-    const [color, setColor] = useState(producto.color);
+    const [color, setColor] = useState(producto.colores[0]?.nombre);
 
     const ficha = armarFicha(producto);
+    const favorito = esFavorito(producto);
+    // Para la lista de favoritos alcanza con lo del listado (como lo manda GET /cuenta/favoritos)
+    const alternarFavorito = () => alternar({
+        id: producto.id, slug: producto.slug, nombre: producto.nombre, precio: producto.precio,
+        precioOferta: producto.precioOferta, imagen: producto.imagen, nuevo: producto.nuevo,
+        ultimasUnidades: producto.ultimasUnidades, sinStock: producto.sinStock,
+    });
 
-    const alternarFavorito = (prod) => {
-        setFavoritos((prev) => {
-            const nuevos = new Set(prev);
-            if (nuevos.has(prod.slug)) nuevos.delete(prod.slug);
-            else nuevos.add(prod.slug);
-            return nuevos;
-        });
-    };
-    const esFavorito = favoritos.has(producto.slug);
-
-    const agregar = ({ color, talle, cantidad }) => {
-        const variante = ficha.variantes[color].find((v) => v.talle === talle);
+    // La bolsa guarda productoId: lo usa el checkout para crear el pedido
+    const agregar = ({ color: elegido, talle, cantidad }) => {
+        const variante = ficha.variantes[elegido].find((v) => v.talle === talle);
         agregarABolsa({
-            id: `${producto.slug}|${color}|${talle}`,
+            id: `${producto.slug}|${elegido}|${talle}`,
+            productoId: producto.id,
             slug: producto.slug,
             nombre: producto.nombre,
-            color,
+            color: elegido,
             talle,
             precio: producto.precio,
             precioOferta: producto.precioOferta,
             stock: variante?.stock,
-            imagen: producto.fotos[color]?.[0] ?? producto.imagen,
+            imagen: producto.fotos?.[elegido]?.[0] ?? producto.imagen,
         }, cantidad);
     };
 
-    // Migas: Inicio / Vestidos / Midi
-    const claveCategoria = producto.categorias[0];
-    const categoria = categorias[claveCategoria];
-    const subcategoria = categoria.subcategorias.find((s) => producto.subcategorias[0] === aSlug(s));
-    const migas = [{ texto: 'Inicio', to: '/' }, { texto: categoria.titulo, to: `/${claveCategoria}` }];
-    if (subcategoria) migas.push({ texto: subcategoria, to: `/${claveCategoria}/${producto.subcategorias[0]}` });
-    else migas.push({ texto: producto.nombre });
-
-    // Completá el look: accesorios (o, si estás viendo un accesorio, prendas nuevas)
-    const esAccesorio = producto.categorias.includes('accesorios');
-    const look = productos
-        .filter((p) => p.slug !== producto.slug && (esAccesorio ? p.nuevo && !p.categorias.includes('accesorios') : p.categorias.includes('accesorios')))
-        .slice(0, 6);
-
-    const calzado = producto.subcategorias.includes('calzado');
     const talleUnico = producto.talles.length === 1 && producto.talles[0] === 'Único';
+    const fotos = producto.fotos?.[color]?.length ? producto.fotos[color] : producto.imagenes;
 
     return (
         <div className="producto">
             <div className="producto__principal">
                 {/* key: al cambiar de color se muestran las fotos de ese color desde la primera */}
-                <Galeria key={color} imagenes={producto.fotos[color] ?? producto.imagenes} nombre={`${producto.nombre} ${color.toLowerCase()}`}>
+                <Galeria key={color} imagenes={fotos} nombre={`${producto.nombre} ${color?.toLowerCase() ?? ''}`}>
                     {/* En celular el badge y el corazón van arriba de la foto */}
-                    {producto.agotado
+                    {ficha.agotado
                         ? <span className="badge badge--agotado producto__badge solo-mobile">Agotado</span>
                         : producto.nuevo && <span className="badge badge--nuevo producto__badge solo-mobile">Nuevo</span>}
                     <button
                         type="button"
-                        className={`producto__favorito solo-mobile ${esFavorito ? 'activo' : ''}`}
-                        aria-pressed={esFavorito}
-                        aria-label={esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                        onClick={() => alternarFavorito(producto)}
+                        className={`producto__favorito solo-mobile ${favorito ? 'activo' : ''}`}
+                        aria-pressed={favorito}
+                        aria-label={favorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                        onClick={alternarFavorito}
                     >
                         <Icono nombre="corazon" tamanio={18} />
                     </button>
@@ -142,12 +144,12 @@ function FichaProducto({ producto }) {
 
                 <div className="producto__info">
                     <div className="solo-desktop">
-                        <Migas items={migas} />
+                        <Migas items={armarMigas(producto)} />
                     </div>
                     <InfoProducto
                         producto={ficha}
-                        favorito={esFavorito}
-                        onFavorito={() => alternarFavorito(producto)}
+                        favorito={favorito}
+                        onFavorito={alternarFavorito}
                         onAgregar={agregar}
                         onGuiaTalles={talleUnico ? undefined : () => setGuiaAbierta(true)}
                         onColor={setColor}
@@ -155,25 +157,18 @@ function FichaProducto({ producto }) {
                 </div>
             </div>
 
-            {look.length > 0 && (
+            {producto.relacionados?.length > 0 && (
                 <CarruselProductos
                     className="producto__look"
-                    titulo={<>Completá <span className="cursiva">el look</span></>}
-                    verTodo={esAccesorio ? '/novedades' : '/accesorios'}
-                    textoVerTodo={esAccesorio ? 'Ver novedades' : 'Ver accesorios'}
+                    titulo={<>También te <span className="cursiva">puede gustar</span></>}
+                    verTodo={producto.categoria ? `/${producto.categoria.slug}` : '/novedades'}
+                    textoVerTodo={producto.categoria ? `Ver ${producto.categoria.nombre.toLowerCase()}` : 'Ver novedades'}
                 >
-                    {look.map((p) => (
-                        <TarjetaProducto
-                            key={p.slug}
-                            producto={p}
-                            favorito={favoritos.has(p.slug)}
-                            onFavorito={alternarFavorito}
-                        />
-                    ))}
+                    {producto.relacionados.map((p) => <TarjetaProducto key={p.slug} producto={p} />)}
                 </CarruselProductos>
             )}
 
-            <GuiaTalles abierta={guiaAbierta} onCerrar={() => setGuiaAbierta(false)} tipo={calzado ? 'calzado' : 'ropa'} />
+            <GuiaTalles abierta={guiaAbierta} onCerrar={() => setGuiaAbierta(false)} tipo="ropa" />
         </div>
     );
 }

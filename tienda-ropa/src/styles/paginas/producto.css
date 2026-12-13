@@ -167,3 +167,18 @@
         padding-bottom: 96px;
     }
 }
+
+
+/* Mientras carga la ficha: el título en gris, más alto */
+.producto__cargando-titulo {
+    height: 44px;
+    width: 80%;
+}
+
+.producto__info.tarjeta-cargando {
+    padding-top: 32px;
+}
+
+.producto__error {
+    padding-block: 64px;
+}

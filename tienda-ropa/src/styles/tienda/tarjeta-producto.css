@@ -185,3 +185,41 @@
         text-align: left;
     }
 }
+
+
+/* Tarjeta en gris mientras cargan los productos */
+.tarjeta-cargando {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tarjeta-cargando__foto,
+.tarjeta-cargando__linea {
+    background: var(--color-placeholder);
+    animation: cargando-pulso 1.4s ease-in-out infinite;
+}
+
+.tarjeta-cargando__foto {
+    aspect-ratio: 2 / 3;
+}
+
+.tarjeta-cargando__linea {
+    height: 12px;
+    width: 70%;
+}
+
+.tarjeta-cargando__linea--corta {
+    width: 35%;
+}
+
+@keyframes cargando-pulso {
+    50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-cargando__foto,
+    .tarjeta-cargando__linea {
+        animation: none;
+    }
+}

@@ -3,26 +3,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PanelBusqueda from '../../components/tienda/PanelBusqueda';
 import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import EstadoVacio from '../../components/ui/EstadoVacio';
-import { normalizar } from '../../utils/formato';
-import { productos as catalogo, categorias } from '../../datos/catalogo';
+import { TarjetasCargando, ErrorCarga } from '../../components/tienda/TarjetaCargando';
+import { catalogo, useApi } from '../../api';
 import '../../styles/paginas/buscar.css';
 
-const busquedasPopulares = ['Vestido', 'Blazer', 'Satén', 'Bolso', 'Skort'];
+// La API busca en el nombre del producto: estas palabras siempre traen resultados
+const busquedasPopulares = ['Vestido', 'Blazer', 'Bolso', 'Skort', 'Camisa'];
 
-// Lo que se muestra antes de buscar o si no hay resultados
-const sugeridos = catalogo.filter((p) => ['vestido-halter', 'blazer-corvus', 'top-riad', 'mono-zinder', 'aros-brillos'].includes(p.slug));
-
-// Busca en nombre, categoría, tela y colores.
-// Cada palabra buscada tiene que aparecer (sin tildes, y "vestidos" encuentra "vestido")
-function buscarProductos(texto) {
-    const palabras = normalizar(texto).split(/\s+/).filter(Boolean);
-    return catalogo.filter((producto) => {
-        const nombresCategorias = producto.categorias.map((c) => categorias[c].titulo).join(' ');
-        const contenido = normalizar(`${producto.nombre} ${nombresCategorias} ${producto.tela} ${producto.colores.join(' ')}`);
-        return palabras.every((palabra) =>
-            contenido.includes(palabra) || (palabra.length > 3 && contenido.includes(palabra.replace(/e?s$/, ''))));
-    });
-}
+// "vestidos" -> "vestido", para que el plural también encuentre (la API busca el texto tal cual en el nombre)
+const paraBuscar = (texto) => (texto.length > 3 ? texto.replace(/e?s$/i, '') : texto);
 
 // /buscar?q=lino
 export default function Buscar() {
@@ -39,8 +28,7 @@ export default function Buscar() {
         setValor(textoUrl);
     }
 
-    const [recientes, setRecientes] = useState(['blazer navy', 'sandalias']);
-    const [favoritos, setFavoritos] = useState(() => new Set());
+    const [recientes, setRecientes] = useState([]);
 
     // Cada letra: actualiza el texto y la URL (sin sumar historial ni mover el scroll)
     const escribir = (texto) => {
@@ -62,30 +50,24 @@ export default function Buscar() {
 
     const q = valor.trim();
 
-    const cambiarFavorito = (producto) => {
-        setFavoritos((prev) => {
-            const nuevos = new Set(prev);
-            if (nuevos.has(producto.slug)) nuevos.delete(producto.slug);
-            else nuevos.add(producto.slug);
-            return nuevos;
-        });
-    };
+    // Resultados (GET /productos?q=) y sugeridos (los más vendidos), los dos de la API
+    const busqueda = useApi(() => (q ? catalogo.productos({ q: paraBuscar(q), porPagina: 24 }) : Promise.resolve(null)), [q]);
+    const sugerencias = useApi(() => catalogo.productos({ categoria: 'mas-vendidos', porPagina: 5 }), []);
+    const resultados = busqueda.datos?.productos ?? [];
+    const total = busqueda.datos?.total ?? 0;
+    // Mientras escribe se queda lo anterior; solo se ve "cargando" la primera vez
+    const esperando = q && !busqueda.datos && !busqueda.error;
 
-    const resultados = q ? buscarProductos(q) : [];
-
-    const grilla = (productos) => (
+    const grilla = (productos, cargando) => (
         <div className="buscar__grilla">
-            {productos.map((producto) => (
-                <TarjetaProducto
-                    key={producto.slug}
-                    producto={producto}
-                    disposicion="apilada"
-                    favorito={favoritos.has(producto.slug)}
-                    onFavorito={cambiarFavorito}
-                />
-            ))}
+            {cargando
+                ? <TarjetasCargando cantidad={5} />
+                : productos.map((producto) => (
+                    <TarjetaProducto key={producto.slug} producto={producto} disposicion="apilada" />
+                ))}
         </div>
     );
+    const sugeridos = () => (sugerencias.error ? null : grilla(sugerencias.datos?.productos ?? [], !sugerencias.datos));
 
     return (
         <div className="buscar">
@@ -102,29 +84,33 @@ export default function Buscar() {
                 {!q && (
                     <>
                         <h1 className="buscar__titulo">Lo más buscado</h1>
-                        {grilla(sugeridos)}
+                        {sugeridos()}
                     </>
                 )}
+
+                {esperando && grilla([], true)}
+
+                {q && busqueda.error && <ErrorCarga error={busqueda.error} onReintentar={busqueda.recargar} />}
 
                 {q && resultados.length > 0 && (
                     <>
                         <div className="buscar__encabezado">
                             <h1 className="buscar__titulo">Resultados para “{q}”</h1>
                             <p className="buscar__cantidad" aria-live="polite">
-                                {resultados.length} {resultados.length === 1 ? 'producto' : 'productos'}
+                                {total} {total === 1 ? 'producto' : 'productos'}
                             </p>
                         </div>
                         {grilla(resultados)}
                     </>
                 )}
 
-                {q && resultados.length === 0 && (
+                {q && busqueda.datos && resultados.length === 0 && (
                     <>
                         <EstadoVacio icono="buscar" titulo="Sin resultados" texto={`No encontramos “${q}”. Probá con otra palabra o elegí una búsqueda popular.`}>
                             <Link to="/novedades" className="btn">Ver novedades</Link>
                         </EstadoVacio>
                         <h2 className="buscar__titulo buscar__titulo--sugeridos">Te puede gustar</h2>
-                        {grilla(sugeridos)}
+                        {sugeridos()}
                     </>
                 )}
             </div>
