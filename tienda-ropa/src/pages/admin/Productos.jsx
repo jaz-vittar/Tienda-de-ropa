@@ -13,13 +13,12 @@ import TarjetaMetrica from '../../components/admin/TarjetaMetrica';
 import TablaAdmin from '../../components/admin/TablaAdmin';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import { CeldaProducto } from '../../components/admin/CeldasTabla';
-import { configuracionInicial, productosAdmin } from '../../datos/admin';
 import { categorias } from '../../datos/catalogo';
+import { admin, useApi } from '../../api';
 import { formatoPrecio, normalizar } from '../../utils/formato';
 import '../../styles/admin/paginas/productos.css';
 
 const porPagina = 10;
-const minimo = configuracionInicial.stockMinimo;
 
 const filtros = [
     { valor: 'todos', texto: 'Todos' },
@@ -29,18 +28,23 @@ const filtros = [
 
 const opcionesCategoria = [
     { valor: '', texto: 'Todas las categorías' },
-    ...['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'accesorios', 'sale'].map((c) => ({ valor: c, texto: categorias[c].titulo })),
+    ...['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras', 'accesorios', 'sale'].map((c) => ({ valor: c, texto: categorias[c].titulo })),
 ];
 
-// Stock bajo: la mitad o más de sus variantes (color + talle) quedaron en el mínimo o menos
-const tieneStockBajo = (p) => {
-    const variantes = Object.values(p.stock);
-    return p.stockTotal > 0 && variantes.filter((n) => n <= minimo).length * 2 >= variantes.length;
-};
+// La API pagina de a 48 como máximo: se piden todas las páginas y se filtra acá (son pocos productos)
+async function todosLosProductos() {
+    const primera = await admin.productos({ porPagina: 48 });
+    const resto = await Promise.all(
+        Array.from({ length: primera.paginas - 1 }, (_, i) => admin.productos({ porPagina: 48, pagina: i + 2 })),
+    );
+    return [primera, ...resto].flatMap((r) => r.productos);
+}
 
-function BadgeStock({ producto }) {
+const codigo = (p) => (typeof p.id === 'number' ? `HB${String(p.id).padStart(3, '0')}` : 'Copia');
+
+function BadgeStock({ producto, bajo }) {
     if (producto.stockTotal === 0) return <EstadoBadge estado="Sin stock" />;
-    return <EstadoBadge estado={`${producto.stockTotal} u.`} tono={tieneStockBajo(producto) ? 'alerta' : 'exito'} />;
+    return <EstadoBadge estado={`${producto.stockTotal} u.`} tono={bajo ? 'alerta' : 'exito'} />;
 }
 
 // /admin/productos  (?q= busca, ?filtro=stock-bajo|inactivos)
@@ -49,7 +53,18 @@ export default function Productos() {
     const idImportar = useId();
     const [params, setParams] = useSearchParams();
     const { state } = useLocation(); // al volver de editar: { aviso, eliminado }
-    const [lista, setLista] = useState(() => productosAdmin.filter((p) => p.slug !== state?.eliminado));
+    const respuesta = useApi(todosLosProductos, []);
+    // Stock bajo: productos con alguna variante en 2 unidades o menos (lo calcula el dashboard de la API)
+    const resumen = useApi(() => admin.dashboard(), []);
+    const conStockBajo = new Set((resumen.datos?.stockBajo ?? []).map((v) => v.productoId));
+    const tieneStockBajo = (p) => p.stockTotal > 0 && conStockBajo.has(p.id);
+    // Cambios hechos en esta página encima de lo que trajo la API
+    const [cambios, setCambios] = useState({}); // { id: { activo } }
+    const [quitados, setQuitados] = useState(() => (state?.eliminado ? [state.eliminado] : []));
+    const [copias, setCopias] = useState([]);
+    const lista = [...copias, ...(respuesta.datos ?? [])]
+        .filter((p) => !quitados.includes(p.id))
+        .map((p) => ({ ...p, ...cambios[p.id] }));
     const [busqueda, setBusqueda] = useState(params.get('q') ?? '');
     const [categoria, setCategoria] = useState('');
     const [pagina, setPagina] = useState(1);
@@ -66,8 +81,8 @@ export default function Productos() {
     // Filtros
     const texto = normalizar(busqueda.trim());
     const filtrados = lista.filter((p) => {
-        if (texto && !normalizar(`${p.nombre} ${p.sku}`).includes(texto)) return false;
-        if (categoria === 'sale' ? !p.precioOferta : categoria && !p.categorias.includes(categoria)) return false;
+        if (texto && !normalizar(`${p.nombre} ${codigo(p)}`).includes(texto)) return false;
+        if (categoria === 'sale' ? !p.precioOferta : categoria && p.categoria?.slug !== categoria) return false;
         if (filtro === 'stock-bajo') return tieneStockBajo(p);
         if (filtro === 'inactivos') return !p.activo;
         return true;
@@ -77,23 +92,40 @@ export default function Productos() {
     const visibles = filtrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
 
     // Acciones
-    const actualizar = (slug, cambios) => setLista((l) => l.map((p) => (p.slug === slug ? { ...p, ...cambios } : p)));
+    const marcar = (ids, activo) => setCambios((c) => ({ ...c, ...Object.fromEntries(ids.map((id) => [id, { activo }])) }));
+    // Activar / desactivar: se ve al instante y vuelve atrás si la API da error. Las copias son solo de esta página.
+    const activar = async (ids, activo) => {
+        const anteriores = Object.fromEntries(ids.map((id) => [id, lista.find((p) => p.id === id)?.activo]));
+        marcar(ids, activo);
+        const resultados = await Promise.allSettled(
+            ids.filter((id) => typeof id === 'number').map((id) => admin.activarProducto(id, activo)),
+        );
+        const fallo = resultados.find((r) => r.status === 'rejected');
+        if (fallo) {
+            setCambios((c) => ({ ...c, ...Object.fromEntries(ids.map((id) => [id, { activo: anteriores[id] }])) }));
+            setAviso(fallo.reason?.mensaje ?? 'No pudimos guardar el cambio. Probá de nuevo.');
+            return false;
+        }
+        return true;
+    };
     const duplicar = (p) => {
-        const copia = { ...p, slug: `${p.slug}-copia-${Date.now()}`, nombre: `${p.nombre} (copia)`, sku: `${p.sku}-C`, activo: false };
-        setLista((l) => [copia, ...l]);
+        const copia = { ...p, id: `copia-${Date.now()}`, nombre: `${p.nombre} (copia)`, activo: false };
+        setCopias((l) => [copia, ...l]);
         setAviso(`Duplicamos "${p.nombre}". La copia queda inactiva hasta que la revises.`);
     };
     const borrar = () => {
-        const slugs = aBorrar === 'seleccion' ? elegidos : [aBorrar.slug];
-        setLista((l) => l.filter((p) => !slugs.includes(p.slug)));
-        setElegidos((e) => e.filter((s) => !slugs.includes(s)));
-        setAviso(slugs.length === 1 ? 'Eliminamos el producto.' : `Eliminamos ${slugs.length} productos.`);
+        const ids = aBorrar === 'seleccion' ? elegidos : [aBorrar.id];
+        setQuitados((q) => [...q, ...ids]);
+        setElegidos((e) => e.filter((s) => !ids.includes(s)));
+        setAviso(ids.length === 1 ? 'Eliminamos el producto.' : `Eliminamos ${ids.length} productos.`);
         setABorrar(null);
     };
-    const activarElegidos = (activo) => {
-        setLista((l) => l.map((p) => (elegidos.includes(p.slug) ? { ...p, activo } : p)));
-        setAviso(`${elegidos.length} ${elegidos.length === 1 ? 'producto' : 'productos'} ${activo ? 'activados' : 'desactivados'}.`);
-        setElegidos([]);
+    const activarElegidos = async (activo) => {
+        const cantidad = elegidos.length;
+        if (await activar(elegidos, activo)) {
+            setAviso(`${cantidad} ${cantidad === 1 ? 'producto' : 'productos'} ${activo ? 'activados' : 'desactivados'}.`);
+            setElegidos([]);
+        }
     };
     const importar = (e) => {
         const archivo = e.target.files?.[0];
@@ -102,30 +134,30 @@ export default function Productos() {
     };
 
     // Selección
-    const todosElegidos = visibles.length > 0 && visibles.every((p) => elegidos.includes(p.slug));
-    const alternar = (slug) => setElegidos((e) => (e.includes(slug) ? e.filter((s) => s !== slug) : [...e, slug]));
+    const todosElegidos = visibles.length > 0 && visibles.every((p) => elegidos.includes(p.id));
+    const alternar = (id) => setElegidos((e) => (e.includes(id) ? e.filter((s) => s !== id) : [...e, id]));
     const alternarTodos = () => setElegidos((e) => (todosElegidos
-        ? e.filter((s) => !visibles.some((p) => p.slug === s))
-        : [...new Set([...e, ...visibles.map((p) => p.slug)])]));
+        ? e.filter((s) => !visibles.some((p) => p.id === s))
+        : [...new Set([...e, ...visibles.map((p) => p.id)])]));
 
     const columnas = [
         {
             clave: 'elegir', ancho: 48, etiqueta: 'Elegir',
             titulo: <input type="checkbox" className="casilla-tabla" checked={todosElegidos} onChange={alternarTodos} aria-label="Elegir todos los de esta página" />,
             render: (p) => (
-                <input type="checkbox" className="casilla-tabla" checked={elegidos.includes(p.slug)} onChange={() => alternar(p.slug)} onClick={(e) => e.stopPropagation()} aria-label={`Elegir ${p.nombre}`} />
+                <input type="checkbox" className="casilla-tabla" checked={elegidos.includes(p.id)} onChange={() => alternar(p.id)} onClick={(e) => e.stopPropagation()} aria-label={`Elegir ${p.nombre}`} />
             ),
         },
-        { clave: 'producto', titulo: 'Producto', render: (p) => <CeldaProducto imagen={p.imagen} nombre={p.nombre} detalle={p.sku} /> },
-        { clave: 'categoria', titulo: 'Categoría', render: (p) => categorias[p.categoria]?.titulo },
+        { clave: 'producto', titulo: 'Producto', render: (p) => <CeldaProducto imagen={p.imagen} nombre={p.nombre} detalle={codigo(p)} /> },
+        { clave: 'categoria', titulo: 'Categoría', render: (p) => p.categoria?.nombre ?? '—' },
         { clave: 'precio', titulo: 'Precio', render: (p) => formatoPrecio(p.precio) },
         { clave: 'oferta', titulo: 'Oferta', render: (p) => (p.precioOferta ? <span className="productos-admin__oferta">{formatoPrecio(p.precioOferta)}</span> : '—') },
-        { clave: 'stock', titulo: 'Stock', render: (p) => <BadgeStock producto={p} /> },
+        { clave: 'stock', titulo: 'Stock', render: (p) => <BadgeStock producto={p} bajo={tieneStockBajo(p)} /> },
         {
             clave: 'estado', titulo: 'Estado',
             render: (p) => (
                 <span onClick={(e) => e.stopPropagation()}>
-                    <Interruptor activo={p.activo} onCambiar={(activo) => actualizar(p.slug, { activo })} etiqueta={`${p.nombre} activo en la tienda`} ocultarEtiqueta />
+                    <Interruptor activo={p.activo} onCambiar={(activo) => activar([p.id], activo)} etiqueta={`${p.nombre} activo en la tienda`} ocultarEtiqueta />
                 </span>
             ),
         },
@@ -133,7 +165,7 @@ export default function Productos() {
             clave: 'acciones', titulo: 'Acciones', alinear: 'der',
             render: (p) => (
                 <div className="celda-acciones" onClick={(e) => e.stopPropagation()}>
-                    <Link to={`/admin/productos/${p.slug}`} className="icono icono--chico" aria-label={`Editar ${p.nombre}`}><Icono nombre="editar" tamanio={16} /></Link>
+                    <Link to={`/admin/productos/${p.id}`} className="icono icono--chico" aria-label={`Editar ${p.nombre}`}><Icono nombre="editar" tamanio={16} /></Link>
                     <button type="button" className="icono icono--chico" onClick={() => duplicar(p)} aria-label={`Duplicar ${p.nombre}`}><Icono nombre="copiar" tamanio={16} /></button>
                     <button type="button" className="icono icono--chico icono--peligro" onClick={() => setABorrar(p)} aria-label={`Eliminar ${p.nombre}`}><Icono nombre="papelera" tamanio={16} /></button>
                 </div>
@@ -160,7 +192,7 @@ export default function Productos() {
 
             <div className="filtros-admin">
                 <BuscadorPill
-                    placeholder="Buscar por nombre o SKU"
+                    placeholder="Buscar por nombre o código"
                     valor={busqueda}
                     onCambiar={(v) => { setBusqueda(v); setPagina(1); }}
                 />
@@ -183,10 +215,12 @@ export default function Productos() {
                 titulo="Productos"
                 columnas={columnas}
                 filas={visibles}
-                claveFila="slug"
-                onFila={(p) => navigate(`/admin/productos/${p.slug}`)}
+                claveFila="id"
+                onFila={(p) => typeof p.id === 'number' && navigate(`/admin/productos/${p.id}`)}
                 claseFila={(p) => (p.activo ? '' : 'tabla-admin__fila--apagada')}
-                vacio="No hay productos con esos filtros."
+                vacio={respuesta.error
+                    ? <>No pudimos cargar los productos. <button type="button" className="btn btn--contorno btn--chico" onClick={respuesta.recargar}>Reintentar</button></>
+                    : respuesta.datos ? 'No hay productos con esos filtros.' : 'Cargando productos…'}
             />
 
             <div className="pie-tabla">

@@ -5,94 +5,168 @@ import Campo from '../../components/ui/Campo';
 import Casilla from '../../components/ui/Casilla';
 import Interruptor from '../../components/ui/Interruptor';
 import Notificacion from '../../components/ui/Notificacion';
+import Aviso from '../../components/ui/Aviso';
+import EstadoVacio from '../../components/ui/EstadoVacio';
 import EncabezadoPagina from '../../components/admin/EncabezadoPagina';
 import SeccionAdmin from '../../components/admin/SeccionAdmin';
 import SubidaFotos from '../../components/admin/SubidaFotos';
 import MatrizVariantes from '../../components/admin/MatrizVariantes';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import NoEncontradaAdmin from './NoEncontradaAdmin';
-import { colorHex, configuracionInicial, productosAdmin, skuVariante, tallesRopa } from '../../datos/admin';
-import { categorias } from '../../datos/catalogo';
+import { colorHex, configuracionInicial, skuVariante, tallesRopa } from '../../datos/admin';
+import { admin, catalogo, useApi } from '../../api';
 import { aSlug, claveVariante, formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/editar-producto.css';
-
-const opcionesCategoria = ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras', 'accesorios']
-    .map((c) => ({ valor: c, texto: categorias[c].titulo }));
 
 const guias = [
     { valor: 'vestidos', texto: 'Mujer · vestidos' },
     { valor: 'arriba', texto: 'Mujer · partes de arriba' },
     { valor: 'pantalones', texto: 'Mujer · pantalones' },
-    { valor: 'calzado', texto: 'Calzado' },
     { valor: 'ninguna', texto: 'Sin guía de talles' },
 ];
 
-const guiaSegun = (categoria) => ({ vestidos: 'vestidos', pantalones: 'pantalones', polleras: 'pantalones', accesorios: 'ninguna' }[categoria] ?? 'arriba');
+// slug de la categoría principal ('vestidos-midi' → 'vestidos')
+const guiaSegun = (categoria = '') => ({ vestidos: 'vestidos', pantalones: 'pantalones', polleras: 'pantalones', accesorios: 'ninguna' }[categoria.split('-')[0]] ?? 'arriba');
 
-// Todos los talles que se pueden elegir
-const tallesPosibles = [...tallesRopa, '35', '36', '37', '38', '39', '40', 'Único'];
+// Los talles que acepta la API
+const tallesPosibles = [...tallesRopa, 'Único'];
+
+// La API pide el color en #RRGGBB
+const hexCompleto = (hex) => (/^#[0-9a-f]{3}$/i.test(hex) ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex);
 
 let siguienteId = 0;
 const nuevaFoto = (color, src = null) => ({ id: `foto-${siguienteId++}`, color, src });
 
+// Composición y Cuidados tienen su campo; el resto de los detalles (ej.: Envíos y cambios) se guardan como están
+const camposDetalle = ['Composición', 'Cuidados'];
+const textoDetalle = (p, titulo) => p.detalles?.find((d) => d.titulo === titulo)?.texto ?? '';
+
 const vacio = {
-    nombre: '', slug: '', descripcion: '', composicion: '', cuidados: '',
-    precio: '', precioOferta: '', activo: true, categoria: 'vestidos', guia: 'vestidos',
-    nuevo: true, destacado: false, colores: [], talles: [], stock: {}, fotos: [], sku: 'NP000',
+    nombre: '', descripcion: '', composicion: '', cuidados: '', otrosDetalles: [],
+    precio: '', precioOferta: '', activo: true, categoriaId: '', guia: 'vestidos',
+    nuevo: true, destacado: false, colores: [], hex: {}, talles: [], stock: {}, fotos: [],
 };
 
-const desdeProducto = (p) => ({
-    nombre: p.nombre, slug: p.slug, descripcion: p.descripcion, composicion: p.composicion, cuidados: p.cuidados,
-    precio: String(p.precio), precioOferta: p.precioOferta ? String(p.precioOferta) : '',
-    activo: p.activo, categoria: p.categoria, guia: guiaSegun(p.categoria),
-    nuevo: Boolean(p.nuevo), destacado: p.destacado,
-    colores: p.colores, talles: p.talles, stock: p.stock, sku: p.sku,
-    // Fotos de ejemplo: dos del color principal y una del segundo color
-    fotos: [nuevaFoto(p.colores[0]), nuevaFoto(p.colores[0]), nuevaFoto(p.colores[1] ?? p.colores[0])],
-});
+// Producto de la API (GET /admin/productos/:id) → formulario
+const desdeProducto = (p) => {
+    // Una foto por URL, con su color (las que están en todos los colores quedan sin color)
+    const vistas = new Set();
+    const fotos = [];
+    Object.entries(p.fotos ?? {}).forEach(([color, urls]) => urls.forEach((src) => {
+        if (vistas.has(src)) return;
+        vistas.add(src);
+        fotos.push(nuevaFoto(color, src));
+    }));
+    if (!fotos.length) p.imagenes?.forEach((src) => fotos.push(nuevaFoto(null, src)));
+
+    return {
+        nombre: p.nombre, descripcion: p.descripcion ?? '',
+        composicion: textoDetalle(p, 'Composición'), cuidados: textoDetalle(p, 'Cuidados'),
+        otrosDetalles: (p.detalles ?? []).filter((d) => !camposDetalle.includes(d.titulo)),
+        precio: String(p.precio), precioOferta: p.precioOferta ? String(p.precioOferta) : '',
+        activo: p.activo, categoriaId: p.categoria?.id ? String(p.categoria.id) : '', guia: guiaSegun(p.categoria?.slug),
+        nuevo: Boolean(p.nuevo), destacado: Boolean(p.destacado),
+        colores: p.colores.map((c) => c.nombre),
+        hex: Object.fromEntries(p.colores.map((c) => [c.nombre, c.hex])),
+        talles: p.talles, stock: p.stock ?? {}, fotos,
+    };
+};
+
+// Formulario → cuerpo de POST/PUT /admin/productos
+const aGuardar = (f) => {
+    const stock = {};
+    f.colores.forEach((c) => f.talles.forEach((t) => { stock[claveVariante(c, t)] = Number(f.stock[claveVariante(c, t)] ?? 0); }));
+    return {
+        nombre: f.nombre.trim(),
+        descripcion: f.descripcion.trim(),
+        categoriaId: f.categoriaId ? Number(f.categoriaId) : null,
+        precio: Number(f.precio),
+        precioOferta: f.precioOferta ? Number(f.precioOferta) : null,
+        nuevo: f.nuevo, destacado: f.destacado, activo: f.activo,
+        colores: f.colores.map((nombre) => ({ nombre, hex: hexCompleto(f.hex[nombre] ?? colorHex(nombre)) })),
+        talles: f.talles,
+        stock,
+        // Las fotos recién elegidas son archivos de esta compu (blob:): la API recibe URLs
+        imagenes: f.fotos.map((foto) => foto.src).filter((src) => src && !src.startsWith('blob:')),
+        detalles: [
+            ...camposDetalle
+                .map((titulo, i) => ({ titulo, texto: [f.composicion, f.cuidados][i].trim() }))
+                .filter((d) => d.texto),
+            ...f.otrosDetalles,
+        ],
+    };
+};
 
 function validar(f) {
     const errores = {};
-    if (!f.nombre.trim()) errores.nombre = 'Escribí el nombre del producto.';
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug)) errores.slug = 'Solo minúsculas, números y guiones.';
-    else if (productosAdmin.some((p) => p.slug === f.slug && p.slug !== f.slugOriginal)) errores.slug = 'Ya hay otro producto con esta URL.';
+    if (f.nombre.trim().length < 2) errores.nombre = 'Escribí el nombre del producto.';
     if (!(Number(f.precio) > 0)) errores.precio = 'Ingresá el precio.';
     if (f.precioOferta && !(Number(f.precioOferta) < Number(f.precio))) errores.precioOferta = 'Tiene que ser menor al precio.';
     if (!f.colores.length || !f.talles.length) errores.variantes = 'Elegí al menos un color y un talle.';
     return errores;
 }
 
-// /admin/productos/:slug  y  /admin/productos/nuevo
+// Categorías de la API → opciones del select (las subcategorías debajo de su categoría)
+const armarOpciones = (lista) => {
+    const principales = lista.filter((c) => !c.padreId);
+    return [
+        { valor: '', texto: 'Sin categoría' },
+        ...principales.flatMap((c) => [
+            { valor: String(c.id), texto: c.nombre },
+            ...lista.filter((s) => s.padreId === c.id).map((s) => ({ valor: String(s.id), texto: `${c.nombre} · ${s.nombre}` })),
+        ]),
+    ];
+};
+
+// /admin/productos/:id  y  /admin/productos/nuevo  (el parámetro de la ruta se llama :slug, pero lleva el id de la API)
 export default function EditarProducto() {
-    const { slug } = useParams();
-    const esNuevo = slug === 'nuevo';
-    const producto = productosAdmin.find((p) => p.slug === slug);
-    if (!esNuevo && !producto) {
+    const { slug: id } = useParams();
+    const esNuevo = id === 'nuevo';
+    const respuesta = useApi(() => (esNuevo ? Promise.resolve(null) : admin.producto(id)), [id]);
+    const categorias = useApi(() => catalogo.categorias(), []);
+
+    if (!esNuevo && [400, 404].includes(respuesta.error?.status)) {
         return <NoEncontradaAdmin titulo="No encontramos ese producto" texto="Puede que lo hayan eliminado o que la URL esté mal." />;
     }
-    return <FormProducto key={slug} producto={esNuevo ? null : producto} />;
+    if (!esNuevo && respuesta.error) {
+        return (
+            <EstadoVacio icono="cambio" titulo="No pudimos cargar el producto" texto={respuesta.error.mensaje}>
+                <button type="button" className="btn" onClick={respuesta.recargar}>Reintentar</button>
+            </EstadoVacio>
+        );
+    }
+    // Mientras carga (o si quedó el producto anterior al cambiar de URL)
+    if (!esNuevo && String(respuesta.datos?.id) !== id) {
+        return <p className="editar-producto__cargando" aria-live="polite">Cargando el producto…</p>;
+    }
+    return <FormProducto key={id} producto={esNuevo ? null : respuesta.datos} categorias={categorias.datos ?? []} />;
 }
 
-function FormProducto({ producto }) {
+function FormProducto({ producto: inicial, categorias }) {
     const navigate = useNavigate();
-    const [form, setForm] = useState(() => ({ ...(producto ? desdeProducto(producto) : vacio), slugOriginal: producto?.slug }));
-    const [slugTocado, setSlugTocado] = useState(Boolean(producto));
+    const [producto, setProducto] = useState(inicial);
+    const [form, setForm] = useState(() => (inicial ? desdeProducto(inicial) : vacio));
     const [errores, setErrores] = useState({});
+    const [errorGuardar, setErrorGuardar] = useState('');
+    const [guardando, setGuardando] = useState(false);
     const [nuevoColor, setNuevoColor] = useState(null); // null: cerrado; '': escribiendo
     const [borrar, setBorrar] = useState(false);
     const [aviso, setAviso] = useState('');
+
+    const opcionesCategoria = armarOpciones(categorias);
+    const slugCategoria = categorias.find((c) => String(c.id) === form.categoriaId)?.slug ?? '';
+    const esAccesorio = slugCategoria.startsWith('accesorios');
+    const sku = producto ? `HB${String(producto.id).padStart(3, '0')}` : 'HB000';
 
     const cambiar = (campo, valor) => {
         setForm((f) => ({ ...f, [campo]: valor }));
         setErrores((e) => ({ ...e, [campo]: undefined }));
     };
 
-    const cambiarNombre = (nombre) => {
-        setForm((f) => ({ ...f, nombre, slug: slugTocado ? f.slug : aSlug(nombre) }));
-        setErrores((e) => ({ ...e, nombre: undefined, slug: undefined }));
+    const cambiarCategoria = (categoriaId) => {
+        const slug = categorias.find((c) => String(c.id) === categoriaId)?.slug;
+        setForm((f) => ({ ...f, categoriaId, guia: guiaSegun(slug) }));
     };
-
-    const cambiarCategoria = (categoria) => setForm((f) => ({ ...f, categoria, guia: guiaSegun(categoria) }));
 
     // Variantes
     const quitarColor = (color) => setForm((f) => ({ ...f, colores: f.colores.filter((c) => c !== color) }));
@@ -129,19 +203,39 @@ function FormProducto({ producto }) {
         return { ...f, fotos };
     });
 
-    const guardar = (e) => {
+    const enfocarError = () => requestAnimationFrame(() => document.querySelector('.editar-producto [aria-invalid="true"], .editar-producto__error, .editar-producto .aviso')?.focus?.());
+
+    const guardar = async (e) => {
         e.preventDefault();
         const encontrados = validar(form);
         setErrores(encontrados);
+        setErrorGuardar('');
         if (Object.keys(encontrados).length) {
             setAviso('');
-            requestAnimationFrame(() => document.querySelector('.editar-producto [aria-invalid="true"], .editar-producto__error')?.focus?.());
+            enfocarError();
             return;
         }
-        if (producto) {
-            setAviso('Guardamos los cambios.');
-        } else {
-            navigate('/admin/productos', { state: { aviso: `Creamos "${form.nombre}". Ya se ve en la tienda.` } });
+        setGuardando(true);
+        try {
+            if (producto) {
+                const { producto: guardado } = await admin.guardarProducto(producto.id, aGuardar(form));
+                setProducto(guardado);
+                setAviso('Guardamos los cambios.');
+            } else {
+                await admin.crearProducto(aGuardar(form));
+                navigate('/admin/productos', { state: { aviso: `Creamos "${form.nombre.trim()}".${form.activo ? ' Ya se ve en la tienda.' : ''}` } });
+            }
+        } catch (error) {
+            // Errores por campo (400 DATOS_INVALIDOS): { precioOferta: '...' }
+            const campos = error.campos ?? {};
+            setErrores({
+                nombre: campos.nombre, precio: campos.precio, precioOferta: campos.precioOferta,
+                variantes: campos.colores ?? campos.talles ?? campos.stock,
+            });
+            setErrorGuardar(error.mensaje ?? 'No pudimos guardar el producto. Probá de nuevo.');
+            enfocarError();
+        } finally {
+            setGuardando(false);
         }
     };
 
@@ -159,19 +253,21 @@ function FormProducto({ producto }) {
                         <Icono nombre="ojo" tamanio={16} /> Vista previa
                     </Link>
                 )}
-                <button type="submit" className="btn">{producto ? 'Guardar cambios' : 'Crear producto'}</button>
+                <button type="submit" className="btn" disabled={guardando}>{guardando ? 'Guardando…' : producto ? 'Guardar cambios' : 'Crear producto'}</button>
             </EncabezadoPagina>
+
+            {errorGuardar && <Aviso tipo="error">{errorGuardar}</Aviso>}
 
             <div className="editar-producto__grilla">
                 <div className="editar-producto__principal">
                     <SeccionAdmin titulo="Datos generales">
-                        <Campo etiqueta="Nombre" value={form.nombre} onChange={(e) => cambiarNombre(e.target.value)} error={errores.nombre} required />
+                        <Campo etiqueta="Nombre" value={form.nombre} onChange={(e) => cambiar('nombre', e.target.value)} error={errores.nombre} required />
                         <Campo
                             etiqueta="URL"
                             prefijo="hibia.com.ar/producto/"
-                            value={form.slug}
-                            onChange={(e) => { setSlugTocado(true); cambiar('slug', e.target.value.toLowerCase().replace(/\s+/g, '-')); }}
-                            error={errores.slug}
+                            value={producto && form.nombre === producto.nombre ? producto.slug : aSlug(form.nombre)}
+                            readOnly
+                            ayuda="Se arma sola con el nombre."
                         />
                         <Campo etiqueta="Descripción" tipo="textarea" value={form.descripcion} onChange={(e) => cambiar('descripcion', e.target.value)} />
                         <div className="editar-producto__par">
@@ -223,7 +319,7 @@ function FormProducto({ producto }) {
                             <fieldset>
                                 <legend className="etiqueta">Talles</legend>
                                 <div className="editar-producto__chips">
-                                    {(form.categoria === 'accesorios' ? tallesPosibles.slice(5) : tallesRopa).map((t) => (
+                                    {(esAccesorio ? ['Único'] : tallesRopa).map((t) => (
                                         <button
                                             key={t}
                                             type="button"
@@ -243,11 +339,11 @@ function FormProducto({ producto }) {
                         {form.colores.length > 0 && form.talles.length > 0 && (
                             <>
                                 <MatrizVariantes
-                                    colores={form.colores.map((c) => ({ nombre: c, hex: colorHex(c) }))}
+                                    colores={form.colores.map((c) => ({ nombre: c, hex: form.hex[c] ?? colorHex(c) }))}
                                     talles={form.talles}
                                     stock={form.stock}
                                     onCambiar={cambiarStock}
-                                    sku={(c, t) => skuVariante(form.sku, c, t)}
+                                    sku={(c, t) => skuVariante(sku, c, t)}
                                     stockBajo={configuracionInicial.stockMinimo}
                                 />
                                 <p className="editar-producto__nota">
@@ -290,7 +386,7 @@ function FormProducto({ producto }) {
                     </SeccionAdmin>
 
                     <SeccionAdmin titulo="Organización">
-                        <Campo etiqueta="Categoría" tipo="select" opciones={opcionesCategoria} value={form.categoria} onChange={(e) => cambiarCategoria(e.target.value)} />
+                        <Campo etiqueta="Categoría" tipo="select" opciones={opcionesCategoria} value={form.categoriaId} onChange={(e) => cambiarCategoria(e.target.value)} />
                         <Campo etiqueta="Guía de talles" tipo="select" opciones={guias} value={form.guia} onChange={(e) => cambiar('guia', e.target.value)} />
                         <div className="editar-producto__casillas">
                             <Casilla etiqueta="Marcar como nuevo" checked={form.nuevo} onChange={(e) => cambiar('nuevo', e.target.checked)} />
@@ -316,7 +412,7 @@ function FormProducto({ producto }) {
                         <button
                             type="button"
                             className="btn btn--chico"
-                            onClick={() => navigate('/admin/productos', { state: { aviso: `Eliminamos "${producto?.nombre}".`, eliminado: producto?.slug } })}
+                            onClick={() => navigate('/admin/productos', { state: { aviso: `Eliminamos "${producto?.nombre}".`, eliminado: producto?.id } })}
                         >
                             Eliminar
                         </button>

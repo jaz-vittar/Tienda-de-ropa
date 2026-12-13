@@ -1,70 +1,68 @@
-import { useState } from 'react';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Icono from '../../components/ui/Icono';
 import EstadoBadge from '../../components/ui/EstadoBadge';
-import Pestanias from '../../components/ui/Pestanias';
+import EstadoVacio from '../../components/ui/EstadoVacio';
 import EncabezadoPagina from '../../components/admin/EncabezadoPagina';
 import TarjetaMetrica from '../../components/admin/TarjetaMetrica';
 import GraficoVentas from '../../components/admin/GraficoVentas';
 import ListaProductosResumen from '../../components/admin/ListaProductosResumen';
 import TablaAdmin from '../../components/admin/TablaAdmin';
-import {
-    configuracionInicial, masVendidosAdmin, metricas, productosAdmin,
-} from '../../datos/admin';
+import { productos as catalogoLocal, fotoDe } from '../../datos/catalogo';
+import { admin, catalogo, textoEstado, useApi } from '../../api';
 import { useSesion } from '../../hooks/useSesion';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/dashboard.css';
 
-const periodos = [
-    { valor: 'hoy', texto: 'Hoy' },
-    { valor: 'mes', texto: 'Este mes' },
-    { valor: 'anio', texto: 'Este año' },
-];
-
-const unidades = { hoy: 'en miles de $, por hora', mes: 'en miles de $', anio: 'en miles de $, por mes' };
-const tituloGrafico = { hoy: 'Ventas de hoy', mes: 'Ventas por día', anio: 'Ventas por mes' };
-
 // "sábado 12 de diciembre"
 const fechaDeHoy = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
 
-// La variante con menos unidades de cada producto activo; se muestran las 4 más bajas
-const stockBajo = productosAdmin
-    .filter((p) => p.activo)
-    .map((p) => {
-        const [clave, n] = Object.entries(p.stock).sort((a, b) => a[1] - b[1])[0];
-        const [color, talle] = clave.split('|');
-        return { id: p.slug, nombre: p.nombre, detalle: talle === 'Único' ? color : `${color} · ${talle}`, imagen: p.fotos[color]?.[0] ?? p.imagen, n };
-    })
-    .filter((v) => v.n <= configuracionInicial.stockMinimo)
-    .sort((a, b) => a.n - b.n)
-    .slice(0, 4)
-    .map((v) => ({ ...v, badge: { texto: `${v.n} u.`, tono: v.n === 0 ? 'error' : 'alerta' } }));
-
-const masVendidos = masVendidosAdmin.map(({ slug, unidades: u }) => {
-    const p = productosAdmin.find((pr) => pr.slug === slug);
-    return { id: slug, nombre: p.nombre, imagen: p.imagen, valor: `${u} u.` };
-});
+// El stock bajo de la API no trae foto: se busca en el catálogo del front por nombre
+const fotoDeVariante = (nombre, color) => {
+    const local = catalogoLocal.find((p) => p.nombre === nombre);
+    return local ? fotoDe(local.slug, color) : null;
+};
 
 export default function Dashboard() {
     const navigate = useNavigate();
-    const { pedidos } = useOutletContext();
-    const [periodo, setPeriodo] = useState('mes');
-    // Pedidos que todavía hay que preparar o despachar
-    const porPreparar = pedidos.filter((p) => ['Pagado', 'En preparación'].includes(p.estado)).length;
-    const datos = metricas[periodo];
     const { usuario } = useSesion();
     const nombre = usuario.nombre.split(' ')[0];
 
+    const resumen = useApi(() => admin.dashboard(), []);
+    const ultimos = useApi(() => admin.pedidos({ porPagina: 5 }), []);
+    const elegidos = useApi(() => catalogo.productos({ categoria: 'mas-vendidos', porPagina: 5 }), []);
+    const datos = resumen.datos;
+
+    // Las 4 variantes con menos unidades (la API manda las que tienen 2 o menos)
+    const stockBajo = (datos?.stockBajo ?? []).slice(0, 4).map((v) => ({
+        id: `${v.productoId}|${v.color}|${v.talle}`,
+        nombre: v.nombre,
+        detalle: v.talle === 'Único' ? v.color : `${v.color} · ${v.talle}`,
+        imagen: fotoDeVariante(v.nombre, v.color),
+        badge: { texto: `${v.stock} u.`, tono: v.stock === 0 ? 'error' : 'alerta' },
+    }));
+
+    const masElegidos = (elegidos.datos?.productos ?? []).map((p) => ({
+        id: p.id, nombre: p.nombre, imagen: p.imagen, valor: formatoPrecio(p.precioOferta ?? p.precio),
+    }));
+
+    // Últimos 30 días, en miles de $. Etiqueta: el día del mes
+    const grafico = (datos?.ventasPorDia ?? []).map((d) => ({
+        etiqueta: String(Number(d.fecha.slice(8, 10))),
+        valor: Math.round(d.total / 1000),
+    }));
+
     const columnas = [
-        { clave: 'numero', titulo: 'Pedido', render: (p) => <strong className="dashboard__numero">{p.numero}</strong> },
-        { clave: 'cliente', titulo: 'Cliente', render: (p) => p.cliente.nombre },
+        { clave: 'numero', titulo: 'Pedido', render: (p) => <strong className="dashboard__numero">#{p.numero}</strong> },
+        { clave: 'cliente', titulo: 'Cliente', render: (p) => p.cliente?.nombre },
         { clave: 'total', titulo: 'Total', render: (p) => formatoPrecio(p.total) },
-        { clave: 'estado', titulo: 'Estado', render: (p) => <EstadoBadge estado={p.estado} /> },
+        { clave: 'estado', titulo: 'Estado', render: (p) => <EstadoBadge estado={textoEstado(p.estado)} /> },
         {
             clave: 'ver', titulo: <span className="visually-hidden">Acciones</span>, alinear: 'der',
             render: (p) => <Link to={`/admin/pedidos/${p.numero}`} className="btn btn--contorno btn--chico" onClick={(e) => e.stopPropagation()}>Ver</Link>,
         },
     ];
+
+    const valor = (n, dinero = true) => (datos ? (dinero ? formatoPrecio(n) : n) : '…');
 
     return (
         <div className="dashboard">
@@ -74,22 +72,22 @@ export default function Dashboard() {
                 </Link>
             </EncabezadoPagina>
 
-            <Pestanias opciones={periodos} valor={periodo} onCambiar={setPeriodo} etiqueta="Período" className="chips-admin" />
-
-            <div className="grilla-metricas">
-                <TarjetaMetrica etiqueta="Ventas" valor={datos.ventas} icono="grafico" destacada variacion={{ texto: datos.ventasVariacion }} />
-                <TarjetaMetrica etiqueta="Pedidos" valor={datos.pedidos} icono="bolsa" variacion={{ texto: datos.pedidosVariacion }} />
-                <TarjetaMetrica etiqueta="Ticket promedio" valor={datos.ticket} icono="tarjeta" />
-                <TarjetaMetrica etiqueta="Por preparar" valor={porPreparar} icono="caja" />
-            </div>
+            {resumen.error ? (
+                <EstadoVacio icono="cambio" titulo="No pudimos cargar el resumen" texto={resumen.error.mensaje}>
+                    <button type="button" className="btn" onClick={resumen.recargar}>Reintentar</button>
+                </EstadoVacio>
+            ) : (
+                <div className="grilla-metricas">
+                    <TarjetaMetrica etiqueta="Ventas de hoy" valor={valor(datos?.ventasHoy)} icono="grafico" destacada />
+                    <TarjetaMetrica etiqueta="Ventas del mes" valor={valor(datos?.ventasMes)} icono="bolsa" />
+                    <TarjetaMetrica etiqueta="Ticket promedio del mes" valor={valor(datos?.ticketPromedio)} icono="tarjeta" />
+                    <TarjetaMetrica etiqueta="Por preparar" valor={valor(datos?.pedidosPendientes, false)} icono="caja" />
+                </div>
+            )}
 
             <div className="dashboard__grilla">
-                <GraficoVentas
-                    titulo={tituloGrafico[periodo]}
-                    unidad={unidades[periodo]}
-                    datos={datos.grafico.map(([etiqueta, valor]) => ({ etiqueta, valor }))}
-                />
-                <ListaProductosResumen titulo="Más vendidos" items={masVendidos} />
+                <GraficoVentas titulo="Ventas de los últimos 30 días" unidad="en miles de $, por día" datos={grafico} />
+                <ListaProductosResumen titulo="Más elegidos" items={masElegidos} />
 
                 <section className="dashboard__pedidos" aria-labelledby="titulo-ultimos">
                     <div className="dashboard__cabecera">
@@ -99,9 +97,10 @@ export default function Dashboard() {
                     <TablaAdmin
                         titulo="Últimos pedidos"
                         columnas={columnas}
-                        filas={pedidos.slice(0, 5)}
+                        filas={ultimos.datos?.pedidos ?? []}
                         claveFila="numero"
                         onFila={(p) => navigate(`/admin/pedidos/${p.numero}`)}
+                        vacio={ultimos.error ? 'No pudimos cargar los pedidos.' : ultimos.datos ? 'Todavía no hay pedidos.' : 'Cargando pedidos…'}
                     />
                 </section>
 
