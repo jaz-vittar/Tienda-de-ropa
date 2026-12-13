@@ -4,7 +4,7 @@ import { enTransaccion, pool } from '../db.js';
 import { tokenOpcional } from '../middlewares/auth.js';
 import { validar } from '../middlewares/validar.js';
 import { calcularCupon, costoEnvio, crearPedido } from '../servicios/pedidos.js';
-import { TALLES } from '../utils/constantes.js';
+import { MEDIOS_PAGO, TALLES } from '../utils/constantes.js';
 
 const router = Router();
 
@@ -22,7 +22,15 @@ router.post('/envios/cotizar', validar(z.object({
     subtotal: pesos,
 })), (req, res) => {
     // PENDIENTE: cotizar con un correo real según el CP. Por ahora es precio fijo.
-    res.json({ domicilio: costoEnvio('domicilio', req.body.subtotal), retiro: 0 });
+    const { subtotal } = req.body;
+    res.json({ domicilio: costoEnvio('domicilio', subtotal), sucursal: costoEnvio('sucursal', subtotal), retiro: 0 });
+});
+
+const direccion = z.object({
+    calle: z.string().trim().min(3, 'Ingresá calle y número'),
+    ciudad: z.string().trim().min(2, 'Ingresá la ciudad'),
+    provincia: z.string().trim().min(2, 'Ingresá la provincia'),
+    cp: z.string().trim().min(4, 'Código postal inválido'),
 });
 
 const esquemaPedido = z.object({
@@ -33,18 +41,11 @@ const esquemaPedido = z.object({
         cantidad: z.number().int().min(1).max(20),
     })).min(1, 'La bolsa está vacía'),
     envio: z.discriminatedUnion('tipo', [
-        z.object({ tipo: z.literal('retiro') }),
-        z.object({
-            tipo: z.literal('domicilio'),
-            direccion: z.object({
-                calle: z.string().trim().min(3, 'Ingresá calle y número'),
-                ciudad: z.string().trim().min(2, 'Ingresá la ciudad'),
-                provincia: z.string().trim().min(2, 'Ingresá la provincia'),
-                cp: z.string().trim().min(4, 'Código postal inválido'),
-            }),
-        }),
+        z.object({ tipo: z.literal('retiro'), local: z.string().trim().max(100).optional() }),   // local: en cuál retira
+        z.object({ tipo: z.literal('domicilio'), direccion }),
+        z.object({ tipo: z.literal('sucursal'), direccion }),   // sucursal del correo más cercana a la dirección
     ]),
-    pago: z.object({ metodo: z.enum(['tarjeta', 'transferencia']) }),
+    pago: z.object({ metodo: z.enum(MEDIOS_PAGO) }),
     cupon: z.string().trim().optional().nullable(),
     contacto: z.object({
         nombre: z.string().trim().min(2, 'Ingresá tu nombre'),

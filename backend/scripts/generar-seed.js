@@ -57,7 +57,7 @@ productos.forEach((p, i) => {
     const detalles = JSON.stringify([
         { titulo: 'Composición', texto: p.tela },
         { titulo: 'Cuidados', texto: 'Lavar a mano con agua fría. No usar secarropas.' },
-        { titulo: 'Envíos y cambios', texto: 'Envío gratis desde $150.000. Cambios dentro de los 30 días.' },
+        { titulo: 'Envíos y cambios', texto: 'Envío gratis desde $250.000. Cambios dentro de los 30 días.' },
     ]);
     filasProductos.push([id, txt(p.slug), txt(p.nombre), txt(descripcion), idCat[p.categorias[0]], p.precio, p.precioOferta ?? 'NULL',
         p.nuevo ? 'true' : 'false', MAS_VENDIDOS.includes(p.slug) ? 'true' : 'false', txt(detalles)]);
@@ -103,7 +103,7 @@ const filasItems = [];
 for (const pe of pedidos) {
     const subtotal = pe.items.reduce((s, it) => s + it.precio, 0);
     const descuento = pe.cupon ? Math.round(subtotal * 0.1) : 0;
-    const envio = pe.envio === 'retiro' || subtotal >= 150000 ? 0 : 6500;
+    const envio = pe.envio === 'retiro' || subtotal - descuento >= 250000 ? 0 : 6000;
     filasPedidos.push([pe.id, pe.usuario ?? 'NULL', txt(pe.nombre), txt(pe.email), txt(pe.tel), txt(pe.estado), txt(pe.envio), envio, txt(pe.dir),
         txt(pe.pago), txt(pe.pago === 'tarjeta' ? 'aprobado' : 'pendiente'), txt(pe.cupon), subtotal, descuento, subtotal - descuento + envio, `now() - interval '${pe.hace}'`]);
     for (const it of pe.items) filasItems.push([pe.id, it.p.id, txt(it.p.nombre), txt(it.color), txt(it.talle), it.precio, 1, txt(it.imagen)]);

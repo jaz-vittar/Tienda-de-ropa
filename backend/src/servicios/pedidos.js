@@ -1,8 +1,8 @@
 import { ApiError, noEncontrado } from '../utils/errores.js';
-import { CAMBIOS_PERMITIDOS, ENVIO_DOMICILIO, ENVIO_GRATIS_DESDE } from '../utils/constantes.js';
+import { CAMBIOS_PERMITIDOS, COSTOS_ENVIO, ENVIO_GRATIS_DESDE, PAGO_AL_INSTANTE } from '../utils/constantes.js';
 
-export const costoEnvio = (tipo, subtotal) =>
-    tipo === 'retiro' || subtotal >= ENVIO_GRATIS_DESDE ? 0 : ENVIO_DOMICILIO;
+// monto = subtotal menos el descuento del cupón
+export const costoEnvio = (tipo, monto) => (monto >= ENVIO_GRATIS_DESDE ? 0 : COSTOS_ENVIO[tipo]);
 
 // Valida un cupón y calcula el descuento. db puede ser el pool o un cliente de transacción.
 // bloquear = true dentro de una compra, para que dos pedidos no usen el último cupón a la vez.
@@ -102,11 +102,11 @@ export async function crearPedido(tx, { usuarioId, items, envio, pago, cupon, co
     const subtotal = lineas.reduce((suma, l) => suma + l.precio * l.cantidad, 0);
     const datosCupon = cupon ? await calcularCupon(tx, cupon, subtotal, { bloquear: true }) : null;
     const descuento = datosCupon?.descuento ?? 0;
-    const envioCosto = costoEnvio(envio.tipo, subtotal);
+    const envioCosto = costoEnvio(envio.tipo, subtotal - descuento);
     const total = subtotal - descuento + envioCosto;
 
-    // Pago SIMULADO: tarjeta se aprueba al instante, transferencia queda pendiente
-    const aprobado = pago.metodo === 'tarjeta';
+    // Pago SIMULADO: tarjeta y billetera se aprueban al instante, transferencia queda pendiente
+    const aprobado = PAGO_AL_INSTANTE.includes(pago.metodo);
 
     const { rows: [pedido] } = await tx.query(
         `INSERT INTO pedidos (usuario_id, contacto_nombre, contacto_email, contacto_telefono, estado, envio_tipo, envio_costo,
@@ -114,7 +114,7 @@ export async function crearPedido(tx, { usuarioId, items, envio, pago, cupon, co
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
         [usuarioId ?? null, contacto.nombre, contacto.email, contacto.telefono ?? null,
             aprobado ? 'pagado' : 'pendiente_pago', envio.tipo, envioCosto,
-            envio.tipo === 'domicilio' ? envio.direccion : null,
+            envio.tipo === 'retiro' ? (envio.local ? { local: envio.local } : null) : envio.direccion,
             pago.metodo, aprobado ? 'aprobado' : 'pendiente', datosCupon?.codigo ?? null, subtotal, descuento, total],
     );
 

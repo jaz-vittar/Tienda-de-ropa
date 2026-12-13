@@ -93,10 +93,10 @@ CREATE TABLE pedidos (
     contacto_telefono TEXT,
     estado            TEXT NOT NULL DEFAULT 'pendiente_pago'
                       CHECK (estado IN ('pendiente_pago', 'pagado', 'en_preparacion', 'enviado', 'entregado', 'cancelado')),
-    envio_tipo        TEXT NOT NULL CHECK (envio_tipo IN ('domicilio', 'retiro')),
+    envio_tipo        TEXT NOT NULL CHECK (envio_tipo IN ('domicilio', 'sucursal', 'retiro')),
     envio_costo       INT NOT NULL DEFAULT 0,
-    direccion         JSONB,   -- { calle, ciudad, provincia, cp }
-    pago_metodo       TEXT NOT NULL CHECK (pago_metodo IN ('tarjeta', 'transferencia')),
+    direccion         JSONB,   -- { calle, ciudad, provincia, cp } · en retiro: { local }
+    pago_metodo       TEXT NOT NULL CHECK (pago_metodo IN ('tarjeta', 'billetera', 'transferencia')),
     pago_estado       TEXT NOT NULL DEFAULT 'pendiente' CHECK (pago_estado IN ('pendiente', 'aprobado', 'rechazado')),
     cupon_codigo      TEXT,
     subtotal          INT NOT NULL,

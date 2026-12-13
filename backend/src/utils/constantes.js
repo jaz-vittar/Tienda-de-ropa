@@ -17,7 +17,10 @@ export const CAMBIOS_PERMITIDOS = {
 
 export const TALLES = ['XS', 'S', 'M', 'L', 'XL', 'Único'];   // Único = accesorios
 
-export const ENVIO_DOMICILIO = 6500;
-export const ENVIO_GRATIS_DESDE = 150000;
+// Costo de cada forma de entrega (los mismos que muestra el Checkout del front)
+export const COSTOS_ENVIO = { domicilio: 6000, sucursal: 3500, retiro: 0 };
+export const ENVIO_GRATIS_DESDE = 250000;   // domicilio y sucursal gratis desde acá (subtotal con el descuento ya restado)
+export const MEDIOS_PAGO = ['tarjeta', 'billetera', 'transferencia'];
+export const PAGO_AL_INSTANTE = ['tarjeta', 'billetera'];   // pago simulado: se aprueban solos; transferencia queda pendiente
 export const ULTIMAS_UNIDADES = 3;   // stock total <= 3 → "Últimas unidades"
 export const STOCK_BAJO = 2;         // variante con stock <= 2 → alerta en el dashboard

@@ -32,7 +32,7 @@ Si alguien necesita cambiar algo, lo cambia **acá primero** y avisa a la otra.
 
 Cambios permitidos: cada estado pasa solo al siguiente, y cualquiera antes de `enviado` puede pasar a `cancelado` (el stock vuelve). Si no, el back responde `409`.
 
-Pago simulado: con `tarjeta` el pedido nace `pagado`; con `transferencia` nace `pendiente_pago`.
+Pago simulado: con `tarjeta` o `billetera` el pedido nace `pagado`; con `transferencia` nace `pendiente_pago`.
 
 ### Talles
 `XS`, `S`, `M`, `L`, `XL`, y `Único` (accesorios, como en `datos/catalogo.js`). La clave de una variante es `"Color|Talle"`, por ejemplo `"Arena|XS"` (como `claveVariante` en `utils/formato.js`).
@@ -117,7 +117,7 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
     { "productoId": 12, "nombre": "Vestido midi de lino", "color": "Arena", "talle": "M",
       "precioUnitario": 151200, "cantidad": 1, "imagen": "https://..." }
   ],
-  "envio": { "tipo": "domicilio", "costo": 6500, "direccion": { "calle": "Av. Siempreviva 742", "ciudad": "Tucumán", "provincia": "Tucumán", "cp": "4000" } },
+  "envio": { "tipo": "domicilio", "costo": 6000, "direccion": { "calle": "Av. Siempreviva 742", "ciudad": "Tucumán", "provincia": "Tucumán", "cp": "4000" } },
   "pago": { "metodo": "tarjeta", "estado": "aprobado" },
   "cupon": "HIBIA10",
   "subtotal": 151200,
@@ -129,7 +129,7 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
   ]
 }
 ```
-`envio.tipo`: `domicilio` | `retiro`. `pago.metodo`: `tarjeta` | `transferencia`. El pago es **simulado** en el MVP.
+`envio.tipo`: `domicilio` ($6.000) \| `sucursal` (sucursal del correo, $3.500) \| `retiro` (en el local, gratis). Domicilio y sucursal son gratis desde $250.000 (subtotal menos el cupón). Domicilio y sucursal llevan `direccion`; retiro puede llevar `local` (el nombre del local). `pago.metodo`: `tarjeta` \| `billetera` \| `transferencia`. El pago es **simulado** en el MVP.
 
 ### Usuario
 ```json
@@ -164,7 +164,7 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
 | | Ruta | Recibe | Devuelve |
 |---|---|---|---|
 | [MVP] | `POST /cupones/validar` | `{ codigo, subtotal }` | `{ codigo, tipo: "porcentaje" \| "monto", valor, descuento }` · `404` si no existe o venció · `409` si el subtotal no llega al mínimo |
-| [MVP] | `POST /envios/cotizar` | `{ cp, subtotal }` | `{ domicilio: 6500, retiro: 0 }` (domicilio = 0 desde $150.000) |
+| [MVP] | `POST /envios/cotizar` | `{ cp, subtotal }` | `{ domicilio: 6000, sucursal: 3500, retiro: 0 }` (domicilio y sucursal = 0 desde $250.000; `subtotal` con el cupón ya restado) |
 | [MVP] | `POST /pedidos` (🔒 opcional) | `{ items: [{ productoId, color, talle, cantidad }], envio, pago: { metodo }, cupon, contacto: { nombre, email, telefono } }` | `201 { pedido }` · `409` si falta stock |
 
 El back **recalcula todo** (precios, descuento, envío, total) y descuenta el stock en una transacción. Nunca confía en los precios que manda el front. Si no hay token, es compra de invitado y se guarda con `contacto`.

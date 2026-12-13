@@ -9,12 +9,14 @@ import PasosCheckout from '../../components/tienda/PasosCheckout';
 import ResumenPedido from '../../components/tienda/ResumenPedido';
 import AvisoCuenta from '../../components/tienda/AvisoCuenta';
 import OpcionCheckout from '../../components/tienda/OpcionCheckout';
+import Aviso from '../../components/ui/Aviso';
+import { catalogo, compra } from '../../api';
 import { useBolsa } from '../../hooks/useBolsa';
 import { useSesion } from '../../hooks/useSesion';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/paginas/checkout.css';
 
-// ── Datos de ejemplo ─────────────────────────────────────────────
+// ── Opciones (los mismos costos que usa el back para calcular el total: backend/src/utils/constantes.js) ──
 
 const envioGratisDesde = 250000;
 
@@ -42,7 +44,40 @@ const mediosPago = [
 
 const datosTransferencia = { banco: 'Banco Galicia', titular: 'Hibia S.R.L.', cbu: '0070999030004123456789', alias: 'HIBIA.TIENDA.ROPA' };
 
-const numeroPedido = 'LU-000124'; // el siguiente a los pedidos de ejemplo de Mi cuenta
+// La API guarda la entrega como domicilio | sucursal | retiro (el retiro en local)
+const tipoEnvioApi = { domicilio: 'domicilio', sucursal: 'sucursal', local: 'retiro' };
+
+// Arma lo que recibe POST /pedidos (docs/contrato-api.md). Los precios no van: los pone el back.
+// Si un ítem de la bolsa todavía no trae productoId, lo buscamos por slug.
+async function armarPedido({ items, datos, entrega, pago, cupon }) {
+    const conId = await Promise.all(items.map(async (item) => ({
+        productoId: item.productoId ?? (await catalogo.producto(item.slug)).id,
+        color: item.color,
+        talle: item.talle,
+        cantidad: item.cantidad,
+    })));
+
+    const tipo = tipoEnvioApi[entrega.tipo];
+    const envio = tipo === 'retiro'
+        ? { tipo, local: locales.find((l) => l.valor === entrega.local)?.texto }
+        : {
+            tipo,
+            direccion: {
+                calle: [`${entrega.calle} ${entrega.numero}`.trim(), entrega.piso].filter(Boolean).join(', '),
+                ciudad: entrega.ciudad,
+                provincia: entrega.provincia,
+                cp: entrega.cp,
+            },
+        };
+
+    return {
+        items: conId,
+        envio,
+        pago: { metodo: pago.medio },
+        cupon: cupon?.codigo ?? null,
+        contacto: { nombre: `${datos.nombre} ${datos.apellido}`.trim(), email: datos.email.trim(), telefono: datos.telefono },
+    };
+}
 
 // ── Validaciones (devuelven { campo: 'mensaje' }) ────────────────
 
@@ -76,13 +111,19 @@ export default function Checkout() {
 
     const [paso, setPaso] = useState(0);
     const [errores, setErrores] = useState({});
-    const [datos, setDatos] = useState({ email: '', nombre: '', apellido: '', telefono: '', dni: '', novedades: true });
+    // Si ingresó, completamos sus datos
+    const [datos, setDatos] = useState(() => {
+        const [nombre = '', ...apellido] = (usuario?.nombre ?? '').split(' ');
+        return { email: usuario?.email ?? '', nombre, apellido: apellido.join(' '), telefono: usuario?.telefono ?? '', dni: '', novedades: true };
+    });
     const [entrega, setEntrega] = useState({
         tipo: 'domicilio', calle: '', numero: '', piso: '', ciudad: '', provincia: 'Tucumán', cp: '', indicaciones: '', local: 'centro',
     });
     const [pago, setPago] = useState({ medio: 'tarjeta', cuotas: '1', terminos: false });
     // Al confirmar se guarda una copia del pedido (la bolsa se vacía)
     const [pedido, setPedido] = useState(null);
+    const [enviando, setEnviando] = useState(false);   // mientras la API crea el pedido
+    const [errorPedido, setErrorPedido] = useState('');
 
     const irAPaso = (n) => {
         setErrores({});
@@ -113,23 +154,37 @@ export default function Checkout() {
         irAPaso(paso + 1);
     };
 
-    const confirmar = (e) => {
+    // Crea el pedido en la API (POST /pedidos). El back valida el stock, recalcula todo y descuenta las unidades.
+    const confirmar = async (e) => {
         e.preventDefault();
         if (!pago.terminos) {
             setErrores({ terminos: 'Para seguir, aceptá los términos y condiciones.' });
             return;
         }
-        const local = locales.find((l) => l.valor === entrega.local);
-        setPedido({
-            numero: numeroPedido,
-            items, subtotal, descuento, cupon: cupon?.codigo, envio: costoEnvio, total,
-            entrega: entrega.tipo === 'local' ? `Retiro en ${local.texto.split(' · ')[0]}` : opcionElegida.resumen,
-            tipoEntrega: entrega.tipo,
-            medio: pago.medio,
-            email: datos.email,
-        });
-        vaciar();
-        irAPaso(3);
+        setErrorPedido('');
+        setEnviando(true);
+        try {
+            const { pedido: creado } = await compra.crearPedido(await armarPedido({ items, datos, entrega, pago, cupon }));
+            const local = locales.find((l) => l.valor === entrega.local);
+            setPedido({
+                numero: creado.numero,
+                items,
+                subtotal: creado.subtotal, descuento: creado.descuento, cupon: creado.cupon, envio: creado.envio.costo, total: creado.total,
+                entrega: entrega.tipo === 'local' ? `Retiro en ${local.texto.split(' · ')[0]}` : opcionElegida.resumen,
+                tipoEntrega: entrega.tipo,
+                medio: pago.medio,
+                email: datos.email,
+            });
+            vaciar();
+            irAPaso(3);
+        } catch (error) {
+            // 409 sin stock · 404 producto que ya no está o cupón vencido · 400 algún dato mal
+            setErrorPedido(error.codigo === 'DATOS_INVALIDOS'
+                ? `Revisá tus datos: ${Object.values(error.campos)[0] ?? error.mensaje}`
+                : error.mensaje ?? 'No pudimos crear el pedido. Probá de nuevo.');
+        } finally {
+            setEnviando(false);
+        }
     };
 
     // Bolsa vacía (y todavía no se confirmó nada)
@@ -146,9 +201,9 @@ export default function Checkout() {
     const titulos = ['Tus datos', 'Entrega', 'Pago'];
     const botones = (textoSeguir, tipo = 'button') => (
         <div className="checkout__botones">
-            <button type={tipo} className="btn" onClick={tipo === 'button' ? continuar : undefined}>
-                {textoSeguir}
-                <Icono nombre="flechaDer" tamanio={14} />
+            <button type={tipo} className="btn" onClick={tipo === 'button' ? continuar : undefined} disabled={enviando}>
+                {enviando ? 'Procesando...' : textoSeguir}
+                {!enviando && <Icono nombre="flechaDer" tamanio={14} />}
             </button>
             {paso === 0
                 ? <Link to="/bolsa" className="btn btn--contorno">Volver a la bolsa</Link>
@@ -271,6 +326,7 @@ export default function Checkout() {
                                 />
                                 {errores.terminos && <p className="campo__error" role="alert">{errores.terminos}</p>}
                             </div>
+                            {errorPedido && <Aviso tipo="error" onCerrar={() => setErrorPedido('')}>{errorPedido}</Aviso>}
                             {botones(pago.medio === 'transferencia' ? 'Confirmar pedido' : 'Confirmar y pagar', 'submit')}
                         </form>
                     )}

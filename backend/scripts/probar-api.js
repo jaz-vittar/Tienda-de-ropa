@@ -98,10 +98,10 @@ r = await api('POST', '/cupones/validar', { body: { codigo: 'INVIERNO20', subtot
 revisar('Cupón vencido INVIERNO20 da 404', r.status === 404, muestra(r));
 
 r = await api('POST', '/envios/cotizar', { body: { cp: '4000', subtotal: 100000 } });
-revisar('Envío a domicilio cuesta $6.500 con poco monto', r.status === 200 && r.datos.domicilio === 6500, muestra(r));
+revisar('Envío: domicilio $6.000 y sucursal $3.500 con poco monto', r.status === 200 && r.datos.domicilio === 6000 && r.datos.sucursal === 3500, muestra(r));
 
-r = await api('POST', '/envios/cotizar', { body: { cp: '4000', subtotal: 200000 } });
-revisar('Envío gratis desde $150.000', r.status === 200 && r.datos.domicilio === 0, muestra(r));
+r = await api('POST', '/envios/cotizar', { body: { cp: '4000', subtotal: 300000 } });
+revisar('Envío gratis desde $250.000', r.status === 200 && r.datos.domicilio === 0 && r.datos.sucursal === 0, muestra(r));
 
 // ---------- Autenticación ----------
 console.log('\nAutenticación');
