@@ -1,36 +1,25 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import TarjetaProducto from '../../../components/tienda/TarjetaProducto';
+import { TarjetasCargando } from '../../../components/tienda/TarjetaCargando';
 import EstadoVacio from '../../../components/ui/EstadoVacio';
-import { buscarPorSlug } from '../../../datos/catalogo';
+import { useFavoritos } from '../../../hooks/useFavoritos';
 
-// Favoritos de ejemplo
-const favoritosEjemplo = ['vestido-halter', 'blazer-corvus', 'aros-brillos', 'bolso-tachas'].map(buscarPorSlug);
-
+// Los favoritos de la cuenta (GET /cuenta/favoritos). Tocar el corazón lo saca de la lista.
 export default function Favoritos() {
-    const [favoritos, setFavoritos] = useState(favoritosEjemplo);
-
-    // Tocar el corazón lo saca de la lista
-    const quitar = (producto) => {
-        setFavoritos((lista) => lista.filter((p) => p.slug !== producto.slug));
-    };
+    const { favoritos, cargando } = useFavoritos();
 
     return (
         <section className="favoritos" aria-labelledby="titulo-favoritos">
             <h2 id="titulo-favoritos" className="cuenta-titulo">
-                Favoritos <span className="cursiva favoritos__cantidad">({favoritos.length})</span>
+                Favoritos {!cargando && <span className="cursiva favoritos__cantidad">({favoritos.length})</span>}
             </h2>
 
-            {favoritos.length > 0 ? (
+            {cargando ? (
+                <div className="favoritos__grilla"><TarjetasCargando cantidad={3} /></div>
+            ) : favoritos.length > 0 ? (
                 <div className="favoritos__grilla">
                     {favoritos.map((producto) => (
-                        <TarjetaProducto
-                            key={producto.slug}
-                            producto={producto}
-                            disposicion="apilada"
-                            favorito
-                            onFavorito={quitar}
-                        />
+                        <TarjetaProducto key={producto.slug} producto={producto} disposicion="apilada" />
                     ))}
                 </div>
             ) : (

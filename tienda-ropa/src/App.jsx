@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import BolsaProvider from './context/BolsaProvider'
 import SesionProvider from './context/SesionProvider'
+import FavoritosProvider from './context/FavoritosProvider'
 import RutaProtegida from './components/RutaProtegida'
 import { rolesPanel, rolesPorSeccion } from './utils/permisos'
 import LayoutTienda from './layouts/LayoutTienda'
@@ -52,6 +53,7 @@ function App() {
   return (
     // Quién ingresó (useSesion) y la bolsa (useBolsa) están disponibles en todas las páginas
     <SesionProvider>
+    <FavoritosProvider>
     <BolsaProvider>
       <Routes>
         {/* Páginas con header, newsletter y footer de la tienda */}
@@ -149,6 +151,7 @@ function App() {
         <Route path="/recuperar-contrasena" element={<Navigate to="/login?modo=recuperar" replace />} />
       </Routes>
     </BolsaProvider>
+    </FavoritosProvider>
     </SesionProvider>
   )
 }

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import ImagenProducto from '../ui/ImagenProducto';
 import Precio from './Precio';
+import { useFavoritos } from '../../hooks/useFavoritos';
 import '../../styles/tienda/tarjeta-producto.css';
 
 // Elige una sola etiqueta para la foto, en orden de prioridad
@@ -16,9 +17,13 @@ function elegirBadge(producto) {
     return null;
 }
 
-// producto: { slug, nombre, precio, precioOferta, imagen, nuevo, ultimasUnidades, agotado }
+// producto: { id, slug, nombre, precio, precioOferta, imagen, nuevo, ultimasUnidades, sinStock } (el de la API)
+// El corazón usa los favoritos de la cuenta (useFavoritos). favorito / onFavorito solo hacen falta para cambiarlo.
 // disposicion 'fila': nombre y precio en la misma línea (desktop). 'apilada': uno debajo del otro (mobile).
-export default function TarjetaProducto({ producto, disposicion = 'fila', favorito = false, onFavorito, onAgregarRapido }) {
+export default function TarjetaProducto({ producto, disposicion = 'fila', favorito, onFavorito, onAgregarRapido }) {
+    const favoritos = useFavoritos();
+    const marcado = favorito ?? favoritos.esFavorito(producto);
+    const alternarFavorito = onFavorito ?? favoritos.alternar;
     const { slug, nombre, precio, precioOferta, imagen } = producto;
     const agotado = producto.agotado ?? producto.sinStock;
     const badge = elegirBadge(producto);
@@ -31,13 +36,13 @@ export default function TarjetaProducto({ producto, disposicion = 'fila', favori
                     <ImagenProducto src={imagen} proporcion="2 / 3" />
                 </Link>
                 {badge && <span className={`badge tarjeta-producto__badge ${badge.clase}`}>{badge.texto}</span>}
-                {onFavorito && (
+                {alternarFavorito && (
                     <button
                         type="button"
-                        className={`tarjeta-producto__favorito ${favorito ? 'activo' : ''}`}
-                        aria-pressed={favorito}
-                        aria-label={favorito ? `Quitar ${nombre} de favoritos` : `Guardar ${nombre} en favoritos`}
-                        onClick={() => onFavorito(producto)}
+                        className={`tarjeta-producto__favorito ${marcado ? 'activo' : ''}`}
+                        aria-pressed={marcado}
+                        aria-label={marcado ? `Quitar ${nombre} de favoritos` : `Guardar ${nombre} en favoritos`}
+                        onClick={() => alternarFavorito(producto)}
                     >
                         <Icono nombre="corazon" tamanio={16} />
                     </button>
