@@ -59,11 +59,6 @@
     }
 }
 
-.tarjeta-producto__badge--sin-stock {
-    background: transparent;
-    color: var(--color-texto-suave);
-}
-
 .tarjeta-producto__favorito {
     position: absolute;
     top: 10px;

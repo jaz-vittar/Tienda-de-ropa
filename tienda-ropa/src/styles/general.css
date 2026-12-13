@@ -302,6 +302,13 @@ h3 {
     color: var(--color-fondo);
 }
 
+/* Producto sin ningún talle disponible */
+.badge--agotado {
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    box-shadow: inset 0 0 0 1px var(--color-texto);
+}
+
 .tarjeta {
     background: var(--color-superficie);
     border-radius: var(--radio-sm);

@@ -31,11 +31,14 @@ const unico = ['Único'];
 
 // Los colores salen de las fotos: el primero es el principal (el de la tarjeta).
 // imagenes: las fotos del color principal; fotos: las de cada color (la ficha cambia al elegir otro).
+// agotado: no queda ningún talle (lleva el cartel "Agotado" en la tarjeta y en la ficha).
 const p = (slug, nombre, categorias, subcategorias, tela, talles, precio, extra = {}) => {
     const porColor = fotos[slug];
     const colores = Object.keys(porColor);
     const imagenes = porColor[colores[0]];
-    return { slug, nombre, categorias, subcategorias, tela, color: colores[0], colores, talles, precio, imagen: imagenes[0], imagenes, fotos: porColor, ...extra };
+    const producto = { slug, nombre, categorias, subcategorias, tela, color: colores[0], colores, talles, precio, imagen: imagenes[0], imagenes, fotos: porColor, ...extra };
+    producto.agotado = talles.every((talle) => stockDeTalle(producto, talle) === 0);
+    return producto;
 };
 
 // Campos opcionales en extra: nuevo, precioOferta, ultimasUnidades, sinStock, stock ({ talle: unidades }), descripcion

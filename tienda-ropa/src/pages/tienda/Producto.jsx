@@ -126,7 +126,9 @@ function FichaProducto({ producto }) {
                 {/* key: al cambiar de color se muestran las fotos de ese color desde la primera */}
                 <Galeria key={color} imagenes={producto.fotos[color] ?? producto.imagenes} nombre={`${producto.nombre} ${color.toLowerCase()}`}>
                     {/* En celular el badge y el corazón van arriba de la foto */}
-                    {producto.nuevo && <span className="badge badge--nuevo producto__badge solo-mobile">Nuevo</span>}
+                    {producto.agotado
+                        ? <span className="badge badge--agotado producto__badge solo-mobile">Agotado</span>
+                        : producto.nuevo && <span className="badge badge--nuevo producto__badge solo-mobile">Nuevo</span>}
                     <button
                         type="button"
                         className={`producto__favorito solo-mobile ${esFavorito ? 'activo' : ''}`}

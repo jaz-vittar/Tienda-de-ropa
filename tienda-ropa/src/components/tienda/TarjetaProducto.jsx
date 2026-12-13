@@ -6,7 +6,7 @@ import '../../styles/tienda/tarjeta-producto.css';
 
 // Elige una sola etiqueta para la foto, en orden de prioridad
 function elegirBadge(producto) {
-    if (producto.sinStock) return { texto: 'Sin stock', clase: 'tarjeta-producto__badge--sin-stock' };
+    if (producto.agotado ?? producto.sinStock) return { texto: 'Agotado', clase: 'badge--agotado' };
     if (producto.precioOferta && producto.precioOferta < producto.precio) {
         const descuento = Math.round((1 - producto.precioOferta / producto.precio) * 100);
         return { texto: `-${descuento}%`, clase: 'badge--oferta' };
@@ -16,15 +16,16 @@ function elegirBadge(producto) {
     return null;
 }
 
-// producto: { slug, nombre, precio, precioOferta, imagen, nuevo, ultimasUnidades, sinStock }
+// producto: { slug, nombre, precio, precioOferta, imagen, nuevo, ultimasUnidades, agotado }
 // disposicion 'fila': nombre y precio en la misma línea (desktop). 'apilada': uno debajo del otro (mobile).
 export default function TarjetaProducto({ producto, disposicion = 'fila', favorito = false, onFavorito, onAgregarRapido }) {
-    const { slug, nombre, precio, precioOferta, imagen, sinStock } = producto;
+    const { slug, nombre, precio, precioOferta, imagen } = producto;
+    const agotado = producto.agotado ?? producto.sinStock;
     const badge = elegirBadge(producto);
     const url = `/producto/${slug}`;
 
     return (
-        <article className={`tarjeta-producto tarjeta-producto--${disposicion} ${sinStock ? 'tarjeta-producto--sin-stock' : ''}`}>
+        <article className={`tarjeta-producto tarjeta-producto--${disposicion} ${agotado ? 'tarjeta-producto--sin-stock' : ''}`}>
             <div className="tarjeta-producto__foto foto-zoom">
                 <Link to={url} tabIndex={-1} aria-hidden="true">
                     <ImagenProducto src={imagen} proporcion="2 / 3" />
@@ -41,7 +42,7 @@ export default function TarjetaProducto({ producto, disposicion = 'fila', favori
                         <Icono nombre="corazon" tamanio={16} />
                     </button>
                 )}
-                {onAgregarRapido && !sinStock && (
+                {onAgregarRapido && !agotado && (
                     <button type="button" className="btn btn--chico agregar-rapido" onClick={() => onAgregarRapido(producto)}>
                         Agregar rápido
                     </button>

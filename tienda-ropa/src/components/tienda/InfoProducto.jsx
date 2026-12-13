@@ -44,7 +44,9 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
 
     return (
         <div className="info-producto">
-            {producto.nuevo && <p className="etiqueta info-producto__eyebrow">Nuevo</p>}
+            {producto.agotado
+                ? <p className="etiqueta info-producto__eyebrow"><span className="badge badge--agotado">Agotado</span></p>
+                : producto.nuevo && <p className="etiqueta info-producto__eyebrow">Nuevo</p>}
             <h1 className="info-producto__nombre">{producto.titulo ?? producto.nombre}</h1>
 
             <div className="info-producto__precios">
@@ -62,8 +64,8 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
 
             <div className="info-producto__acciones">
                 <Cantidad valor={cantidad} min={1} max={stockTalle} onCambiar={setCantidad} etiqueta="Cantidad" />
-                <button type="button" className="btn info-producto__agregar" disabled={!talle} onClick={agregar}>
-                    {talle ? <><Icono nombre="bolsa" tamanio={16} />Agregar a la bolsa</> : 'Elegí un talle'}
+                <button type="button" className="btn info-producto__agregar" disabled={!talle || producto.agotado} onClick={agregar}>
+                    {producto.agotado ? 'Agotado' : talle ? <><Icono nombre="bolsa" tamanio={16} />Agregar a la bolsa</> : 'Elegí un talle'}
                 </button>
                 {onFavorito && (
                     <button
@@ -91,9 +93,9 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
             {/* Mobile: botón fijo abajo */}
             <div className="barra-agregar">
                 <Cantidad valor={cantidad} min={1} max={stockTalle} onCambiar={setCantidad} etiqueta="Cantidad" />
-                <button type="button" className="btn barra-agregar__boton" disabled={!talle} onClick={agregar}>
-                    <Icono nombre="bolsa" tamanio={16} />
-                    {talle ? `Agregar · ${formatoPrecio(precioFinal * cantidad)}` : 'Elegí un talle'}
+                <button type="button" className="btn barra-agregar__boton" disabled={!talle || producto.agotado} onClick={agregar}>
+                    {!producto.agotado && <Icono nombre="bolsa" tamanio={16} />}
+                    {producto.agotado ? 'Agotado' : talle ? `Agregar · ${formatoPrecio(precioFinal * cantidad)}` : 'Elegí un talle'}
                 </button>
             </div>
         </div>
