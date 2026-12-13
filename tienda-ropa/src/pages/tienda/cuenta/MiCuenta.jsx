@@ -3,6 +3,7 @@ import { Outlet, useMatch, useNavigate } from 'react-router-dom';
 import Migas from '../../../components/ui/Migas';
 import MenuCuenta from '../../../components/tienda/MenuCuenta';
 import { useSesion } from '../../../hooks/useSesion';
+import { fotoDe } from '../../../datos/catalogo';
 import '../../../styles/paginas/mi-cuenta.css';
 
 // ── Datos de ejemplo ──────────────────────────────────────────────
@@ -27,8 +28,8 @@ const pedidosEjemplo = [
         fecha: '10/12/2026',
         estado: 'Pagado',
         productos: [
-            { id: 1, nombre: 'Vestido midi de lino', color: 'Marfil', talle: 'S', cantidad: 1, precio: 189000, imagen: null },
-            { id: 2, nombre: 'Pantalón palazzo navy', color: 'Navy', talle: 'M', cantidad: 1, precio: 137600, imagen: null },
+            { id: 1, nombre: 'Vestido Lucca', color: 'Chocolate', talle: 'S', cantidad: 1, precio: 159000, imagen: fotoDe('vestido-lucca', 'Chocolate') },
+            { id: 2, nombre: 'Pantalón Lagos', color: 'Negro', talle: 'M', cantidad: 1, precio: 168000, imagen: fotoDe('pantalon-lagos', 'Negro') },
         ],
         envio: { texto: 'Envío a domicilio', costo: 6000 },
         entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],
@@ -46,7 +47,7 @@ const pedidosEjemplo = [
         fecha: '02/11/2026',
         estado: 'Enviado',
         productos: [
-            { id: 1, nombre: 'Camisa de lino rosa', color: 'Rosa', talle: 'M', cantidad: 1, precio: 148000, imagen: null },
+            { id: 1, nombre: 'Camisa Mendoza', color: 'Caramelo', talle: 'M', cantidad: 1, precio: 112000, imagen: fotoDe('camisa-mendoza', 'Caramelo') },
         ],
         envio: { texto: 'Envío a domicilio', costo: 0 },
         entrega: ['San Martín 650, piso 3', 'San Miguel de Tucumán (4000)'],
@@ -64,8 +65,8 @@ const pedidosEjemplo = [
         fecha: '18/09/2026',
         estado: 'Entregado',
         productos: [
-            { id: 1, nombre: 'Blazer cruzado marfil', color: 'Marfil', talle: 'S', cantidad: 1, precio: 257000, imagen: null },
-            { id: 2, nombre: 'Aros dorados', color: 'Dorado', talle: 'Único', cantidad: 1, precio: 34000, imagen: null },
+            { id: 1, nombre: 'Blazer Lagos', color: 'Marfil', talle: 'S', cantidad: 1, precio: 249000, imagen: fotoDe('blazer-lagos', 'Marfil') },
+            { id: 2, nombre: 'Aros brillos', color: 'Dorado', talle: 'Único', cantidad: 1, precio: 34000, imagen: fotoDe('aros-brillos', 'Dorado') },
         ],
         envio: { texto: 'Retiro en local', costo: 0 },
         entrega: ['Local Centro', '25 de Mayo 450, San Miguel de Tucumán'],
@@ -83,7 +84,7 @@ const pedidosEjemplo = [
         fecha: '05/07/2026',
         estado: 'Cancelado',
         productos: [
-            { id: 1, nombre: 'Pollera midi arena', color: 'Arena', talle: 'M', cantidad: 1, precio: 98000, imagen: null },
+            { id: 1, nombre: 'Skort Dublín', color: 'Camel', talle: 'M', cantidad: 1, precio: 86400, imagen: fotoDe('skort-dublin', 'Camel') },
         ],
         envio: { texto: 'Envío a domicilio', costo: 0 },
         entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],

@@ -51,7 +51,7 @@ export default function FormCategoria({ categoria, padres = [], slugsUsados = []
             <Campo etiqueta="Nombre" value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} error={errores.nombre} />
             <Campo
                 etiqueta="URL"
-                prefijo="luma.com.ar/"
+                prefijo="hibia.com.ar/"
                 value={datos.slug}
                 error={errores.slug}
                 onChange={(e) => { setSlugManual(true); cambiar('slug', aSlug(e.target.value)); }}

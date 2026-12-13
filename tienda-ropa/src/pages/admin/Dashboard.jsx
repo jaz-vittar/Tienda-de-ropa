@@ -33,7 +33,7 @@ const stockBajo = productosAdmin
     .map((p) => {
         const [clave, n] = Object.entries(p.stock).sort((a, b) => a[1] - b[1])[0];
         const [color, talle] = clave.split('|');
-        return { id: p.slug, nombre: p.nombre, detalle: talle === 'Único' ? color : `${color} · ${talle}`, imagen: null, n };
+        return { id: p.slug, nombre: p.nombre, detalle: talle === 'Único' ? color : `${color} · ${talle}`, imagen: p.fotos[color]?.[0] ?? p.imagen, n };
     })
     .filter((v) => v.n <= configuracionInicial.stockMinimo)
     .sort((a, b) => a.n - b.n)
@@ -42,7 +42,7 @@ const stockBajo = productosAdmin
 
 const masVendidos = masVendidosAdmin.map(({ slug, unidades: u }) => {
     const p = productosAdmin.find((pr) => pr.slug === slug);
-    return { id: slug, nombre: p.nombre, imagen: null, valor: `${u} u.` };
+    return { id: slug, nombre: p.nombre, imagen: p.imagen, valor: `${u} u.` };
 });
 
 export default function Dashboard() {

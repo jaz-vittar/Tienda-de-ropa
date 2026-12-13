@@ -5,6 +5,7 @@ import { dosDigitos } from '../../utils/formato';
 import '../../styles/tienda/inicio.css';
 
 // slides: [{ id, imagen, alt, eyebrow, titulo (nodo), link: { texto, to } }]
+// imagen: 'url' o ['url', 'url', 'url'] (varias fotos lado a lado; en celular se ve la primera)
 // Cambia cada 6 s (la barrita de progreso de animaciones.css dura lo mismo).
 export default function SliderInicio({ slides, intervalo = 6000 }) {
     const [activa, setActiva] = useState(0);
@@ -22,7 +23,11 @@ export default function SliderInicio({ slides, intervalo = 6000 }) {
         <section className="slider-inicio slider" aria-roledescription="carrusel" aria-label="Colecciones destacadas">
             {slides.map((slide, i) => (
                 <div key={slide.id} className={`slider__foto ${i === activa ? 'activa' : ''}`} aria-hidden={i !== activa}>
-                    {slide.imagen && <img src={slide.imagen} alt={slide.alt ?? ''} />}
+                    {Array.isArray(slide.imagen) ? (
+                        <div className="slider-inicio__fotos">
+                            {slide.imagen.map((src, j) => <img key={src} src={src} alt={j === 0 ? slide.alt ?? '' : ''} />)}
+                        </div>
+                    ) : slide.imagen && <img src={slide.imagen} alt={slide.alt ?? ''} />}
                     {/* El texto se monta solo en la activa para que la animación arranque de nuevo */}
                     {i === activa && (
                         <div className="slider-inicio__texto contenedor">

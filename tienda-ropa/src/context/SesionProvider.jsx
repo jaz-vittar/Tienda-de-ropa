@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SesionContext } from '../hooks/useSesion';
 import * as cuentas from '../datos/usuarios';
 
-const clave = 'luma-sesion'; // dónde se guarda en el navegador
+const clave = 'hibia-sesion'; // dónde se guarda en el navegador
 
 // Lo guardado en el navegador: { token, usuario } o null
 function leerGuardada() {

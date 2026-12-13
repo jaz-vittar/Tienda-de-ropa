@@ -21,6 +21,7 @@ const seccionesPorDefecto = [
             { texto: 'Tejidos', to: '/tejidos' },
             { texto: 'Camisas', to: '/camisas' },
             { texto: 'Pantalones', to: '/pantalones' },
+            { texto: 'Polleras y skorts', to: '/polleras' },
         ],
     },
     {
@@ -28,8 +29,9 @@ const seccionesPorDefecto = [
         texto: 'Accesorios',
         links: [
             { texto: 'Carteras', to: '/accesorios/carteras' },
-            { texto: 'Calzado', to: '/accesorios/calzado' },
             { texto: 'Bijou', to: '/accesorios/bijou' },
+            { texto: 'Cinturones', to: '/accesorios/cinturones' },
+            { texto: 'Pañuelos', to: '/accesorios/panuelos' },
         ],
     },
     { clave: 'sale', texto: 'Sale', links: [{ texto: 'Todo el sale', to: '/sale' }] },

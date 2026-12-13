@@ -8,6 +8,7 @@ import EncabezadoPagina from '../../components/admin/EncabezadoPagina';
 import TarjetaDevolucion from '../../components/admin/TarjetaDevolucion';
 import ModalAdmin from '../../components/admin/ModalAdmin';
 import { productosAdmin } from '../../datos/admin';
+import { fotoDe } from '../../datos/catalogo';
 
 const filtros = [
     { valor: 'todas', texto: 'Todas' },
@@ -73,7 +74,7 @@ export default function Devoluciones() {
                     {visibles.map((d) => (
                         <li key={d.id}>
                             <TarjetaDevolucion
-                                devolucion={{ ...d, producto: nombreProducto(d.producto), imagen: null }}
+                                devolucion={{ ...d, producto: nombreProducto(d.producto), imagen: fotoDe(d.producto) }}
                                 onAprobar={() => aprobar(d)}
                                 onRechazar={() => abrirRechazo(d)}
                             />

@@ -1,6 +1,6 @@
 .marca {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
     color: var(--color-texto);
     line-height: 1;
@@ -11,8 +11,31 @@
 }
 
 .marca .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
     font-size: 38px;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+}
+
+/* Flor del logo: del alto de las mayúsculas, un poco más grande */
+.marca__flor {
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+}
+
+.flor-hibia__petalo {
+    fill: var(--color-velvet);
+    stroke: var(--color-fondo);
+}
+
+.flor-hibia__estambre {
+    stroke: #EDE3C8;
+}
+
+.flor-hibia__punta {
+    fill: #EDE3C8;
 }
 
 .marca--sm .logo {

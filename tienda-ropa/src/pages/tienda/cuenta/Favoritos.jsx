@@ -2,14 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import TarjetaProducto from '../../../components/tienda/TarjetaProducto';
 import EstadoVacio from '../../../components/ui/EstadoVacio';
+import { buscarPorSlug } from '../../../datos/catalogo';
 
 // Favoritos de ejemplo
-const favoritosEjemplo = [
-    { slug: 'vestido-midi-velvet', nombre: 'Vestido midi velvet', precio: 205000, nuevo: true, imagen: null },
-    { slug: 'blazer-cruzado-marfil', nombre: 'Blazer cruzado marfil', precio: 264000, nuevo: true, imagen: null },
-    { slug: 'aros-dorados', nombre: 'Aros dorados', precio: 34000, nuevo: true, imagen: null },
-    { slug: 'sandalias-velvet', nombre: 'Sandalias velvet', precio: 142000, imagen: null },
-];
+const favoritosEjemplo = ['vestido-halter', 'blazer-corvus', 'aros-brillos', 'bolso-tachas'].map(buscarPorSlug);
 
 export default function Favoritos() {
     const [favoritos, setFavoritos] = useState(favoritosEjemplo);

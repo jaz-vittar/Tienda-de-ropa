@@ -1,36 +1,37 @@
 import { useEffect, useState } from 'react';
 import { BolsaContext } from '../hooks/useBolsa';
-import { buscarPorSlug } from '../datos/catalogo';
+import { buscarPorSlug, fotoDe } from '../datos/catalogo';
 
-const clave = 'luma-bolsa'; // dónde se guarda en el navegador
+const clave = 'hibia-bolsa'; // dónde se guarda en el navegador
 
 // Cupones de ejemplo: porcentaje de descuento, o vencido con su fecha
 const cupones = {
-    LUMA10: { porcentaje: 10 },
+    HIBIA10: { porcentaje: 10 },
     VERANO20: { porcentaje: 20 },
     PRIMAVERA: { vencio: '30/11' },
 };
 
-// Bolsa de ejemplo la primera vez que se entra (las dos prendas del mockup)
+// Bolsa de ejemplo la primera vez que se entra (dos prendas)
 function bolsaDeEjemplo() {
     const prenda = (slug, color, talle, stock) => {
         const p = buscarPorSlug(slug);
         return {
             id: `${slug}|${color}|${talle}`, slug, nombre: p.nombre, color, talle,
-            precio: p.precio, precioOferta: p.precioOferta, stock, cantidad: 1, imagen: p.imagen,
+            precio: p.precio, precioOferta: p.precioOferta, stock, cantidad: 1, imagen: fotoDe(slug, color),
         };
     };
     return [
-        prenda('vestido-midi-de-lino', 'Marfil', 'S', 2),
-        prenda('pantalon-palazzo-navy', 'Navy', 'M', 8),
+        prenda('vestido-lucca', 'Chocolate', 'S', 2),
+        prenda('pantalon-lagos', 'Negro', 'M', 8),
     ];
 }
 
-// Lo guardado en el navegador; si no hay nada (o está roto), la bolsa de ejemplo
+// Lo guardado en el navegador; si no hay nada (o está roto), la bolsa de ejemplo.
+// Se sacan las prendas que ya no están en el catálogo.
 function leerGuardada() {
     try {
         const guardada = JSON.parse(localStorage.getItem(clave));
-        return Array.isArray(guardada) ? guardada : bolsaDeEjemplo();
+        return Array.isArray(guardada) ? guardada.filter((item) => buscarPorSlug(item.slug)) : bolsaDeEjemplo();
     } catch {
         return bolsaDeEjemplo();
     }

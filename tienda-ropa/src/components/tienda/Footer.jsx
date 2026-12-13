@@ -17,7 +17,7 @@ const columnas = [
         ],
     },
     {
-        titulo: 'Luma',
+        titulo: 'Hibia',
         links: [
             { texto: 'Nuestra historia', to: '/historia' },
             { texto: 'Locales', to: '/locales' },
@@ -87,7 +87,7 @@ export default function Footer() {
                 </div>
 
                 <div className="footer__base">
-                    <p>© {new Date().getFullYear()} Luma · Todos los derechos reservados</p>
+                    <p>© {new Date().getFullYear()} Hibia · Todos los derechos reservados</p>
                     <MediosPago />
                 </div>
             </div>

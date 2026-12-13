@@ -1,6 +1,6 @@
 // Datos de ejemplo del panel de administración.
 // Cuando esté la API, cada lista se reemplaza por lo que devuelva el back.
-import { categorias, coloresHex, productos, stockDeTalle } from './catalogo';
+import { categorias, coloresHex, fotoDe, productos, stockDeTalle } from './catalogo';
 import { aSlug, formatoPrecio } from '../utils/formato';
 
 // Estados del pedido, en orden. "Listo para retirar" reemplaza a "Enviado" en los retiros en local.
@@ -53,11 +53,11 @@ export const productosAdmin = productos.map((producto, i) => {
         stockTotal: Object.values(stock).reduce((suma, n) => suma + n, 0),
         activo: !producto.sinStock,
         categoria: producto.categorias[0],
-        destacado: ['vestido-midi-de-lino', 'blazer-cruzado-marfil', 'sweater-trenzado'].includes(producto.slug),
+        destacado: ['vestido-lucca', 'blazer-corvus', 'sweater-vito'].includes(producto.slug),
         descripcion: producto.descripcion ?? `${producto.nombre} confeccionado en ${producto.tela.toLowerCase()}, de calce cómodo y terminaciones a mano.`,
         composicion,
         cuidados,
-        guiaTalles: producto.categorias.includes('accesorios') ? 'calzado' : 'ropa',
+        guiaTalles: producto.categorias.includes('accesorios') ? 'ninguna' : 'ropa',
     };
 });
 
@@ -70,16 +70,16 @@ const cantidadEn = (clave, sub) => productos.filter((p) => p.categorias.includes
 export const categoriasAdmin = [
     {
         id: 'mujer', nombre: 'Mujer', slug: 'mujer', activa: true, descripcion: 'Toda la ropa de la colección.',
-        hijas: ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones'].map((clave) => ({
+        hijas: ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras'].map((clave) => ({
             id: clave, nombre: categorias[clave].titulo, slug: clave, padre: 'mujer', activa: true, cantidad: cantidadEn(clave),
             descripcion: { vestidos: 'Siluetas fluidas en lino, algodón y satén.' }[clave] ?? '',
         })),
     },
     {
-        id: 'accesorios', nombre: 'Accesorios', slug: 'accesorios', activa: true, descripcion: 'Carteras, calzado y bijou para completar el look.',
-        hijas: ['carteras', 'calzado', 'bijou', 'sombreros'].map((sub) => ({
-            id: sub, nombre: sub[0].toUpperCase() + sub.slice(1), slug: sub, padre: 'accesorios', activa: sub !== 'bijou',
-            cantidad: cantidadEn('accesorios', sub), descripcion: '',
+        id: 'accesorios', nombre: 'Accesorios', slug: 'accesorios', activa: true, descripcion: 'Carteras, bijou, cinturones y pañuelos para completar el look.',
+        hijas: categorias.accesorios.subcategorias.map((nombre) => ({
+            id: aSlug(nombre), nombre, slug: aSlug(nombre), padre: 'accesorios', activa: nombre !== 'Gorras',
+            cantidad: cantidadEn('accesorios', aSlug(nombre)), descripcion: '',
         })),
     },
     { id: 'sale', nombre: 'Sale', slug: 'sale', activa: true, descripcion: 'Prendas con descuento.', hijas: [] },
@@ -94,7 +94,7 @@ categoriasAdmin.forEach((c) => {
 const item = (slug, color, talle, cantidad = 1) => {
     const p = productosAdmin.find((pr) => pr.slug === slug);
     return {
-        id: `${slug}|${color}|${talle}`, slug, nombre: p.nombre, color, talle, cantidad, imagen: null,
+        id: `${slug}|${color}|${talle}`, slug, nombre: p.nombre, color, talle, cantidad, imagen: fotoDe(slug, color),
         precio: p.precioOferta ?? p.precio, sku: skuVariante(p.sku, color, talle),
     };
 };
@@ -104,66 +104,66 @@ const casa = ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'];
 const pedidosBase = [
     {
         numero: 'LU-000123', fecha: '2026-12-10T14:32', cliente: 'camila', estado: 'Pagado',
-        items: [item('vestido-midi-de-lino', 'Marfil', 'S'), item('pantalon-palazzo-navy', 'Navy', 'M')],
+        items: [item('vestido-lucca', 'Chocolate', 'S'), item('pantalon-lagos', 'Negro', 'M')],
         envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 6 cuotas', idPago: '98765432',
         entrega: 'Domicilio', direccion: casa,
     },
     {
         numero: 'LU-000122', fecha: '2026-12-10T12:05', cliente: 'lucia', estado: 'Pendiente de pago',
-        items: [item('camisa-de-seda-rosa', 'Rosa', 'S')], envio: 0, pago: 'Transferencia', pagoDetalle: 'Transferencia bancaria',
+        items: [item('camisa-perugia', 'Bordó', 'S')], envio: 0, pago: 'Transferencia', pagoDetalle: 'Transferencia bancaria',
         entrega: 'Retiro en local', direccion: ['Local Centro', '25 de Mayo 450, San Miguel de Tucumán'],
     },
     {
         numero: 'LU-000121', fecha: '2026-12-10T09:47', cliente: 'martina', estado: 'En preparación',
-        items: [item('blazer-cruzado-marfil', 'Marfil', 'M')], envio: 0, pago: 'Billetera', pagoDetalle: 'Billetera virtual', idPago: '98761120',
+        items: [item('blazer-corvus', 'Esmeralda', 'M')], envio: 0, pago: 'Billetera', pagoDetalle: 'Billetera virtual', idPago: '98761120',
         entrega: 'Domicilio', direccion: ['Av. Aconquija 1850', 'Yerba Buena (4107)'],
     },
     {
         numero: 'LU-000120', fecha: '2026-12-09T18:20', cliente: 'ana', estado: 'Enviado',
-        items: [item('camisa-de-algodon', 'Blanco', 'M')], envio: 3500, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de débito', idPago: '98759981',
+        items: [item('camisa-kitty', 'Blanco', 'M')], envio: 3500, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de débito', idPago: '98759981',
         entrega: 'Sucursal', direccion: ['Sucursal del correo', 'Av. Sarmiento 600, San Miguel de Tucumán'], seguimiento: 'CA123456789AR',
     },
     {
         numero: 'LU-000119', fecha: '2026-12-09T11:02', cliente: 'sol', estado: 'Listo para retirar',
-        items: [item('vestido-midi-de-lino', 'Marfil', 'M')], envio: 0, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 3 cuotas', idPago: '98755410',
+        items: [item('vestido-lucca', 'Chocolate', 'M')], envio: 0, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 3 cuotas', idPago: '98755410',
         entrega: 'Retiro en local', direccion: ['Local Yerba Buena', 'Av. Aconquija 1850, Yerba Buena'],
     },
     {
         numero: 'LU-000118', fecha: '2026-12-08T16:45', cliente: 'julia', estado: 'Entregado',
-        items: [item('sweater-trenzado', 'Rosa', 'M'), item('pantalon-de-lino-crudo', 'Crudo', 'M'), item('aros-dorados', 'Dorado', 'Único')],
+        items: [item('sweater-vito', 'Gris', 'M'), item('pantalon-acre', 'Celeste', 'M'), item('aros-brillos', 'Dorado', 'Único')],
         envio: 0, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 6 cuotas', idPago: '98750077',
         entrega: 'Domicilio', direccion: ['Santiago del Estero 920, 2° A', 'San Miguel de Tucumán (4000)'],
     },
     {
         numero: 'LU-000117', fecha: '2026-12-08T10:11', cliente: 'paula', estado: 'Cancelado',
-        items: [item('sombrero-de-paja', 'Natural', 'Único')], envio: 6000, pago: 'Transferencia', pagoDetalle: 'Transferencia bancaria',
+        items: [item('gorra-gatos', 'Crema', 'Único')], envio: 6000, pago: 'Transferencia', pagoDetalle: 'Transferencia bancaria',
         entrega: 'Domicilio', direccion: ['Laprida 320', 'San Miguel de Tucumán (4000)'],
     },
     {
         numero: 'LU-000116', fecha: '2026-12-07T21:30', cliente: 'flor', estado: 'Entregado',
-        items: [item('vestido-slip-rosa', 'Rosa', 'S'), item('aros-dorados', 'Dorado', 'Único')], envio: 6000,
+        items: [item('vestido-asimetrico-satinado', 'Rojo', 'S'), item('aros-brillos', 'Dorado', 'Único')], envio: 6000,
         pago: 'Billetera', pagoDetalle: 'Billetera virtual', idPago: '98744302',
         entrega: 'Domicilio', direccion: ['Av. Belgrano 1500', 'San Miguel de Tucumán (4000)'],
     },
     // Anteriores (se ven sacando el filtro de fecha)
     {
         numero: 'LU-000098', fecha: '2026-11-28T17:10', cliente: 'camila', estado: 'Entregado',
-        items: [item('camisa-de-seda-rosa', 'Rosa', 'S')], envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 3 cuotas', idPago: '98610045',
+        items: [item('camisa-perugia', 'Bordó', 'S')], envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 3 cuotas', idPago: '98610045',
         entrega: 'Domicilio', direccion: casa,
     },
     {
         numero: 'LU-000088', fecha: '2026-11-20T13:25', cliente: 'sol', estado: 'Entregado',
-        items: [item('pollera-midi-arena', 'Arena', 'M')], envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de débito', idPago: '98577120',
+        items: [item('skort-dublin', 'Camel', 'M')], envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de débito', idPago: '98577120',
         entrega: 'Domicilio', direccion: ['Muñecas 780', 'San Miguel de Tucumán (4000)'],
     },
     {
         numero: 'LU-000080', fecha: '2026-11-14T10:40', cliente: 'martina', estado: 'Entregado',
-        items: [item('blazer-navy', 'Navy', 'S')], envio: 0, pago: 'Billetera', pagoDetalle: 'Billetera virtual', idPago: '98540210',
+        items: [item('blazer-lagos', 'Negro', 'S')], envio: 0, pago: 'Billetera', pagoDetalle: 'Billetera virtual', idPago: '98540210',
         entrega: 'Domicilio', direccion: ['Av. Aconquija 1850', 'Yerba Buena (4107)'],
     },
     {
         numero: 'LU-000071', fecha: '2026-11-02T19:05', cliente: 'camila', estado: 'Entregado',
-        items: [item('vestido-corto-de-lino', 'Arena', 'S'), item('sombrero-de-paja', 'Natural', 'Único'), item('aros-dorados', 'Dorado', 'Único')],
+        items: [item('vestido-elastico', 'Marfil', 'S'), item('gorra-gatos', 'Crema', 'Único'), item('aros-brillos', 'Dorado', 'Único')],
         envio: 6000, pago: 'Tarjeta', pagoDetalle: 'Tarjeta de crédito · 6 cuotas', idPago: '98488001',
         entrega: 'Domicilio', direccion: casa,
     },
@@ -241,17 +241,17 @@ export const metricas = {
 };
 
 export const masVendidosAdmin = [
-    { slug: 'vestido-midi-de-lino', unidades: 42 },
-    { slug: 'pantalon-palazzo-navy', unidades: 35 },
-    { slug: 'camisa-de-seda-rosa', unidades: 28 },
-    { slug: 'sandalias-velvet', unidades: 21 },
-    { slug: 'aros-dorados', unidades: 19 },
+    { slug: 'vestido-lucca', unidades: 42 },
+    { slug: 'pantalon-lagos', unidades: 35 },
+    { slug: 'camisa-perugia', unidades: 28 },
+    { slug: 'bolso-tachas', unidades: 21 },
+    { slug: 'aros-brillos', unidades: 19 },
 ];
 
 // ── Cupones ──────────────────────────────────────────────────────
 
 export const cuponesAdmin = [
-    { id: 'LUMA10', codigo: 'LUMA10', tipo: 'porcentaje', valor: 10, descripcion: 'Primera compra', minimo: 0, desde: '2026-01-01', hasta: '2026-12-31', usos: 312, limite: null, activo: true },
+    { id: 'HIBIA10', codigo: 'HIBIA10', tipo: 'porcentaje', valor: 10, descripcion: 'Primera compra', minimo: 0, desde: '2026-01-01', hasta: '2026-12-31', usos: 312, limite: null, activo: true },
     { id: 'VERANO20', codigo: 'VERANO20', tipo: 'porcentaje', valor: 20, descripcion: 'Compras desde $ 150.000', minimo: 150000, desde: '2026-12-01', hasta: '2026-12-31', usos: 88, limite: 500, activo: true },
     { id: 'ENVIOGRATIS', codigo: 'ENVIOGRATIS', tipo: 'envio', valor: 0, descripcion: 'Envío gratis', minimo: 100000, desde: '2026-11-15', hasta: '2026-11-30', usos: 140, limite: 200, activo: true },
     { id: 'BIENVENIDA', codigo: 'BIENVENIDA', tipo: 'monto', valor: 15000, descripcion: 'Monto fijo', minimo: 80000, desde: '2027-01-01', hasta: '2027-03-31', usos: 0, limite: 100, activo: true },
@@ -271,10 +271,10 @@ export const estadoCupon = (c, hoy) => {
 // ── Devoluciones ─────────────────────────────────────────────────
 
 export const devolucionesAdmin = [
-    { id: 'DEV-0031', tipo: 'Cambio', estado: 'Pendiente', cliente: 'Camila Méndez', pedido: 'LU-000098', motivo: 'Talle chico, quiere M', producto: 'camisa-de-seda-rosa' },
-    { id: 'ARR-0457', tipo: 'Arrepentimiento', estado: 'Pendiente', cliente: 'Camila Méndez', pedido: 'LU-000123', motivo: 'Sin motivo', producto: 'vestido-midi-de-lino' },
-    { id: 'DEV-0030', tipo: 'Devolución', estado: 'Aprobada', cliente: 'Sol Vera', pedido: 'LU-000088', motivo: 'No le gustó la tela', producto: 'pollera-midi-arena' },
-    { id: 'DEV-0029', tipo: 'Cambio', estado: 'Rechazada', cliente: 'Martina Gil', pedido: 'LU-000080', motivo: 'Otro color', producto: 'blazer-navy' },
+    { id: 'DEV-0031', tipo: 'Cambio', estado: 'Pendiente', cliente: 'Camila Méndez', pedido: 'LU-000098', motivo: 'Talle chico, quiere M', producto: 'camisa-perugia' },
+    { id: 'ARR-0457', tipo: 'Arrepentimiento', estado: 'Pendiente', cliente: 'Camila Méndez', pedido: 'LU-000123', motivo: 'Sin motivo', producto: 'vestido-lucca' },
+    { id: 'DEV-0030', tipo: 'Devolución', estado: 'Aprobada', cliente: 'Sol Vera', pedido: 'LU-000088', motivo: 'No le gustó la tela', producto: 'skort-dublin' },
+    { id: 'DEV-0029', tipo: 'Cambio', estado: 'Rechazada', cliente: 'Martina Gil', pedido: 'LU-000080', motivo: 'Otro color', producto: 'blazer-lagos' },
 ];
 
 // ── Contenido del inicio ─────────────────────────────────────────
@@ -287,9 +287,9 @@ export const anunciosAdmin = [
 ];
 
 export const bannersAdmin = [
-    { id: 'b1', titulo: 'Florecer en lino', boton: 'Ver colección', link: '/novedades', desde: '2026-12-01', hasta: '2027-01-31', visible: true, imagen: null },
-    { id: 'b2', titulo: 'Noches de velvet', boton: 'Descubrir', link: '/vestidos/fiesta', desde: '2026-12-10', hasta: '2026-12-31', visible: true, imagen: null },
-    { id: 'b3', titulo: 'Sastrería', boton: 'Ver', link: '/sastreria', desde: '2027-01-05', hasta: '2027-02-28', visible: true, imagen: null },
+    { id: 'b1', titulo: 'Días de sol', boton: 'Ver colección', link: '/novedades', desde: '2026-12-01', hasta: '2027-01-31', visible: true, imagen: '/img/productos/vestidos/vestido-halter/blanco-1.jpg' },
+    { id: 'b2', titulo: 'Noches de satén', boton: 'Descubrir', link: '/vestidos/fiesta', desde: '2026-12-10', hasta: '2026-12-31', visible: true, imagen: '/img/productos/vestidos/mono-largo-fajin/bordo-1.jpg' },
+    { id: 'b3', titulo: 'Sastrería', boton: 'Ver', link: '/sastreria', desde: '2027-01-05', hasta: '2027-02-28', visible: true, imagen: '/img/productos/sastreria/blazer-corvus/esmeralda-1.jpg' },
 ];
 
 // ── Configuración ────────────────────────────────────────────────
@@ -309,14 +309,14 @@ export const configuracionInicial = {
     ],
     pagos: {
         tarjeta: true, cuotas3: true, cuotas6: true, billetera: true, transferencia: true,
-        cbu: '0070999030004123456789', alias: 'LUMA.TIENDA.ROPA', titular: 'Luma Indumentaria SRL', reservaHoras: 48,
+        cbu: '0070999030004123456789', alias: 'HIBIA.TIENDA.ROPA', titular: 'Hibia Indumentaria SRL', reservaHoras: 48,
     },
     tienda: {
-        nombre: 'Luma', razonSocial: 'Luma Indumentaria SRL', cuit: '30-12345678-9', domicilio: '25 de Mayo 450, San Miguel de Tucumán',
-        email: 'hola@luma.com.ar', telefono: '381 421 2290', instagram: '@luma.tucuman', whatsapp: '381 421 2290',
+        nombre: 'Hibia', razonSocial: 'Hibia Indumentaria SRL', cuit: '30-12345678-9', domicilio: '25 de Mayo 450, San Miguel de Tucumán',
+        email: 'hola@hibia.com.ar', telefono: '381 421 2290', instagram: '@hibia.tucuman', whatsapp: '381 421 2290',
     },
     emails: {
-        remitente: 'Luma <hola@luma.com.ar>',
+        remitente: 'Hibia <hola@hibia.com.ar>',
         avisos: { confirmacion: true, pago: true, enviado: true, retiro: true, carrito: false },
     },
 };
@@ -326,10 +326,10 @@ export const configuracionInicial = {
 // rol: código del contrato ('duena' | 'admin' | 'vendedora'); el texto sale de nombresRoles (datos/usuarios.js)
 export const usuariosAdmin = [
     { id: 'u0', nombre: 'Lucía Ferreyra', email: 'admin@tienda.com', rol: 'duena', ultimoIngreso: 'Hoy 08:30', activo: true },
-    { id: 'u1', nombre: 'Sofía Ríos', email: 'sofia@luma.com.ar', rol: 'admin', ultimoIngreso: 'Hoy 09:12', activo: true },
-    { id: 'u2', nombre: 'Tomás Leal', email: 'tomas@luma.com.ar', rol: 'vendedora', ultimoIngreso: 'Ayer 18:40', activo: true },
-    { id: 'u3', nombre: 'Valen Costa', email: 'valen@luma.com.ar', rol: 'vendedora', ultimoIngreso: '02/12', activo: true },
-    { id: 'u4', nombre: 'Iara Paz', email: 'iara@luma.com.ar', rol: 'vendedora', ultimoIngreso: '15/10', activo: false },
+    { id: 'u1', nombre: 'Sofía Ríos', email: 'sofia@hibia.com.ar', rol: 'admin', ultimoIngreso: 'Hoy 09:12', activo: true },
+    { id: 'u2', nombre: 'Tomás Leal', email: 'tomas@hibia.com.ar', rol: 'vendedora', ultimoIngreso: 'Ayer 18:40', activo: true },
+    { id: 'u3', nombre: 'Valen Costa', email: 'valen@hibia.com.ar', rol: 'vendedora', ultimoIngreso: '02/12', activo: true },
+    { id: 'u4', nombre: 'Iara Paz', email: 'iara@hibia.com.ar', rol: 'vendedora', ultimoIngreso: '15/10', activo: false },
 ];
 
 // Coincide con lo que se puede abrir en el panel (utils/permisos.js)

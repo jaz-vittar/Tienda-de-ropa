@@ -16,7 +16,7 @@ const envioGratisDesde = 250000;
 const costoEnvio = (cp) => (Number(cp) >= 4000 && Number(cp) < 4200 ? 6900 : 8900);
 
 // "Sumá a tu bolsa": se muestran los primeros 4 que no estén ya en la bolsa
-const sugeridos = ['sandalias-velvet', 'cartera-de-cuero-trenzado', 'aros-dorados', 'camisa-de-algodon', 'sombrero-de-paja', 'bolso-de-lino']
+const sugeridos = ['bolso-tachas', 'bolso-hombro', 'aros-brillos', 'camisa-kitty', 'gorra-gatos', 'panuelo-salamanca']
     .map(buscarPorSlug);
 
 // /bolsa

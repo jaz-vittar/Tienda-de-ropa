@@ -10,6 +10,7 @@ import CarruselProductos from '../../components/tienda/CarruselProductos';
 import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import NoEncontrada from './NoEncontrada';
 import { buscarPorSlug, categorias, coloresHex, productos, stockDeTalle } from '../../datos/catalogo';
+import { aSlug } from '../../utils/formato';
 import '../../styles/paginas/producto.css';
 
 // Composición y cuidados según la tela (texto de ejemplo)
@@ -24,6 +25,13 @@ const cuidados = {
     'Cuero': 'Cuero vacuno. Limpiar con paño seco. Guardar en su bolsa de tela.',
     'Bronce': 'Bronce bañado en oro. Evitar el contacto con agua y perfumes.',
     'Paja': 'Paja natural. Limpiar con paño seco. No mojar.',
+    'Satén': '97% poliéster, 3% elastano. Lavar a mano con agua fría. Planchar del revés a baja temperatura.',
+    'Punto': '80% viscosa, 20% poliamida. Lavar a mano con agua fría y secar en horizontal.',
+    'Crochet': '100% algodón tejido a mano. Lavar a mano con agua fría y secar en horizontal.',
+    'Lana': '80% lana, 20% poliamida. Lavar a mano con agua fría y secar en horizontal.',
+    'Gamuza': 'Gamuza sintética. Limpiar con cepillo suave. No lavar en lavarropas.',
+    'Metal': 'Metal con baño de rodio. Evitar el contacto con agua y perfumes.',
+    'Resina': 'Resina y metal bañado en oro. Limpiar con paño seco.',
 };
 
 
@@ -66,6 +74,7 @@ function FichaProducto({ producto }) {
     const { agregar: agregarABolsa } = useBolsa();
     const [favoritos, setFavoritos] = useState(() => new Set());
     const [guiaAbierta, setGuiaAbierta] = useState(false);
+    const [color, setColor] = useState(producto.color);
 
     const ficha = armarFicha(producto);
 
@@ -90,14 +99,14 @@ function FichaProducto({ producto }) {
             precio: producto.precio,
             precioOferta: producto.precioOferta,
             stock: variante?.stock,
-            imagen: producto.imagen,
+            imagen: producto.fotos[color]?.[0] ?? producto.imagen,
         }, cantidad);
     };
 
     // Migas: Inicio / Vestidos / Midi
     const claveCategoria = producto.categorias[0];
     const categoria = categorias[claveCategoria];
-    const subcategoria = categoria.subcategorias.find((s) => producto.subcategorias[0] === s.toLowerCase());
+    const subcategoria = categoria.subcategorias.find((s) => producto.subcategorias[0] === aSlug(s));
     const migas = [{ texto: 'Inicio', to: '/' }, { texto: categoria.titulo, to: `/${claveCategoria}` }];
     if (subcategoria) migas.push({ texto: subcategoria, to: `/${claveCategoria}/${producto.subcategorias[0]}` });
     else migas.push({ texto: producto.nombre });
@@ -114,7 +123,8 @@ function FichaProducto({ producto }) {
     return (
         <div className="producto">
             <div className="producto__principal">
-                <Galeria imagenes={producto.imagenes} nombre={producto.nombre}>
+                {/* key: al cambiar de color se muestran las fotos de ese color desde la primera */}
+                <Galeria key={color} imagenes={producto.fotos[color] ?? producto.imagenes} nombre={`${producto.nombre} ${color.toLowerCase()}`}>
                     {/* En celular el badge y el corazón van arriba de la foto */}
                     {producto.nuevo && <span className="badge badge--nuevo producto__badge solo-mobile">Nuevo</span>}
                     <button
@@ -138,6 +148,7 @@ function FichaProducto({ producto }) {
                         onFavorito={() => alternarFavorito(producto)}
                         onAgregar={agregar}
                         onGuiaTalles={talleUnico ? undefined : () => setGuiaAbierta(true)}
+                        onColor={setColor}
                     />
                 </div>
             </div>

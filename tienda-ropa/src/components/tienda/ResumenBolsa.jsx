@@ -9,7 +9,7 @@ import '../../styles/tienda/bolsa.css';
 
 // Columna "Resumen" de la página de la bolsa
 // envio: { costo, texto } cuando ya se calculó; descuento: monto ya aplicado
-// cuponAplicado: { codigo, porcentaje } -> en lugar del campo muestra "LUMA10 · 10% off  Quitar"
+// cuponAplicado: { codigo, porcentaje } -> en lugar del campo muestra "HIBIA10 · 10% off  Quitar"
 export default function ResumenBolsa({
     subtotal, envioGratisDesde = 250000, cuotas = 6, descuento = 0, envio,
     onAplicarCupon, errorCupon, cuponAplicado, onQuitarCupon, onCalcularEnvio, errorEnvio,
@@ -49,7 +49,7 @@ export default function ResumenBolsa({
                         <input
                             id={idCupon}
                             className={`input input--pill ${errorCupon ? 'input--error' : ''}`}
-                            placeholder="Probá con LUMA10"
+                            placeholder="Probá con HIBIA10"
                             value={cupon}
                             onChange={(e) => setCupon(e.target.value.toUpperCase())}
                             aria-invalid={errorCupon ? true : undefined}

@@ -7,29 +7,30 @@ import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import BannerColeccion from '../../components/tienda/BannerColeccion';
 import Manifiesto from '../../components/tienda/Manifiesto';
 import Beneficios from '../../components/tienda/Beneficios';
+import { buscarPorSlug } from '../../datos/catalogo';
 import '../../styles/paginas/inicio.css';
 
 // ── Datos de ejemplo ──────────────────────────────────────────────
-// Las imágenes van en "imagen" (mientras estén en null se ve el fondo de espera).
+// imagen: una foto, o varias (en compu se ven lado a lado; en celular, la primera).
 
 const slides = [
     {
-        id: 'lino',
-        imagen: null,
+        id: 'verano',
+        imagen: ['/img/productos/vestidos/vestido-halter/blanco-1.jpg', '/img/productos/vestidos/vestido-halter/blanco-3.jpg', '/img/productos/vestidos/vestido-halter/blanco-2.jpg'],
         eyebrow: 'Primavera · Verano 27',
-        titulo: <>Florecer <span className="cursiva">en lino</span></>,
+        titulo: <>Días <span className="cursiva">de sol</span></>,
         link: { texto: 'Ver colección', to: '/novedades' },
     },
     {
-        id: 'velvet',
-        imagen: null,
+        id: 'saten',
+        imagen: ['/img/productos/vestidos/mono-largo-fajin/bordo-1.jpg', '/img/productos/vestidos/mono-largo-fajin/bordo-2.jpg', '/img/productos/vestidos/mono-largo-fajin/bordo-4.jpg'],
         eyebrow: 'Edición de fiesta',
-        titulo: <>Noches <span className="cursiva">de velvet</span></>,
-        link: { texto: 'Descubrir', to: '/vestidos' },
+        titulo: <>Noches <span className="cursiva">de satén</span></>,
+        link: { texto: 'Descubrir', to: '/vestidos/fiesta' },
     },
     {
         id: 'sastreria',
-        imagen: null,
+        imagen: ['/img/productos/sastreria/blazer-corvus/ladrillo-2.webp', '/img/productos/sastreria/blazer-corvus/esmeralda-1.jpg', '/img/productos/sastreria/blazer-corvus/esmeralda-3.jpg'],
         eyebrow: 'Oficina y ocasiones',
         titulo: <>Sastrería <span className="cursiva">a medida</span></>,
         link: { texto: 'Ver sastrería', to: '/sastreria' },
@@ -44,24 +45,13 @@ const categorias = [
     { texto: 'Accesorios', to: '/accesorios' },
 ];
 
-const recienLlegados = [
-    { slug: 'vestido-midi-velvet', nombre: 'Vestido midi velvet', precio: 205000, nuevo: true, imagen: null },
-    { slug: 'blazer-cruzado-marfil', nombre: 'Blazer cruzado marfil', precio: 264000, nuevo: true, imagen: null },
-    { slug: 'vestido-midi-de-lino', nombre: 'Vestido midi de lino', precio: 189000, nuevo: true, imagen: null },
-    { slug: 'pantalon-palazzo-navy', nombre: 'Pantalón palazzo navy', precio: 172000, precioOferta: 137600, imagen: null },
-    { slug: 'aros-dorados', nombre: 'Aros dorados', precio: 34000, nuevo: true, imagen: null },
-];
+const recienLlegados = ['vestido-halter', 'blazer-corvus', 'vestido-lucca', 'camisa-kitty', 'pollera-taipei', 'aros-brillos'].map(buscarPorSlug);
 
-const masElegidos = [
-    { slug: 'sweater-trenzado', nombre: 'Sweater trenzado', precio: 132000, imagen: null },
-    { slug: 'pollera-midi-arena', nombre: 'Pollera midi arena', precio: 140000, precioOferta: 98000, imagen: null },
-    { slug: 'cartera-de-cuero-trenzado', nombre: 'Cartera de cuero trenzado', precio: 156000, imagen: null },
-    { slug: 'sandalias-velvet', nombre: 'Sandalias velvet', precio: 142000, imagen: null },
-];
+const masElegidos = ['sweater-vito', 'pantalon-lagos', 'bolso-hombro', 'skort-dublin'].map(buscarPorSlug);
 
 const banners = [
-    { id: 'velvet', eyebrow: 'Edición de fiesta', titulo: 'Noches de velvet', tituloMobile: <>Noches <span className="cursiva">de velvet</span></>, to: '/vestidos', imagen: null },
-    { id: 'sastreria', eyebrow: 'Oficina y ocasiones', titulo: 'Sastrería', tituloMobile: 'Sastrería', to: '/sastreria', imagen: null },
+    { id: 'saten', eyebrow: 'Edición de fiesta', titulo: 'Noches de satén', tituloMobile: <>Noches <span className="cursiva">de satén</span></>, to: '/vestidos/fiesta', imagen: '/img/productos/vestidos/vestido-asimetrico-satinado/rojo-2.jpg' },
+    { id: 'sastreria', eyebrow: 'Oficina y ocasiones', titulo: 'Sastrería', tituloMobile: 'Sastrería', to: '/sastreria', imagen: '/img/productos/sastreria/blazer-lagos/negro-2.jpg' },
 ];
 
 // ──────────────────────────────────────────────────────────────────

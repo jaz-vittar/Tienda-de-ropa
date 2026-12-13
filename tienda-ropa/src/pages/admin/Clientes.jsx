@@ -49,7 +49,7 @@ export default function Clientes() {
 
     const exportar = () => {
         const suscriptas = clientes.filter((c) => c.newsletter);
-        descargarCsv('suscriptas-newsletter-luma.csv', [['Nombre', 'Email', 'Alta'], ...suscriptas.map((c) => [c.nombre, c.email, c.alta])]);
+        descargarCsv('suscriptas-newsletter-hibia.csv', [['Nombre', 'Email', 'Alta'], ...suscriptas.map((c) => [c.nombre, c.email, c.alta])]);
         setAviso(`Descargamos ${suscriptas.length} suscriptas.`);
     };
 

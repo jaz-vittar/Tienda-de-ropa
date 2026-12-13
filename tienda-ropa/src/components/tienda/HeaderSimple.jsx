@@ -3,7 +3,7 @@ import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
 import '../../styles/tienda/header.css';
 
-// Header de bolsa, checkout e ingreso: volver · Luma · compra segura
+// Header de bolsa, checkout e ingreso: volver · Hibia · compra segura
 export default function HeaderSimple({ volver = { texto: 'Seguir comprando', to: '/' }, seguridad = 'Compra segura' }) {
     return (
         <header className="header-simple">

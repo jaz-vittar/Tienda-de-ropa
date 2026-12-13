@@ -141,17 +141,12 @@ h3 {
 }
 
 /* Clases de texto reutilizables */
+/* "Hibia" del logo: serif clásica, como el logo horizontal */
 .logo {
     font-family: var(--fuente-titulos);
-    font-weight: 800;
-    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    font-weight: 500;
+    font-variation-settings: 'SOFT' 0, 'WONK' 0;
 }
-
-.logo span {
-    color: var(--color-velvet);
-}
-
-/* el punto de "Luma." */
 
 .cursiva {
     font-family: var(--fuente-titulos);

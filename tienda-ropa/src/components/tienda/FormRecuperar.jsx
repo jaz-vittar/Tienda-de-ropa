@@ -27,7 +27,7 @@ export default function FormRecuperar({ onEnviar, onVolver, pie }) {
 
             {enviado ? (
                 <Aviso tipo="exito">
-                    Listo. Si <strong>{email}</strong> tiene una cuenta en Luma, en unos minutos te llega el link. Revisá también el correo no deseado.
+                    Listo. Si <strong>{email}</strong> tiene una cuenta en Hibia, en unos minutos te llega el link. Revisá también el correo no deseado.
                 </Aviso>
             ) : (
                 <Campo

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Migas from '../../components/ui/Migas';
 import Icono from '../../components/ui/Icono';
 import ImagenProducto from '../../components/ui/ImagenProducto';
@@ -7,12 +7,12 @@ import Manifiesto from '../../components/tienda/Manifiesto';
 import '../../styles/paginas/historia.css';
 
 // ── Datos de ejemplo ─────────────────────────────────────────────
-// Las fotos van en "imagen" (mientras estén en null se ve el fondo de espera).
+// Fotos de la página (las del taller están en public/img/historia).
 
 const fotos = {
-    portada: null,
-    taller: null,
-    vestido: null,
+    portada: '/img/historia/taller-portada.jpg',
+    taller: '/img/historia/taller.jpg',
+    vestido: '/img/productos/vestidos/vestido-lucca/arena-2.jpg',
 };
 
 const pilares = [
@@ -66,7 +66,9 @@ export default function Historia() {
         return () => clearTimeout(id);
     }, [pathname]);
 
-    const comoLlegar = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Luma ${local.direccion}, ${local.zona}`)}`;
+    const comoLlegar = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Hibia ${local.direccion}, ${local.zona}`)}`;
+    // Mapa de Google embebido (no necesita clave): busca la dirección del local
+    const mapa = `https://maps.google.com/maps?q=${encodeURIComponent(`${local.direccion}, ${local.zona}, Tucumán, Argentina`)}&z=16&output=embed`;
 
     return (
         <div className="historia">
@@ -79,11 +81,11 @@ export default function Historia() {
                         Ropa hecha <span className="cursiva">para quedarse</span>
                     </h1>
                     <p className="historia__bajada">
-                        Luma nació en 2019 en un pequeño taller del centro de Tucumán, con una idea simple: hacer pocas prendas,
+                        Hibia nació en 2019 en un pequeño taller del centro de Tucumán, con una idea simple: hacer pocas prendas,
                         con buenas telas y talles reales, que se usen durante años y no solo una temporada.
                     </p>
                 </div>
-                <ImagenProducto src={fotos.portada} alt="Taller de Luma" proporcion="4 / 3" className="historia__portada-foto" />
+                <ImagenProducto src={fotos.portada} alt="Taller de Hibia" proporcion="4 / 3" className="historia__portada-foto" />
             </section>
 
             <Manifiesto eyebrow="Cómo trabajamos">
@@ -104,7 +106,7 @@ export default function Historia() {
 
             <div className="contenedor historia__fotos">
                 <ImagenProducto src={fotos.taller} alt="Prendas en el taller" proporcion="4 / 5" />
-                <ImagenProducto src={fotos.vestido} alt="Vestido de lino" proporcion="4 / 5" />
+                <ImagenProducto src={fotos.vestido} alt="Vestido Lucca de lino" proporcion="4 / 5" />
             </div>
 
             {/* Paso a paso */}
@@ -151,12 +153,15 @@ export default function Historia() {
                     </ul>
 
                     <div className="historia__local-detalle">
-                        {/* Lugar para el mapa (imagen o mapa embebido) */}
                         <div className="historia__mapa">
-                            <span className="historia__mapa-marca">
-                                <span className="etiqueta historia__mapa-nombre">{local.nombre}</span>
-                                <Icono nombre="pin" tamanio={22} />
-                            </span>
+                            {/* key: al elegir otro local se carga el mapa de nuevo */}
+                            <iframe
+                                key={local.nombre}
+                                src={mapa}
+                                title={`Mapa del local ${local.nombre}`}
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
                         </div>
 
                         <dl className="historia__local-datos">
@@ -178,7 +183,6 @@ export default function Historia() {
                             <a href={comoLlegar} target="_blank" rel="noreferrer" className="etiqueta historia__como-llegar">
                                 Cómo llegar <Icono nombre="flechaDer" tamanio={12} />
                             </a>
-                            <Link to="/novedades" className="etiqueta historia__ver-stock">Ver stock en este local</Link>
                         </div>
                     </div>
                 </div>

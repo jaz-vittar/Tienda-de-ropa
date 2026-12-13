@@ -57,7 +57,7 @@ export default function Pedidos() {
         ...estados.map((e) => ({ valor: e, texto: e, n: sinEstado.filter((p) => p.estado === e).length })).filter((c) => c.n > 0 || c.valor === estado),
     ];
 
-    const exportar = () => descargarCsv(`pedidos-luma-${new Date().toISOString().slice(0, 10)}.csv`, [
+    const exportar = () => descargarCsv(`pedidos-hibia-${new Date().toISOString().slice(0, 10)}.csv`, [
         ['Pedido', 'Fecha', 'Cliente', 'Email', 'DNI', 'Prendas', 'Total', 'Pago', 'Entrega', 'Estado'],
         ...filtrados.map((p) => [p.numero, fechaCorta(p.fecha), p.cliente.nombre, p.cliente.email, p.cliente.dni, p.prendas, p.total, p.pago, p.entrega, p.estado]),
     ]);

@@ -21,7 +21,7 @@ const envioGratisDesde = 250000;
 const opcionesEntrega = [
     { valor: 'domicilio', titulo: 'Envío a domicilio', detalle: 'Llega en 3 a 5 días hábiles', costo: 6000, resumen: 'A domicilio' },
     { valor: 'sucursal', titulo: 'Retiro en sucursal del correo', detalle: 'Llega en 3 a 5 días hábiles · retirás con DNI', costo: 3500, resumen: 'Sucursal del correo' },
-    { valor: 'local', titulo: 'Retiro en local Luma', detalle: 'Listo en 48 h · te avisamos por email', costo: 0, resumen: 'Retiro en local' },
+    { valor: 'local', titulo: 'Retiro en local Hibia', detalle: 'Listo en 48 h · te avisamos por email', costo: 0, resumen: 'Retiro en local' },
 ];
 
 const locales = [
@@ -40,7 +40,7 @@ const mediosPago = [
     { valor: 'transferencia', titulo: 'Transferencia bancaria', detalle: 'Te mostramos los datos al confirmar · reservamos el stock 48 h' },
 ];
 
-const datosTransferencia = { banco: 'Banco Galicia', titular: 'Luma S.R.L.', cbu: '0070999030004123456789', alias: 'LUMA.TIENDA.ROPA' };
+const datosTransferencia = { banco: 'Banco Galicia', titular: 'Hibia S.R.L.', cbu: '0070999030004123456789', alias: 'HIBIA.TIENDA.ROPA' };
 
 const numeroPedido = 'LU-000124'; // el siguiente a los pedidos de ejemplo de Mi cuenta
 
@@ -298,7 +298,7 @@ function Confirmacion({ pedido }) {
 
     let texto = `Recibimos tu pago. Te mandamos la confirmación a ${pedido.email} y te avisamos cuando el pedido salga, con el código de seguimiento.`;
     if (local) texto = `Recibimos tu pago. Te mandamos la confirmación a ${pedido.email} y te avisamos cuando esté listo para retirar.`;
-    if (transferencia) texto = `Reservamos tus prendas por 48 h. Cuando transfieras, mandanos el comprobante a pagos@luma.com.ar y preparamos el pedido.`;
+    if (transferencia) texto = `Reservamos tus prendas por 48 h. Cuando transfieras, mandanos el comprobante a pagos@hibia.com.ar y preparamos el pedido.`;
 
     return (
         <section className="confirmacion" aria-labelledby="titulo-confirmacion">

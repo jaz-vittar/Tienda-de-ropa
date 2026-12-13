@@ -6,8 +6,8 @@ import { useSesion } from '../../hooks/useSesion';
 import { esDelPanel } from '../../utils/permisos';
 import '../../styles/paginas/login.css';
 
-// Foto de la izquierda: poné acá la ruta de la imagen real (ej: '/img/login.jpg')
-const imagenLogin = null;
+// Foto de la izquierda
+const imagenLogin = '/img/productos/vestidos/vestido-kolding/crudo-2.jpg';
 
 // /login  → pestaña "Ingresar"
 // /login?modo=registro → pestaña "Crear cuenta"

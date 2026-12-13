@@ -13,8 +13,8 @@ export const nombresRoles = {
 const cuentas = [
     { id: 1, nombre: 'Lucía Ferreyra', email: 'admin@tienda.com', contrasena: 'admin123', telefono: '381 400 1200', rol: 'duena' },
     { id: 5, nombre: 'Camila Méndez', email: 'cliente@tienda.com', contrasena: 'cliente123', telefono: '381 555 1234', rol: 'cliente' },
-    { id: 2, nombre: 'Sofía Ríos', email: 'sofia@luma.com.ar', contrasena: 'admin123', telefono: '381 400 1201', rol: 'admin' },
-    { id: 3, nombre: 'Tomás Leal', email: 'tomas@luma.com.ar', contrasena: 'vendedora123', telefono: '381 400 1202', rol: 'vendedora' },
+    { id: 2, nombre: 'Sofía Ríos', email: 'sofia@hibia.com.ar', contrasena: 'admin123', telefono: '381 400 1201', rol: 'admin' },
+    { id: 3, nombre: 'Tomás Leal', email: 'tomas@hibia.com.ar', contrasena: 'vendedora123', telefono: '381 400 1202', rol: 'vendedora' },
 ];
 
 // Sin la contraseña, como lo manda el back

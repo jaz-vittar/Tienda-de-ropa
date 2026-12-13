@@ -12,7 +12,8 @@ import '../../styles/tienda/detalle-producto.css';
 // Columna derecha de la ficha.
 // producto: { nombre, titulo (nodo opcional), nuevo, precio, precioOferta, colores: [{ nombre, hex }],
 //             variantes: { Marfil: [{ talle, stock }] }, descripcion, composicion, detalles: [{ titulo, contenido }] }
-export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 250000, favorito = false, onFavorito, onAgregar, onGuiaTalles }) {
+// onColor: avisa el color elegido (la ficha lo usa para mostrar las fotos de ese color)
+export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 250000, favorito = false, onFavorito, onAgregar, onGuiaTalles, onColor }) {
     const [color, setColor] = useState(producto.colores[0]?.nombre);
     const [talle, setTalle] = useState(null);
     const [cantidad, setCantidad] = useState(1);
@@ -29,6 +30,7 @@ export default function InfoProducto({ producto, cuotas = 6, envioGratisDesde = 
 
     const cambiarColor = (nuevo) => {
         setColor(nuevo);
+        onColor?.(nuevo);
         setTalle(null);
         setCantidad(1);
     };

@@ -16,7 +16,7 @@ import { categorias } from '../../datos/catalogo';
 import { aSlug, claveVariante, formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/editar-producto.css';
 
-const opcionesCategoria = ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'accesorios']
+const opcionesCategoria = ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras', 'accesorios']
     .map((c) => ({ valor: c, texto: categorias[c].titulo }));
 
 const guias = [
@@ -27,7 +27,7 @@ const guias = [
     { valor: 'ninguna', texto: 'Sin guía de talles' },
 ];
 
-const guiaSegun = (categoria) => ({ vestidos: 'vestidos', pantalones: 'pantalones', accesorios: 'calzado' }[categoria] ?? 'arriba');
+const guiaSegun = (categoria) => ({ vestidos: 'vestidos', pantalones: 'pantalones', polleras: 'pantalones', accesorios: 'ninguna' }[categoria] ?? 'arriba');
 
 // Todos los talles que se pueden elegir
 const tallesPosibles = [...tallesRopa, '35', '36', '37', '38', '39', '40', 'Único'];
@@ -168,7 +168,7 @@ function FormProducto({ producto }) {
                         <Campo etiqueta="Nombre" value={form.nombre} onChange={(e) => cambiarNombre(e.target.value)} error={errores.nombre} required />
                         <Campo
                             etiqueta="URL"
-                            prefijo="luma.com.ar/producto/"
+                            prefijo="hibia.com.ar/producto/"
                             value={form.slug}
                             onChange={(e) => { setSlugTocado(true); cambiar('slug', e.target.value.toLowerCase().replace(/\s+/g, '-')); }}
                             error={errores.slug}

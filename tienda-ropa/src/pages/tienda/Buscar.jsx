@@ -7,10 +7,10 @@ import { normalizar } from '../../utils/formato';
 import { productos as catalogo, categorias } from '../../datos/catalogo';
 import '../../styles/paginas/buscar.css';
 
-const busquedasPopulares = ['Lino', 'Vestido', 'Blazer', 'Velvet', 'Sandalias'];
+const busquedasPopulares = ['Vestido', 'Blazer', 'Satén', 'Bolso', 'Skort'];
 
 // Lo que se muestra antes de buscar o si no hay resultados
-const sugeridos = catalogo.filter((p) => ['vestido-midi-velvet', 'blazer-cruzado-marfil', 'sweater-trenzado-crema', 'mono-de-lino-salvia', 'aros-dorados'].includes(p.slug));
+const sugeridos = catalogo.filter((p) => ['vestido-halter', 'blazer-corvus', 'top-riad', 'mono-zinder', 'aros-brillos'].includes(p.slug));
 
 // Busca en nombre, categoría, tela y colores.
 // Cada palabra buscada tiene que aparecer (sin tildes, y "vestidos" encuentra "vestido")

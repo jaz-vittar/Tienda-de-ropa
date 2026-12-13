@@ -9,10 +9,10 @@ import '../../styles/paginas/legales.css';
 const actualizacion = '1 de diciembre de 2026';
 
 const empresa = [
-    { etiqueta: 'Razón social', valor: 'Luma Indumentaria SRL' },
+    { etiqueta: 'Razón social', valor: 'Hibia Indumentaria SRL' },
     { etiqueta: 'CUIT', valor: '30-12345678-9' },
     { etiqueta: 'Domicilio', valor: '25 de Mayo 450, San Miguel de Tucumán' },
-    { etiqueta: 'Contacto', valor: 'hola@luma.com.ar' },
+    { etiqueta: 'Contacto', valor: 'hola@hibia.com.ar' },
 ];
 
 const secciones = [
@@ -20,7 +20,7 @@ const secciones = [
         clave: 'terminos',
         titulo: 'Términos y condiciones',
         puntos: [
-            { titulo: 'Quiénes somos', texto: 'Este sitio pertenece a Luma Indumentaria SRL. Al navegar o comprar aceptás estas condiciones.' },
+            { titulo: 'Quiénes somos', texto: 'Este sitio pertenece a Hibia Indumentaria SRL. Al navegar o comprar aceptás estas condiciones.' },
             { titulo: 'Cuentas', texto: 'Podés comprar como invitada o con una cuenta. Sos responsable de cuidar tu contraseña y de que tus datos sean correctos.' },
             { titulo: 'Precios y stock', texto: 'Los precios están en pesos e incluyen IVA. Pueden cambiar sin aviso, pero se respeta el precio del momento en que confirmás la compra. Si un producto se queda sin stock después de pagar, te devolvemos el dinero.' },
             { titulo: 'Pagos', texto: 'Aceptamos tarjetas de crédito y débito, billeteras virtuales y transferencia. Los pagos se procesan con una plataforma externa; no guardamos los datos de tu tarjeta.' },
@@ -35,7 +35,7 @@ const secciones = [
             { titulo: 'Qué datos pedimos', texto: 'Nombre, email, DNI, teléfono y dirección de entrega. Solo lo necesario para procesar tu compra y enviarla.' },
             { titulo: 'Para qué los usamos', texto: 'Para gestionar pedidos, avisarte el estado del envío y, si te suscribís, mandarte novedades. Nunca vendemos tus datos.' },
             { titulo: 'Cookies', texto: 'Usamos cookies para recordar tu bolsa y tu sesión, y para medir visitas de forma anónima.' },
-            { titulo: 'Tus derechos', texto: 'Podés pedir ver, corregir o borrar tus datos escribiendo a privacidad@luma.com.ar. Así lo establece la Ley 25.326 de Protección de Datos Personales.' },
+            { titulo: 'Tus derechos', texto: 'Podés pedir ver, corregir o borrar tus datos escribiendo a privacidad@hibia.com.ar. Así lo establece la Ley 25.326 de Protección de Datos Personales.' },
             { titulo: 'Seguridad', texto: 'Las contraseñas se guardan encriptadas y el sitio usa conexión segura (HTTPS).' },
         ],
     },
@@ -55,7 +55,7 @@ const secciones = [
         puntos: [
             { titulo: 'Tus derechos', texto: 'Como compradora te protege la Ley 24.240 de Defensa del Consumidor.' },
             { titulo: 'Botón de arrepentimiento', texto: 'Lo encontrás en el pie de todas las páginas, como pide la Resolución 424/2020.' },
-            { titulo: 'Reclamos', texto: 'Primero escribinos a hola@luma.com.ar. Si no lo resolvemos, podés hacer un reclamo en la Ventanilla Federal de Reclamos de Defensa del Consumidor.' },
+            { titulo: 'Reclamos', texto: 'Primero escribinos a hola@hibia.com.ar. Si no lo resolvemos, podés hacer un reclamo en la Ventanilla Federal de Reclamos de Defensa del Consumidor.' },
         ],
     },
 ];

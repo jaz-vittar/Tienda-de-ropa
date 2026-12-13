@@ -11,11 +11,46 @@
     object-fit: cover;
 }
 
+/* Varias fotos verticales lado a lado (en celular, solo la primera) */
+.slider-inicio__fotos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    height: 100%;
+}
+
+.slider-inicio .slider-inicio__fotos img {
+    min-width: 0;
+    object-position: center 20%;
+}
+
+@media (max-width: 767.98px) {
+    .slider-inicio__fotos {
+        grid-template-columns: 1fr;
+    }
+
+    .slider-inicio__fotos img:not(:first-child) {
+        display: none;
+    }
+}
+
+/* Sombra abajo para que el texto y los controles se lean sobre cualquier foto */
+.slider-inicio .slider__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20, 18, 16, 0.62) 0%, rgba(20, 18, 16, 0.28) 32%, rgba(20, 18, 16, 0) 55%);
+    pointer-events: none;
+}
+
 .slider-inicio__texto {
     position: absolute;
+    z-index: 1;
     left: 0;
     right: 0;
     bottom: 64px;
+    color: var(--color-fondo);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -29,6 +64,12 @@
 .slider-inicio__titulo {
     font-size: clamp(48px, 7vw, 104px);
     font-weight: 300;
+    color: inherit;
+}
+
+.slider-inicio__texto a,
+.slider-inicio__texto a:hover {
+    color: inherit;
 }
 
 .slider-inicio__controles {
@@ -39,6 +80,19 @@
     display: flex;
     align-items: center;
     gap: 14px;
+    color: var(--color-fondo);
+}
+
+.slider-inicio__controles .icono {
+    color: inherit;
+}
+
+.slider-inicio .slider__barra {
+    background: rgba(251, 250, 247, 0.4);
+}
+
+.slider-inicio .slider__barra.activa::after {
+    background: var(--color-fondo);
 }
 
 .slider-inicio__barras {
