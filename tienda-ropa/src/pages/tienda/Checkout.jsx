@@ -23,7 +23,7 @@ const envioGratisDesde = 250000;
 const opcionesEntrega = [
     { valor: 'domicilio', titulo: 'Envío a domicilio', detalle: 'Llega en 3 a 5 días hábiles', costo: 6000, resumen: 'A domicilio' },
     { valor: 'sucursal', titulo: 'Retiro en sucursal del correo', detalle: 'Llega en 3 a 5 días hábiles · retirás con DNI', costo: 3500, resumen: 'Sucursal del correo' },
-    { valor: 'local', titulo: 'Retiro en local Hibia', detalle: 'Listo en 48 h · te avisamos por email', costo: 0, resumen: 'Retiro en local' },
+    { valor: 'local', titulo: 'Retiro en local Hibia', detalle: 'Listo en 48 h', costo: 0, resumen: 'Retiro en local' },
 ];
 
 const locales = [
@@ -352,8 +352,8 @@ function Confirmacion({ pedido }) {
     const transferencia = pedido.medio === 'transferencia';
     const local = pedido.tipoEntrega === 'local';
 
-    let texto = `Recibimos tu pago. Te mandamos la confirmación a ${pedido.email} y te avisamos cuando el pedido salga, con el código de seguimiento.`;
-    if (local) texto = `Recibimos tu pago. Te mandamos la confirmación a ${pedido.email} y te avisamos cuando esté listo para retirar.`;
+    let texto = 'Recibimos tu pago y ya estamos preparando tu pedido. Guardá el número para cualquier consulta.';
+    if (local) texto = 'Recibimos tu pago. Lo vas a poder retirar en 48 h con el número de pedido.';
     if (transferencia) texto = `Reservamos tus prendas por 48 h. Cuando transfieras, mandanos el comprobante a pagos@hibia.com.ar y preparamos el pedido.`;
 
     return (
