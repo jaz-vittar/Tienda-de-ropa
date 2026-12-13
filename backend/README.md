@@ -23,14 +23,14 @@ Probá en el navegador: <http://localhost:3000/api/salud> y <http://localhost:30
 
 Para probar todas las rutas de una: `npm run probar` (prueba la API publicada en Render) o `npm run probar -- http://localhost:3000/api` (la local). Hace una compra de prueba y la cancela, así el stock queda igual.
 
-Usuarios de prueba: `admin@tienda.com` / `admin123` (dueña) · `cliente@tienda.com` / `cliente123`.
-Cupón válido: `BIENVENIDA15`. Cupón vencido: `INVIERNO20`.
+Usuarios de prueba: `admin@tienda.com` / `admin123` (dueña) · `sofia@hibia.com.ar` / `admin123` (admin) · `tomas@hibia.com.ar` / `vendedora123` (vendedora) · `cliente@tienda.com` / `cliente123`.
+Cupones válidos: `HIBIA10` y `VERANO20` (desde $150.000). Cupón vencido: `INVIERNO20`.
 
 ## Carpetas
 
 ```
 sql/schema.sql        tablas y relaciones
-sql/seed.sql          datos de prueba (24 productos, 2 usuarios, 3 cupones, 5 pedidos)
+sql/seed.sql          datos de prueba, GENERADOS desde el catálogo del front con `npm run db:generar` (45 productos, 4 usuarios, 3 cupones, 5 pedidos)
 scripts/              db-local (base PGlite) e init-db (carga schema + seed)
 src/index.js          arma la app: CORS, JSON, rutas, errores
 src/db.js             conexión (pool) y enTransaccion()

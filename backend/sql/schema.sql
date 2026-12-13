@@ -1,7 +1,7 @@
 -- Modelo de datos de la tienda. Correr con `npm run db:init` (borra y vuelve a crear todo).
 
 DROP TABLE IF EXISTS pedido_historial, pedido_items, pedidos, favoritos, variantes, producto_colores,
-    producto_imagenes, productos, categorias, cupones, banners, usuarios CASCADE;
+    producto_imagenes, producto_categorias, productos, categorias, cupones, banners, usuarios CASCADE;
 
 -- Los nombres de roles y estados son los del contrato (docs/contrato-api.md)
 CREATE TABLE usuarios (
@@ -37,9 +37,18 @@ CREATE TABLE productos (
     creado_en     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Además de su categoría principal (productos.categoria_id), un producto puede estar en otras
+-- y en subcategorías. Ej: Pantalón Corvus está en Sastrería, Sastrería > Pantalones y Pantalones.
+CREATE TABLE producto_categorias (
+    producto_id  INT NOT NULL REFERENCES productos(id) ON DELETE CASCADE,
+    categoria_id INT NOT NULL REFERENCES categorias(id) ON DELETE CASCADE,
+    PRIMARY KEY (producto_id, categoria_id)
+);
+
 CREATE TABLE producto_imagenes (
     id          SERIAL PRIMARY KEY,
     producto_id INT NOT NULL REFERENCES productos(id) ON DELETE CASCADE,
+    color       TEXT,           -- de qué color es la foto (NULL = sirve para todos)
     url         TEXT NOT NULL,
     orden       INT NOT NULL DEFAULT 0
 );
@@ -58,7 +67,7 @@ CREATE TABLE variantes (
     id          SERIAL PRIMARY KEY,
     producto_id INT NOT NULL REFERENCES productos(id) ON DELETE CASCADE,
     color       TEXT NOT NULL,
-    talle       TEXT NOT NULL CHECK (talle IN ('XS', 'S', 'M', 'L', 'XL', 'U')),
+    talle       TEXT NOT NULL CHECK (talle IN ('XS', 'S', 'M', 'L', 'XL', 'Único')),
     stock       INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
     UNIQUE (producto_id, color, talle)
 );
@@ -69,6 +78,7 @@ CREATE TABLE cupones (
     tipo        TEXT NOT NULL CHECK (tipo IN ('porcentaje', 'monto')),
     valor       INT NOT NULL CHECK (valor > 0),
     descripcion TEXT,
+    minimo      INT NOT NULL DEFAULT 0,   -- subtotal mínimo para usarlo
     limite      INT,            -- NULL = sin límite de usos
     usos        INT NOT NULL DEFAULT 0,
     vence       DATE,           -- NULL = no vence

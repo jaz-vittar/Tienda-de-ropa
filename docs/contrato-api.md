@@ -35,7 +35,7 @@ Cambios permitidos: cada estado pasa solo al siguiente, y cualquiera antes de `e
 Pago simulado: con `tarjeta` el pedido nace `pagado`; con `transferencia` nace `pendiente_pago`.
 
 ### Talles
-`XS`, `S`, `M`, `L`, `XL`, y `U` (talle único, para accesorios). La clave de una variante es `"Color|Talle"`, por ejemplo `"Arena|XS"` (como `claveVariante` en `utils/formato.js`).
+`XS`, `S`, `M`, `L`, `XL`, y `Único` (accesorios, como en `datos/catalogo.js`). La clave de una variante es `"Color|Talle"`, por ejemplo `"Arena|XS"` (como `claveVariante` en `utils/formato.js`).
 
 ---
 
@@ -83,7 +83,8 @@ Todo lo anterior, más:
 {
   "descripcion": "Vestido midi de lino con lazo en la cintura.",
   "categoria": { "id": 2, "slug": "vestidos", "nombre": "Vestidos" },
-  "imagenes": ["https://.../1.jpg", "https://.../2.jpg"],
+  "imagenes": ["/img/productos/vestidos/vestido-lucca/chocolate-1.jpg", "..."],
+  "fotos": { "Chocolate": ["/img/productos/.../chocolate-1.jpg", "..."], "Arena": ["/img/productos/.../arena-1.jpg", "..."] },
   "colores": [{ "nombre": "Arena", "hex": "#D8C8B0" }, { "nombre": "Negro", "hex": "#1A1A1A" }],
   "talles": ["XS", "S", "M", "L"],
   "stock": { "Arena|XS": 3, "Arena|S": 0, "Negro|M": 5 },
@@ -94,7 +95,7 @@ Todo lo anterior, más:
   "relacionados": [ /* productos en formato listado, máx. 4 */ ]
 }
 ```
-Las combinaciones que no aparecen en `stock` valen 0.
+Las combinaciones que no aparecen en `stock` valen 0. `fotos` trae las fotos de cada color (igual que `datos/fotos.js`) e `imagenes` son las del color principal (el primero). Las URLs de las fotos son rutas de `public/` del front (`/img/productos/...`).
 
 ### Ítem de la bolsa (lo que usa `ItemBolsa`)
 ```json
@@ -118,7 +119,7 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
   ],
   "envio": { "tipo": "domicilio", "costo": 6500, "direccion": { "calle": "Av. Siempreviva 742", "ciudad": "Tucumán", "provincia": "Tucumán", "cp": "4000" } },
   "pago": { "metodo": "tarjeta", "estado": "aprobado" },
-  "cupon": "BIENVENIDA15",
+  "cupon": "HIBIA10",
   "subtotal": 151200,
   "descuento": 22680,
   "total": 135020,
@@ -157,10 +158,12 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
 
 `talle` y `color` aceptan varios separados por coma: `?talle=S,M&color=Negro`.
 
+`categoria`: el slug de la categoría (`vestidos`, `pantalones`...) o de la subcategoría, que es `<categoría>-<sub>`: la URL `/vestidos/midi` del front es `?categoria=vestidos-midi`. También acepta `novedades`, `sale` y `mas-vendidos`. Un producto puede estar en varias (Pantalón Corvus sale en `sastreria`, `sastreria-pantalones` y `pantalones`).
+
 ### Compra
 | | Ruta | Recibe | Devuelve |
 |---|---|---|---|
-| [MVP] | `POST /cupones/validar` | `{ codigo, subtotal }` | `{ codigo, tipo: "porcentaje" \| "monto", valor, descuento }` · `404` si no existe o venció |
+| [MVP] | `POST /cupones/validar` | `{ codigo, subtotal }` | `{ codigo, tipo: "porcentaje" \| "monto", valor, descuento }` · `404` si no existe o venció · `409` si el subtotal no llega al mínimo |
 | [MVP] | `POST /envios/cotizar` | `{ cp, subtotal }` | `{ domicilio: 6500, retiro: 0 }` (domicilio = 0 desde $150.000) |
 | [MVP] | `POST /pedidos` (🔒 opcional) | `{ items: [{ productoId, color, talle, cantidad }], envio, pago: { metodo }, cupon, contacto: { nombre, email, telefono } }` | `201 { pedido }` · `409` si falta stock |
 
@@ -207,10 +210,9 @@ El back **recalcula todo** (precios, descuento, envío, total) y descuenta el st
 
 ## 6. Datos de prueba (seed)
 
-- 20 a 30 productos, repartidos en: Novedades, Vestidos, Sastrería, Tejidos, Accesorios. Algunos con oferta, uno sin stock y uno con últimas unidades.
-- Usuario admin: `admin@tienda.com` / `admin123`, rol `duena`.
-- Usuario cliente: `cliente@tienda.com` / `cliente123`.
-- Cupón `BIENVENIDA15`: 15% de descuento, activo.
-- 5 pedidos en distintos estados, para que el admin tenga algo que mostrar.
+El seed **se genera desde el catálogo del front** (`tienda-ropa/src/datos/catalogo.js` y `fotos.js`) con `npm run db:generar`, así la base tiene los mismos productos, fotos, colores, talles y stock. Si se agregan productos en el front, se vuelve a generar y se carga con `npm run db:init`.
 
-El front usa los mismos datos en `src/datos/mock/*.json`, con la misma forma que las respuestas de arriba. Así, pasar a la API real es cambiar de dónde se leen, no cómo.
+- Los 45 productos del front, en 7 categorías y 17 subcategorías, con sus fotos reales.
+- Usuarios: `admin@tienda.com` / `admin123` (`duena`), `sofia@hibia.com.ar` / `admin123` (`admin`), `tomas@hibia.com.ar` / `vendedora123` (`vendedora`), `cliente@tienda.com` / `cliente123` (`cliente`). Los mismos de `datos/usuarios.js`.
+- Cupones: `HIBIA10` (10%), `VERANO20` (20% desde $150.000) e `INVIERNO20` (vencido, para probar el error).
+- 5 pedidos en distintos estados, para que el admin tenga algo que mostrar.

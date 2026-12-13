@@ -15,7 +15,7 @@ export const CAMBIOS_PERMITIDOS = {
     cancelado: [],
 };
 
-export const TALLES = ['XS', 'S', 'M', 'L', 'XL', 'U'];   // U = talle único (accesorios)
+export const TALLES = ['XS', 'S', 'M', 'L', 'XL', 'Único'];   // Único = accesorios
 
 export const ENVIO_DOMICILIO = 6500;
 export const ENVIO_GRATIS_DESDE = 150000;
