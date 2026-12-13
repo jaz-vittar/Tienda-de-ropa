@@ -2,6 +2,15 @@
 
 API REST en **Node + Express 5 + PostgreSQL**. Las rutas y los JSON están en [docs/contrato-api.md](../docs/contrato-api.md).
 
+- API publicada: <https://tienda-de-ropa-p0wr.onrender.com/api> (base en Neon)
+- Tienda que la usa: <https://tienda-de-ropa-hibia.vercel.app>
+
+## Base de datos
+
+13 tablas, definidas en [sql/schema.sql](sql/schema.sql). La pieza central es la **variante** (producto × color × talle, con su stock); los pedidos guardan una copia de cada prenda con el precio del momento.
+
+![Diagrama entidad-relación de la base](../docs/diagrama-base.png)
+
 ## Correrlo en tu compu
 
 No hace falta instalar PostgreSQL: en desarrollo usamos **PGlite** (un Postgres que viene como paquete de npm).
@@ -45,7 +54,7 @@ src/utils/            ApiError, constantes (roles, estados, envío)
 - **El total lo calcula el servidor.** El front manda solo `productoId`, color, talle y cantidad. Los precios salen de la base.
 - **El stock se descuenta en una transacción** con `SELECT ... FOR UPDATE`. Si falta stock de un ítem, no se guarda nada del pedido, y dos compras simultáneas no pueden vender la misma última unidad.
 - **Cancelar un pedido devuelve el stock.** Los cambios de estado permitidos están en `src/utils/constantes.js`.
-- **El pago es simulado.** Con tarjeta el pedido queda `pagado` al instante; con transferencia queda `pendiente_pago` hasta que el admin lo marca como pagado.
+- **El pago es simulado.** Con tarjeta o billetera el pedido queda `pagado` al instante; con transferencia queda `pendiente_pago` hasta que el admin lo marca como pagado.
 - **Las contraseñas** se guardan con bcrypt, el login usa JWT (dura 7 días) y está limitado a 10 intentos cada 15 minutos.
 
 ## Publicarlo (Neon + Render)
@@ -60,7 +69,7 @@ src/utils/            ApiError, constantes (roles, estados, envío)
    - Variables de entorno: `DATABASE_URL` (la de Neon), `JWT_SECRET` (un texto largo nuevo), `CORS_ORIGIN` (la URL del front en Vercel, por ejemplo `https://tienda.vercel.app,http://localhost:5173`)
 4. Pasale a tu compañera la URL de Render: el front la usa en `VITE_API_URL`.
 
-En el plan gratis, Render apaga la API después de 15 minutos sin uso; el primer pedido después tarda unos 30 segundos.
+En el plan gratis, Render apaga la API después de 15 minutos sin uso; el primer pedido después tarda unos 50 segundos.
 
 ## Pendiente (no entra en el MVP)
 
