@@ -21,6 +21,7 @@ export default function Login() {
     const modoInicial = modos.includes(params.get('modo')) ? params.get('modo') : 'ingresar';
     // Para mostrar un mensaje arriba del formulario (ej: "El email o la contraseña no son correctos.")
     const [error, setError] = useState('');
+    const [cargando, setCargando] = useState(false);   // mientras responde la API (el botón queda deshabilitado)
 
     const sesion = useSesion();
 
@@ -31,17 +32,33 @@ export default function Login() {
     // Si ya había ingresado, no le mostramos el login
     if (sesion.usuario) return <Navigate to={destinoDe(sesion.usuario)} replace />;
 
-    const ingresar = ({ email, contrasena }) => {
-        const usuario = sesion.ingresar(email, contrasena);
-        if (!usuario) return setError('El email o la contraseña no son correctos.');
-        navigate(destinoDe(usuario), { replace: true });
+    // Llama a la API y, si sale mal, muestra el mensaje que manda el back
+    const conApi = async (accion) => {
+        setError('');
+        setCargando(true);
+        try {
+            await accion();
+        } catch (e) {
+            if (e.codigo === 'EMAIL_REGISTRADO') setError('Ya hay una cuenta con ese email. Probá ingresar.');
+            else if (e.codigo === 'DATOS_INVALIDOS') setError(Object.values(e.campos)[0] ?? e.mensaje);
+            else setError(e.mensaje ?? 'Algo salió mal. Probá de nuevo.');
+        } finally {
+            setCargando(false);
+        }
     };
 
-    const registrar = (datos) => {
-        const usuario = sesion.registrar(datos);
-        if (!usuario) return setError('Ya hay una cuenta con ese email. Probá ingresar.');
+    const ingresar = ({ email, contrasena }) => conApi(async () => {
+        const usuario = await sesion.ingresar(email, contrasena);
+        navigate(destinoDe(usuario), { replace: true });
+    });
+
+    const registrar = (datos) => conApi(async () => {
+        await sesion.registrar(datos);
         navigate(location.state?.desde ?? '/cuenta', { replace: true });
-    };
+    });
+
+    // El back responde siempre igual (no dice si el email existe); el formulario muestra "te enviamos el link"
+    const recuperar = (email) => sesion.recuperar(email).catch(() => {});
 
     return (
         <div className="pagina-login">
@@ -59,8 +76,10 @@ export default function Login() {
                         modoInicial={modoInicial}
                         onIngresar={ingresar}
                         onRegistrar={registrar}
+                        onRecuperar={recuperar}
                         onCambiarModo={() => setError('')}
                         error={error}
+                        cargando={cargando}
                     />
                 </div>
             </main>
