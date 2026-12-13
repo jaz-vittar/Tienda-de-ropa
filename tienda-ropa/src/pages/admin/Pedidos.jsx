@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icono from '../../components/ui/Icono';
 import Campo from '../../components/ui/Campo';
 import EstadoBadge from '../../components/ui/EstadoBadge';
@@ -7,29 +7,38 @@ import Paginacion from '../../components/ui/Paginacion';
 import BuscadorPill from '../../components/ui/BuscadorPill';
 import EncabezadoPagina from '../../components/admin/EncabezadoPagina';
 import TablaAdmin from '../../components/admin/TablaAdmin';
-import { descargarCsv, fechaCorta } from '../../datos/admin';
+import { descargarCsv } from '../../datos/admin';
+import { ESTADOS, admin, diaLocal, fechaHora, useApi, vistaPedido } from '../../api';
 import { formatoPrecio, normalizar } from '../../utils/formato';
 import '../../styles/admin/paginas/pedidos.css';
 
 const porPagina = 10;
-const estados = ['Pendiente de pago', 'Pagado', 'En preparación', 'Enviado', 'Listo para retirar', 'Entregado', 'Cancelado'];
+const estados = Object.values(ESTADOS);
 const medios = [
     { valor: '', texto: 'Todos los medios' },
     { valor: 'Tarjeta', texto: 'Tarjeta' },
     { valor: 'Transferencia', texto: 'Transferencia' },
     { valor: 'Billetera', texto: 'Billetera virtual' },
 ];
-// Por defecto se ven los pedidos del mes
-const desdeInicial = '2026-12-01';
 
-// /admin/pedidos  (?estado=Pagado  ?q=LU-000123)
+// La API pagina de a 100 como máximo: se piden todas las páginas y se filtra acá
+async function todosLosPedidos() {
+    const primera = await admin.pedidos({ porPagina: 100 });
+    const resto = await Promise.all(
+        Array.from({ length: Math.max(0, primera.paginas - 1) }, (_, i) => admin.pedidos({ porPagina: 100, pagina: i + 2 })),
+    );
+    return [primera, ...resto].flatMap((r) => r.pedidos).map(vistaPedido);
+}
+
+// /admin/pedidos  (?estado=Pagado  ?q=1003)
 export default function Pedidos() {
     const navigate = useNavigate();
     const idDesde = useId();
-    const { pedidos } = useOutletContext();
+    const respuesta = useApi(todosLosPedidos, []);
+    const pedidos = respuesta.datos ?? [];
     const [params, setParams] = useSearchParams();
     const [busqueda, setBusqueda] = useState(params.get('q') ?? '');
-    const [desde, setDesde] = useState(params.get('q') ? '' : desdeInicial);
+    const [desde, setDesde] = useState('');
     const [medio, setMedio] = useState('');
     const [pagina, setPagina] = useState(1);
     const estado = estados.includes(params.get('estado')) ? params.get('estado') : '';
@@ -42,8 +51,8 @@ export default function Pedidos() {
     // Primero búsqueda, fecha y medio; los chips cuentan sobre eso
     const texto = normalizar(busqueda.trim());
     const sinEstado = pedidos.filter((p) => {
-        if (texto && !normalizar(`${p.numero} ${p.cliente.nombre} ${p.cliente.email} ${p.cliente.dni.replace(/\./g, '')} ${p.cliente.dni}`).includes(texto)) return false;
-        if (desde && p.fecha.slice(0, 10) < desde) return false;
+        if (texto && !normalizar(`${p.numero} ${p.cliente.nombre} ${p.cliente.email} ${p.cliente.telefono ?? ''}`).includes(texto)) return false;
+        if (desde && diaLocal(p.fecha) < desde) return false;
         if (medio && p.pago !== medio) return false;
         return true;
     });
@@ -58,13 +67,13 @@ export default function Pedidos() {
     ];
 
     const exportar = () => descargarCsv(`pedidos-hibia-${new Date().toISOString().slice(0, 10)}.csv`, [
-        ['Pedido', 'Fecha', 'Cliente', 'Email', 'DNI', 'Prendas', 'Total', 'Pago', 'Entrega', 'Estado'],
-        ...filtrados.map((p) => [p.numero, fechaCorta(p.fecha), p.cliente.nombre, p.cliente.email, p.cliente.dni, p.prendas, p.total, p.pago, p.entrega, p.estado]),
+        ['Pedido', 'Fecha', 'Cliente', 'Email', 'Teléfono', 'Prendas', 'Total', 'Pago', 'Entrega', 'Estado'],
+        ...filtrados.map((p) => [p.numero, fechaHora(p.fecha), p.cliente.nombre, p.cliente.email, p.cliente.telefono ?? '', p.prendas, p.total, p.pago, p.entrega, p.estado]),
     ]);
 
     const columnas = [
-        { clave: 'numero', titulo: 'Pedido', render: (p) => <strong className="pedidos-admin__numero">{p.numero}</strong> },
-        { clave: 'fecha', titulo: 'Fecha', render: (p) => fechaCorta(p.fecha) },
+        { clave: 'numero', titulo: 'Pedido', render: (p) => <strong className="pedidos-admin__numero">#{p.numero}</strong> },
+        { clave: 'fecha', titulo: 'Fecha', render: (p) => fechaHora(p.fecha) },
         { clave: 'cliente', titulo: 'Cliente', render: (p) => p.cliente.nombre },
         { clave: 'prendas', titulo: 'Prendas', render: (p) => p.prendas },
         { clave: 'total', titulo: 'Total', render: (p) => formatoPrecio(p.total) },
@@ -104,7 +113,7 @@ export default function Pedidos() {
             </div>
 
             <div className="filtros-admin pedidos-admin__filtros">
-                <BuscadorPill placeholder="Número, nombre, email o DNI" valor={busqueda} onCambiar={(v) => { setBusqueda(v); setPagina(1); }} />
+                <BuscadorPill placeholder="Número, nombre, email o teléfono"valor={busqueda} onCambiar={(v) => { setBusqueda(v); setPagina(1); }} />
                 <div className="pedidos-admin__fecha">
                     <label htmlFor={idDesde} className="visually-hidden">Desde el día</label>
                     <span className="pedidos-admin__desde" aria-hidden="true">Desde</span>
@@ -121,7 +130,10 @@ export default function Pedidos() {
                 filas={visibles}
                 claveFila="numero"
                 onFila={(p) => navigate(`/admin/pedidos/${p.numero}`)}
-                vacio={desde ? 'No hay pedidos con esos filtros. Probá con una fecha anterior.' : 'No hay pedidos con esos filtros.'}
+                vacio={respuesta.error
+                    ? <>No pudimos cargar los pedidos. <button type="button" className="btn btn--contorno btn--chico" onClick={respuesta.recargar}>Reintentar</button></>
+                    : !respuesta.datos ? 'Cargando pedidos…'
+                        : desde ? 'No hay pedidos con esos filtros. Probá con una fecha anterior.' : 'No hay pedidos con esos filtros.'}
             />
 
             {filtrados.length > porPagina && (

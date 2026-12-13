@@ -7,6 +7,7 @@ import { pedir } from './cliente';
 export { BASE, CLAVE_SESION, ErrorApi, EVENTO_SESION_VENCIDA } from './cliente';
 export { ESTADOS, ESTADOS_PEDIDO, textoEstado, siguienteEstado, puedeCancelar } from './estados';
 export { useApi } from './useApi';
+export { vistaPedido, fechaHora, diaLocal, textoPago, textoEnvio } from './vistaPedido';
 
 // La subcategoría de la URL (/vestidos/midi) en la API es "vestidos-midi"
 export const slugCategoria = (categoria, subcategoria) => (subcategoria ? `${categoria}-${subcategoria}` : categoria);
