@@ -6,18 +6,31 @@ import ImagenProducto from '../../../components/ui/ImagenProducto';
 import SeguimientoPedido from '../../../components/tienda/SeguimientoPedido';
 import Totales from '../../../components/tienda/Totales';
 import { formatoPrecio } from '../../../utils/formato';
+import { adaptarPedido } from '../../../utils/pedidosCliente';
+import { cuenta, useApi } from '../../../api';
 
-// /cuenta/pedidos/:numero
+// /cuenta/pedidos/:numero (el número del pedido es su id en la API)
 export default function DetallePedido() {
     const { numero } = useParams();
-    const { pedidos } = useOutletContext();
-    const pedido = pedidos.find((p) => p.numero === numero);
+    const { pedidos, cargandoPedidos } = useOutletContext();
+    // El de la lista se ve enseguida; el detalle (GET /cuenta/pedidos/:id) suma las fechas de cada paso
+    const detalle = useApi(() => cuenta.pedido(numero), [numero]);
+    const pedido = detalle.datos ? adaptarPedido(detalle.datos) : pedidos.find((p) => p.numero === numero);
 
     const volver = (
         <Link to="/cuenta/pedidos" className="link-texto detalle-pedido__volver">
             <Icono nombre="flechaIzq" tamanio={14} /> Mis pedidos
         </Link>
     );
+
+    if (!pedido && (cargandoPedidos || (!detalle.datos && !detalle.error))) {
+        return (
+            <section className="detalle-pedido">
+                {volver}
+                <p aria-live="polite">Cargando el pedido…</p>
+            </section>
+        );
+    }
 
     if (!pedido) {
         return (
@@ -28,7 +41,6 @@ export default function DetallePedido() {
         );
     }
 
-    const subtotal = pedido.productos.reduce((suma, p) => suma + p.precio * p.cantidad, 0);
     const cancelado = pedido.estado.toLowerCase() === 'cancelado';
 
     return (
@@ -62,8 +74,11 @@ export default function DetallePedido() {
                     </ul>
                     <Totales
                         variante="admin"
-                        filas={[{ texto: pedido.envio.texto, valor: pedido.envio.costo > 0 ? pedido.envio.costo : 'Gratis' }]}
-                        total={subtotal + pedido.envio.costo}
+                        filas={[
+                            ...(pedido.descuento ? [{ texto: pedido.cupon ? `Descuento (${pedido.cupon})` : 'Descuento', valor: `− ${formatoPrecio(pedido.descuento)}` }] : []),
+                            { texto: pedido.envio.texto, valor: pedido.envio.costo > 0 ? pedido.envio.costo : 'Gratis' },
+                        ]}
+                        total={pedido.total}
                     />
                 </div>
 

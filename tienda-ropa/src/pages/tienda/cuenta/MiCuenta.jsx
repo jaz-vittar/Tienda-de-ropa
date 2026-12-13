@@ -3,12 +3,11 @@ import { Outlet, useMatch, useNavigate } from 'react-router-dom';
 import Migas from '../../../components/ui/Migas';
 import MenuCuenta from '../../../components/tienda/MenuCuenta';
 import { useSesion } from '../../../hooks/useSesion';
-import { fotoDe } from '../../../datos/catalogo';
+import { cuenta, useApi } from '../../../api';
+import { adaptarPedido } from '../../../utils/pedidosCliente';
 import '../../../styles/paginas/mi-cuenta.css';
 
-// ── Datos de ejemplo ──────────────────────────────────────────────
-
-// Nombre, email y teléfono salen de la sesión; DNI y novedades todavía son de ejemplo.
+// Nombre, email y teléfono salen de la sesión; DNI y novedades todavía son de ejemplo (el back no los guarda).
 // La sesión guarda el nombre completo ("Camila Méndez"): acá se separa en nombre y apellido.
 const datosDeCuenta = (usuario) => {
     const [nombre, ...apellido] = usuario.nombre.split(' ');
@@ -22,80 +21,6 @@ const datosDeCuenta = (usuario) => {
     };
 };
 
-const pedidosEjemplo = [
-    {
-        numero: 'LU-000123',
-        fecha: '10/12/2026',
-        estado: 'Pagado',
-        productos: [
-            { id: 1, nombre: 'Vestido Lucca', color: 'Chocolate', talle: 'S', cantidad: 1, precio: 159000, imagen: fotoDe('vestido-lucca', 'Chocolate') },
-            { id: 2, nombre: 'Pantalón Lagos', color: 'Negro', talle: 'M', cantidad: 1, precio: 168000, imagen: fotoDe('pantalon-lagos', 'Negro') },
-        ],
-        envio: { texto: 'Envío a domicilio', costo: 6000 },
-        entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],
-        pago: 'Pagado con tarjeta · 6 cuotas',
-        seguimiento: [
-            { texto: 'Pedido recibido', detalle: '10/12 · 14:32', hecho: true },
-            { texto: 'Pago aprobado', detalle: '10/12 · 14:33', hecho: true },
-            { texto: 'En preparación', detalle: 'Estimado 11/12' },
-            { texto: 'Enviado', detalle: 'Te mandamos el seguimiento por email' },
-            { texto: 'Entregado' },
-        ],
-    },
-    {
-        numero: 'LU-000098',
-        fecha: '02/11/2026',
-        estado: 'Enviado',
-        productos: [
-            { id: 1, nombre: 'Camisa Mendoza', color: 'Caramelo', talle: 'M', cantidad: 1, precio: 112000, imagen: fotoDe('camisa-mendoza', 'Caramelo') },
-        ],
-        envio: { texto: 'Envío a domicilio', costo: 0 },
-        entrega: ['San Martín 650, piso 3', 'San Miguel de Tucumán (4000)'],
-        pago: 'Pagado con transferencia',
-        seguimiento: [
-            { texto: 'Pedido recibido', detalle: '02/11 · 10:05', hecho: true },
-            { texto: 'Pago aprobado', detalle: '02/11 · 11:20', hecho: true },
-            { texto: 'En preparación', detalle: '03/11', hecho: true },
-            { texto: 'Enviado', detalle: '04/11 · Seguimiento: AR123456789', hecho: true },
-            { texto: 'Entregado', detalle: 'Estimado 06/11' },
-        ],
-    },
-    {
-        numero: 'LU-000071',
-        fecha: '18/09/2026',
-        estado: 'Entregado',
-        productos: [
-            { id: 1, nombre: 'Blazer Lagos', color: 'Marfil', talle: 'S', cantidad: 1, precio: 249000, imagen: fotoDe('blazer-lagos', 'Marfil') },
-            { id: 2, nombre: 'Aros brillos', color: 'Dorado', talle: 'Único', cantidad: 1, precio: 34000, imagen: fotoDe('aros-brillos', 'Dorado') },
-        ],
-        envio: { texto: 'Retiro en local', costo: 0 },
-        entrega: ['Local Centro', '25 de Mayo 450, San Miguel de Tucumán'],
-        pago: 'Pagado con tarjeta · 3 cuotas',
-        seguimiento: [
-            { texto: 'Pedido recibido', detalle: '18/09 · 16:40', hecho: true },
-            { texto: 'Pago aprobado', detalle: '18/09 · 16:41', hecho: true },
-            { texto: 'En preparación', detalle: '19/09', hecho: true },
-            { texto: 'Listo para retirar', detalle: '20/09', hecho: true },
-            { texto: 'Entregado', detalle: '21/09 · 12:15', hecho: true },
-        ],
-    },
-    {
-        numero: 'LU-000040',
-        fecha: '05/07/2026',
-        estado: 'Cancelado',
-        productos: [
-            { id: 1, nombre: 'Skort Dublín', color: 'Camel', talle: 'M', cantidad: 1, precio: 86400, imagen: fotoDe('skort-dublin', 'Camel') },
-        ],
-        envio: { texto: 'Envío a domicilio', costo: 0 },
-        entrega: ['Av. Mate de Luna 2150, 5° B', 'San Miguel de Tucumán (4000)'],
-        pago: 'Pago devuelto a la tarjeta',
-        seguimiento: [
-            { texto: 'Pedido recibido', detalle: '05/07 · 09:12', hecho: true },
-            { texto: 'Cancelado', detalle: '05/07 · 18:30 · Pago rechazado', hecho: true },
-        ],
-    },
-];
-
 // ──────────────────────────────────────────────────────────────────
 
 // Estructura común de "Mi cuenta": saludo + menú a la izquierda + sección elegida a la derecha.
@@ -104,12 +29,24 @@ export default function MiCuenta() {
     const navigate = useNavigate();
     const sesion = useSesion();
     const [usuario, setUsuario] = useState(() => datosDeCuenta(sesion.usuario));
-    const pedidos = pedidosEjemplo;
+    // Pedidos de la cuenta (GET /cuenta/pedidos), del más nuevo al más viejo
+    const respuesta = useApi(() => cuenta.pedidos(), []);
+    const pedidos = (respuesta.datos ?? []).map(adaptarPedido);
 
-    // "Mis datos" guarda acá y en la sesión (así el nombre nuevo se ve en todo el sitio)
-    const guardarDatos = (datos) => {
-        setUsuario(datos);
-        sesion.actualizarUsuario({ nombre: `${datos.nombre} ${datos.apellido}`.trim(), email: datos.email, telefono: datos.telefono });
+    // "Mis datos": nombre y teléfono se guardan en la base (PUT /cuenta) y en la sesión, así se ven en todo el sitio.
+    // Devuelve (promesa) el texto del error, o null si salió bien.
+    const guardarDatos = async (datos) => {
+        try {
+            const { usuario: guardado } = await cuenta.guardarDatos({
+                nombre: `${datos.nombre} ${datos.apellido}`.trim(),
+                telefono: datos.telefono || null,
+            });
+            setUsuario({ ...datos, email: guardado.email });
+            sesion.actualizarUsuario(guardado);
+            return null;
+        } catch (error) {
+            return error.mensaje;
+        }
     };
 
     // "Detalle de pedido" apunta al pedido abierto; si no hay ninguno abierto, al más reciente
@@ -141,7 +78,7 @@ export default function MiCuenta() {
                     onCerrarSesion={cerrarSesion}
                 />
                 <div className="mi-cuenta__seccion">
-                    <Outlet context={{ usuario, setUsuario: guardarDatos, pedidos }} />
+                    <Outlet context={{ usuario, setUsuario: guardarDatos, pedidos, cargandoPedidos: !respuesta.datos && !respuesta.error, errorPedidos: respuesta.error, recargarPedidos: respuesta.recargar }} />
                 </div>
             </div>
         </div>

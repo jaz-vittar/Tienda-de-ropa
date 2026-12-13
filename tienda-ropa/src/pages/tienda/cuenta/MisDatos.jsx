@@ -11,6 +11,8 @@ export default function MisDatos() {
     const { usuario, setUsuario } = useOutletContext();
     const [datos, setDatos] = useState(usuario);
     const [guardado, setGuardado] = useState(false);
+    const [guardando, setGuardando] = useState(false);
+    const [errorGuardar, setErrorGuardar] = useState(null);
 
     const [cambiandoContrasena, setCambiandoContrasena] = useState(false);
     const [contrasena, setContrasena] = useState(contrasenaVacia);
@@ -23,10 +25,14 @@ export default function MisDatos() {
         setGuardado(false);
     };
 
-    const guardar = (e) => {
+    // Nombre y teléfono se guardan en la base (setUsuario devuelve el error, o null)
+    const guardar = async (e) => {
         e.preventDefault();
-        setUsuario(datos);
-        setGuardado(true);
+        setGuardando(true);
+        const error = await setUsuario(datos);
+        setGuardando(false);
+        setErrorGuardar(error);
+        setGuardado(!error);
     };
 
     const cambiarContrasena = (e) => {
@@ -56,11 +62,12 @@ export default function MisDatos() {
 
             <form className="mis-datos__form" onSubmit={guardar}>
                 {guardado && <Aviso tipo="exito" onCerrar={() => setGuardado(false)}>Guardamos tus datos.</Aviso>}
+                {errorGuardar && <Aviso tipo="error" onCerrar={() => setErrorGuardar(null)}>{errorGuardar}</Aviso>}
 
                 <div className="mis-datos__grilla">
                     <Campo etiqueta="Nombre" autoComplete="given-name" required value={datos.nombre} onChange={cambiar('nombre')} />
                     <Campo etiqueta="Apellido" autoComplete="family-name" required value={datos.apellido} onChange={cambiar('apellido')} />
-                    <Campo etiqueta="Email" tipo="email" autoComplete="email" required value={datos.email} onChange={cambiar('email')} />
+                    <Campo etiqueta="Email" tipo="email" autoComplete="email" value={datos.email} readOnly ayuda="El email no se puede cambiar." />
                     <Campo etiqueta="Teléfono" tipo="tel" autoComplete="tel" value={datos.telefono} onChange={cambiar('telefono')} />
                     <Campo
                         etiqueta="DNI"
@@ -74,7 +81,7 @@ export default function MisDatos() {
                 <Casilla etiqueta="Recibir novedades por email" checked={datos.novedades} onChange={cambiar('novedades')} />
 
                 <div className="mis-datos__acciones">
-                    <button type="submit" className="btn">Guardar cambios</button>
+                    <button type="submit" className="btn" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar cambios'}</button>
                     {!cambiandoContrasena && (
                         <button
                             type="button"

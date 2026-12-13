@@ -3,9 +3,10 @@ import { Link, useOutletContext } from 'react-router-dom';
 import Pestanias from '../../../components/ui/Pestanias';
 import EstadoVacio from '../../../components/ui/EstadoVacio';
 import TarjetaPedidoCliente from '../../../components/tienda/TarjetaPedidoCliente';
+import { ErrorCarga } from '../../../components/tienda/TarjetaCargando';
 
 // Qué estados entran en cada filtro ("Cancelado" solo aparece en Todos)
-const enCurso = ['pendiente de pago', 'pagado', 'en preparación', 'enviado', 'listo para retirar'];
+const enCurso = ['pendiente de pago', 'pagado', 'en preparación', 'enviado'];
 
 const filtros = [
     { valor: 'todos', texto: 'Todos' },
@@ -20,11 +21,11 @@ const resumir = (pedido) => ({
     estado: pedido.estado,
     prendas: pedido.productos.reduce((suma, p) => suma + p.cantidad, 0),
     imagenes: pedido.productos.map((p) => p.imagen).filter(Boolean),
-    total: pedido.productos.reduce((suma, p) => suma + p.precio * p.cantidad, 0) + pedido.envio.costo,
+    total: pedido.total,
 });
 
 export default function MisPedidos() {
-    const { pedidos } = useOutletContext();
+    const { pedidos, cargandoPedidos, errorPedidos, recargarPedidos } = useOutletContext();
     const [filtro, setFiltro] = useState('todos');
 
     const visibles = pedidos.filter((p) => {
@@ -41,7 +42,11 @@ export default function MisPedidos() {
                 <Pestanias opciones={filtros} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar pedidos" />
             </div>
 
-            {visibles.length > 0 ? (
+            {cargandoPedidos ? (
+                <p className="mis-pedidos__cargando" aria-live="polite">Cargando tus pedidos…</p>
+            ) : errorPedidos ? (
+                <ErrorCarga error={errorPedidos} onReintentar={recargarPedidos} titulo="No pudimos cargar tus pedidos" />
+            ) : visibles.length > 0 ? (
                 <ul className="mis-pedidos__lista">
                     {visibles.map((pedido) => (
                         <li key={pedido.numero}>
