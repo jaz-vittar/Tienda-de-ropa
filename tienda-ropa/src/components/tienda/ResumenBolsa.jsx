@@ -9,7 +9,7 @@ import '../../styles/tienda/bolsa.css';
 
 // Columna "Resumen" de la página de la bolsa
 // envio: { costo, texto } cuando ya se calculó; descuento: monto ya aplicado
-// cuponAplicado: { codigo, porcentaje } -> en lugar del campo muestra "HIBIA10 · 10% off  Quitar"
+// cuponAplicado: { codigo, texto } -> en lugar del campo muestra "HIBIA10 · 10% off  Quitar"
 export default function ResumenBolsa({
     subtotal, envioGratisDesde = 250000, cuotas = 6, descuento = 0, envio,
     onAplicarCupon, errorCupon, cuponAplicado, onQuitarCupon, onCalcularEnvio, errorEnvio,
@@ -38,7 +38,7 @@ export default function ResumenBolsa({
                 <div className="resumen-bolsa__form">
                     <p className="etiqueta">Código de descuento</p>
                     <div className="resumen-bolsa__cupon" role="status">
-                        <span><strong>{cuponAplicado.codigo}</strong> · {cuponAplicado.porcentaje}% off</span>
+                        <span><strong>{cuponAplicado.codigo}</strong> · {cuponAplicado.texto}</span>
                         <button type="button" className="link-texto" onClick={onQuitarCupon}>Quitar</button>
                     </div>
                 </div>

@@ -1,47 +1,33 @@
 import { useEffect, useState } from 'react';
 import { BolsaContext } from '../hooks/useBolsa';
-import { buscarPorSlug, fotoDe } from '../datos/catalogo';
+import { compra } from '../api';
 
 const clave = 'hibia-bolsa'; // dónde se guarda en el navegador
 
-// Cupones de ejemplo: porcentaje de descuento, o vencido con su fecha
-const cupones = {
-    HIBIA10: { porcentaje: 10 },
-    VERANO20: { porcentaje: 20 },
-    PRIMAVERA: { vencio: '30/11' },
-};
-
-// Bolsa de ejemplo la primera vez que se entra (dos prendas)
-function bolsaDeEjemplo() {
-    const prenda = (slug, color, talle, stock) => {
-        const p = buscarPorSlug(slug);
-        return {
-            id: `${slug}|${color}|${talle}`, slug, nombre: p.nombre, color, talle,
-            precio: p.precio, precioOferta: p.precioOferta, stock, cantidad: 1, imagen: fotoDe(slug, color),
-        };
-    };
-    return [
-        prenda('vestido-lucca', 'Chocolate', 'S', 2),
-        prenda('pantalon-lagos', 'Negro', 'M', 8),
-    ];
-}
-
-// Lo guardado en el navegador; si no hay nada (o está roto), la bolsa de ejemplo.
-// Se sacan las prendas que ya no están en el catálogo.
+// Lo guardado en el navegador; si no hay nada (o está roto), la bolsa vacía.
+// Cada ítem: { id: 'slug|Color|Talle', productoId, slug, nombre, color, talle, precio, precioOferta, stock, cantidad, imagen }
 function leerGuardada() {
     try {
         const guardada = JSON.parse(localStorage.getItem(clave));
-        return Array.isArray(guardada) ? guardada.filter((item) => buscarPorSlug(item.slug)) : bolsaDeEjemplo();
+        return Array.isArray(guardada) ? guardada : [];
     } catch {
-        return bolsaDeEjemplo();
+        return [];
     }
 }
+
+// Lo que descuenta el cupón sobre el subtotal (mismo cálculo que el back)
+const descuentoDe = (cupon, subtotal) => {
+    if (!cupon) return 0;
+    if (cupon.tipo === 'porcentaje') return Math.round((subtotal * cupon.valor) / 100);
+    if (cupon.tipo === 'monto') return Math.min(cupon.valor, subtotal);
+    return 0;
+};
 
 // Envuelve la app: la bolsa queda igual al cambiar de página y al recargar
 export default function BolsaProvider({ children }) {
     const [items, setItems] = useState(leerGuardada);
     const [abierta, setAbierta] = useState(false);
-    // Cupón aplicado: { codigo, porcentaje } (lo usan la página de la bolsa y el checkout)
+    // Cupón aplicado: { codigo, tipo: 'porcentaje' | 'monto' | 'envio', valor, texto } (lo usan la bolsa y el checkout)
     const [cupon, setCupon] = useState(null);
 
     useEffect(() => {
@@ -50,17 +36,20 @@ export default function BolsaProvider({ children }) {
 
     const cantidad = items.reduce((suma, i) => suma + i.cantidad, 0);
     const subtotal = items.reduce((suma, i) => suma + (i.precioOferta ?? i.precio) * i.cantidad, 0);
-    const descuento = cupon ? Math.round((subtotal * cupon.porcentaje) / 100) : 0;
+    const descuento = descuentoDe(cupon, subtotal);
 
-    // Devuelve el texto del error, o null si se aplicó
-    const aplicarCupon = (texto) => {
+    // Lo valida la API (POST /cupones/validar). Devuelve (promesa) el texto del error, o null si se aplicó.
+    const aplicarCupon = async (texto) => {
         const codigo = texto.trim().toUpperCase();
         if (!codigo) return 'Escribí un código.';
-        const datos = cupones[codigo];
-        if (!datos) return 'Ese código no existe. Revisá que esté bien escrito.';
-        if (datos.vencio) return `No pudimos aplicar el cupón: venció el ${datos.vencio}.`;
-        setCupon({ codigo, porcentaje: datos.porcentaje });
-        return null;
+        try {
+            const datos = await compra.validarCupon(codigo, subtotal);
+            const textoCupon = datos.tipo === 'porcentaje' ? `${datos.valor}% off` : datos.tipo === 'monto' ? 'descuento' : 'envío gratis';
+            setCupon({ codigo: datos.codigo, tipo: datos.tipo, valor: datos.valor, texto: textoCupon });
+            return null;
+        } catch (error) {
+            return error.mensaje;
+        }
     };
 
     // Si ya está la misma prenda (mismo color y talle) suma la cantidad, si no la agrega.

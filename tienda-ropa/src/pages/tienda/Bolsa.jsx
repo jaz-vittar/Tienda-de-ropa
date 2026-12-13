@@ -6,18 +6,12 @@ import ItemBolsa from '../../components/tienda/ItemBolsa';
 import ResumenBolsa from '../../components/tienda/ResumenBolsa';
 import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import { useBolsa } from '../../hooks/useBolsa';
-import { buscarPorSlug } from '../../datos/catalogo';
+import { catalogo, compra, useApi } from '../../api';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/paginas/bolsa.css';
 
 const envioGratisDesde = 250000;
 
-// Costo de envío de ejemplo: Gran San Miguel de Tucumán (CP 4000 a 4199) más barato que el resto del país
-const costoEnvio = (cp) => (Number(cp) >= 4000 && Number(cp) < 4200 ? 6900 : 8900);
-
-// "Sumá a tu bolsa": se muestran los primeros 4 que no estén ya en la bolsa
-const sugeridos = ['bolso-tachas', 'bolso-hombro', 'aros-brillos', 'camisa-kitty', 'gorra-gatos', 'panuelo-salamanca']
-    .map(buscarPorSlug);
 
 // /bolsa
 export default function Bolsa() {
@@ -25,9 +19,8 @@ export default function Bolsa() {
     const [errorCupon, setErrorCupon] = useState(null);
     const [codigoPostal, setCodigoPostal] = useState(null);
     const [errorEnvio, setErrorEnvio] = useState(null);
-    const [favoritos, setFavoritos] = useState(() => new Set());
 
-    const usarCupon = (codigo) => setErrorCupon(aplicarCupon(codigo));
+    const usarCupon = async (codigo) => setErrorCupon(await aplicarCupon(codigo));
 
     const calcularEnvio = (cp) => {
         if (!/^\d{4}$/.test(cp)) {
@@ -38,11 +31,14 @@ export default function Bolsa() {
         setCodigoPostal(cp);
     };
 
-    // Se recalcula solo si cambia la bolsa (ej: al sumar prendas llega al envío gratis)
+    // Envío a domicilio según la API (POST /envios/cotizar). Se vuelve a pedir si cambia la bolsa
+    // (ej: al sumar prendas llega al envío gratis).
+    const neto = subtotal - descuento;
+    const cotizacion = useApi(() => (codigoPostal ? compra.cotizarEnvio(codigoPostal, neto) : Promise.resolve(null)), [codigoPostal, neto]);
     let envio;
-    if (codigoPostal) {
-        const gratis = subtotal - descuento >= envioGratisDesde;
-        const costo = gratis ? 0 : costoEnvio(codigoPostal);
+    if (codigoPostal && cotizacion.datos) {
+        const costo = cotizacion.datos.domicilio;
+        const gratis = costo === 0;
         envio = {
             costo,
             texto: gratis
@@ -51,17 +47,10 @@ export default function Bolsa() {
         };
     }
 
-    const alternarFavorito = (producto) => {
-        setFavoritos((prev) => {
-            const nuevos = new Set(prev);
-            if (nuevos.has(producto.slug)) nuevos.delete(producto.slug);
-            else nuevos.add(producto.slug);
-            return nuevos;
-        });
-    };
-
+    // "Sumá a tu bolsa": accesorios de la API, los primeros 4 que no estén ya en la bolsa
+    const { datos: accesorios } = useApi(() => catalogo.productos({ categoria: 'accesorios', porPagina: 8 }), []);
     const enLaBolsa = new Set(items.map((i) => i.slug));
-    const paraSumar = sugeridos.filter((p) => !enLaBolsa.has(p.slug)).slice(0, 4);
+    const paraSumar = (accesorios?.productos ?? []).filter((p) => !enLaBolsa.has(p.slug) && !p.sinStock).slice(0, 4);
 
     return (
         <div className="bolsa contenedor">
@@ -103,7 +92,7 @@ export default function Bolsa() {
                         errorCupon={errorCupon}
                         onQuitarCupon={() => { quitarCupon(); setErrorCupon(null); }}
                         onCalcularEnvio={calcularEnvio}
-                        errorEnvio={errorEnvio}
+                        errorEnvio={errorEnvio ?? cotizacion.error?.mensaje}
                     />
                 </div>
             )}
@@ -114,13 +103,7 @@ export default function Bolsa() {
                     <h2 id="titulo-sumar" className="bolsa__subtitulo">Sumá a tu bolsa</h2>
                     <div className="bolsa__sugeridos">
                         {paraSumar.map((producto) => (
-                            <TarjetaProducto
-                                key={producto.slug}
-                                producto={producto}
-                                disposicion="apilada"
-                                favorito={favoritos.has(producto.slug)}
-                                onFavorito={alternarFavorito}
-                            />
+                            <TarjetaProducto key={producto.slug} producto={producto} disposicion="apilada" />
                         ))}
                     </div>
                 </section>
