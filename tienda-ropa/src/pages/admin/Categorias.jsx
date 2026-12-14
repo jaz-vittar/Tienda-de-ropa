@@ -6,17 +6,25 @@ import SeccionAdmin from '../../components/admin/SeccionAdmin';
 import ArbolCategorias from '../../components/admin/ArbolCategorias';
 import FormCategoria from '../../components/admin/FormCategoria';
 import { categoriasAdmin, mover } from '../../datos/admin';
+import { estaActiva, guardarActiva } from '../../utils/categoriasVisibles';
 import '../../styles/admin/paginas/categorias.css';
 
 // Las principales suman los productos de sus subcategorías
 const conTotales = (arbol) => arbol.map((c) => (c.hijas.length ? { ...c, cantidad: c.hijas.reduce((s, h) => s + h.cantidad, 0) } : c));
+
+// Activa o no: lo último que se guardó en este navegador (la API todavía no lo guarda)
+const conVisibilidad = (arbol) => arbol.map((c) => ({
+    ...c,
+    activa: estaActiva(c.id),
+    hijas: c.hijas.map((h) => ({ ...h, activa: estaActiva(h.id) })),
+}));
 
 // Busca una categoría (principal o subcategoría) por id
 const buscar = (arbol, id) => arbol.flatMap((c) => [c, ...c.hijas]).find((c) => c.id === id);
 
 // /admin/categorias
 export default function Categorias() {
-    const [arbol, setArbol] = useState(categoriasAdmin);
+    const [arbol, setArbol] = useState(() => conVisibilidad(categoriasAdmin));
     const [elegida, setElegida] = useState('vestidos'); // id, o 'nueva'
     const [aviso, setAviso] = useState('');
     const refForm = useRef(null);
@@ -41,7 +49,8 @@ export default function Categorias() {
         setArbol((a) => {
             // la saco de donde esté y la vuelvo a poner bajo su padre (si cambió, va al final)
             const anterior = categoria ? buscar(a, categoria.id) : null;
-            const nueva = { ...anterior, ...datos, id, hijas: anterior?.hijas ?? [], cantidad: anterior?.cantidad ?? 0 };
+            // (activa no sale del formulario: se cambia con su botón y puede haber cambiado después de abrirlo)
+            const nueva = { ...anterior, ...datos, id, activa: anterior?.activa ?? true, hijas: anterior?.hijas ?? [], cantidad: anterior?.cantidad ?? 0 };
             const mismoLugar = anterior && (anterior.padre ?? '') === (datos.padre ?? '');
             let resultado;
             if (anterior && mismoLugar) {
@@ -63,12 +72,13 @@ export default function Categorias() {
     };
 
     const activar = (activa) => {
+        guardarActiva(elegida, activa);
         setArbol((a) => a.map((c) => (c.id === elegida
             ? { ...c, activa }
             : { ...c, hijas: c.hijas.map((h) => (h.id === elegida ? { ...h, activa } : h)) })));
         setAviso(activa
-            ? `"${categoria.nombre}" vuelve a verse en la tienda.`
-            : `"${categoria.nombre}" ya no se ve en la tienda. Sus productos siguen activos.`);
+            ? `"${categoria.nombre}" vuelve a verse en el menú de la tienda.`
+            : `"${categoria.nombre}" ya no se ve en el menú de la tienda. Sus productos siguen activos.`);
     };
 
     const eliminar = () => {

@@ -61,7 +61,6 @@ export default function LayoutTienda() {
                 abierto={menuAbierto}
                 onCerrar={() => setMenuAbierto(false)}
                 onBuscar={buscar}
-                destacado={{ texto: 'Sastrería', to: '/sastreria', imagen: '/img/productos/sastreria/blazer-corvus/esmeralda-4.jpg' }}
             />
             <BuscadorDesplegable
                 abierto={buscadorAbierto}

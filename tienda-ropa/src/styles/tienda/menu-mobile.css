@@ -53,18 +53,9 @@
     transform: translateX(4px);
 }
 
-.menu-mobile__destacado {
-    position: relative;
-    display: block;
-}
-
-.menu-mobile__destacado-texto {
-    position: absolute;
-    left: 16px;
-    bottom: 16px;
-    padding: 14px 22px;
-    background: var(--color-fondo);
-    color: var(--color-texto);
+/* "Ver todo": lleva a toda la categoría de la pestaña elegida */
+.menu-mobile__todo {
+    justify-content: space-between;
 }
 
 .menu-mobile__extra a {

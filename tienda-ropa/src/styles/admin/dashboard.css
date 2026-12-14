@@ -18,7 +18,7 @@
     }
 
     .grilla-metricas .tarjeta-metrica__valor {
-        font-size: clamp(20px, 15cqi, 28px);
+        font-size: min(28px, 22cqi);
     }
 }
 
@@ -29,7 +29,7 @@
 }
 
 .tarjeta-metrica {
-    /* el tamaño del número se calcula con el ancho de la tarjeta (cqi), así "$ 1.351.100" no se sale */
+    /* cqi: el ancho de la tarjeta, para que el número no se salga */
     container-type: inline-size;
     min-width: 0;
     min-height: 170px;
@@ -45,11 +45,6 @@
     margin: 0;
 }
 
-/* El número va abajo: así queda alineado aunque el título de alguna tarjeta ocupe dos líneas */
-.tarjeta-metrica .tarjeta-metrica__valor {
-    margin-top: auto;
-}
-
 .tarjeta-metrica__cabecera {
     display: flex;
     align-items: center;
@@ -62,9 +57,9 @@
 }
 
 .tarjeta-metrica__valor {
-    /* hasta 11 caracteres ("$ 1.351.100") entran en el ancho de la tarjeta */
+    /* el tamaño de siempre; solo se achica si un monto largo ("$ 12.351.100", unos 4,4 em) no entra en la tarjeta */
     font-family: var(--fuente-titulos);
-    font-size: clamp(22px, 14cqi, 56px);
+    font-size: min(clamp(34px, 3.4vw, 56px), 22cqi);
     white-space: nowrap;
     line-height: 1.1;
     letter-spacing: var(--tracking-titulo);

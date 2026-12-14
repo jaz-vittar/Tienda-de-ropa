@@ -73,8 +73,8 @@
 .ficha-cliente__numeros dd {
     margin: 0;
     font-family: var(--fuente-titulos);
-    /* según el ancho del recuadro, así "$ 1.240.000" no se sale */
-    font-size: clamp(18px, 14cqi, 28px);
+    /* el tamaño de siempre; solo se achica si "$ 1.240.000" no entra en el recuadro */
+    font-size: min(clamp(22px, 1.9vw, 28px), 22cqi);
     white-space: nowrap;
 }
 
