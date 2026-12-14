@@ -71,6 +71,7 @@ export default function Productos() {
     const [elegidos, setElegidos] = useState([]);
     const [aBorrar, setABorrar] = useState(null); // un producto o 'seleccion'
     const [aviso, setAviso] = useState(state?.aviso ?? '');
+    const [guardando, setGuardando] = useState([]); // ids que se están guardando en la API
     const filtro = filtros.some((f) => f.valor === params.get('filtro')) ? params.get('filtro') : 'todos';
 
     const cambiarFiltro = (valor) => {
@@ -94,17 +95,25 @@ export default function Productos() {
     // Acciones
     const marcar = (ids, activo) => setCambios((c) => ({ ...c, ...Object.fromEntries(ids.map((id) => [id, { activo }])) }));
     // Activar / desactivar: se ve al instante y vuelve atrás si la API da error. Las copias son solo de esta página.
-    const activar = async (ids, activo) => {
+    // Mientras se guarda, el interruptor queda deshabilitado y se avisa "Guardando…" (la API en Render puede tardar);
+    // si se recarga antes de que responda, el cambio se pierde.
+    const activar = async (ids, activo, { avisar = true } = {}) => {
         const anteriores = Object.fromEntries(ids.map((id) => [id, lista.find((p) => p.id === id)?.activo]));
+        const deLaApi = ids.filter((id) => typeof id === 'number');
         marcar(ids, activo);
-        const resultados = await Promise.allSettled(
-            ids.filter((id) => typeof id === 'number').map((id) => admin.activarProducto(id, activo)),
-        );
+        setGuardando((g) => [...g, ...deLaApi]);
+        if (avisar && deLaApi.length) setAviso('Guardando…');
+        const resultados = await Promise.allSettled(deLaApi.map((id) => admin.activarProducto(id, activo)));
+        setGuardando((g) => g.filter((id) => !deLaApi.includes(id)));
         const fallo = resultados.find((r) => r.status === 'rejected');
         if (fallo) {
             setCambios((c) => ({ ...c, ...Object.fromEntries(ids.map((id) => [id, { activo: anteriores[id] }])) }));
             setAviso(fallo.reason?.mensaje ?? 'No pudimos guardar el cambio. Probá de nuevo.');
             return false;
+        }
+        if (avisar) {
+            const nombre = lista.find((p) => p.id === ids[0])?.nombre;
+            setAviso(`Guardado: "${nombre}" ${activo ? 'ya se ve en la tienda' : 'ya no se ve en la tienda'}.`);
         }
         return true;
     };
@@ -122,7 +131,8 @@ export default function Productos() {
     };
     const activarElegidos = async (activo) => {
         const cantidad = elegidos.length;
-        if (await activar(elegidos, activo)) {
+        setAviso('Guardando…');
+        if (await activar(elegidos, activo, { avisar: false })) {
             setAviso(`${cantidad} ${cantidad === 1 ? 'producto' : 'productos'} ${activo ? 'activados' : 'desactivados'}.`);
             setElegidos([]);
         }
@@ -157,7 +167,7 @@ export default function Productos() {
             clave: 'estado', titulo: 'Estado',
             render: (p) => (
                 <span onClick={(e) => e.stopPropagation()}>
-                    <Interruptor activo={p.activo} onCambiar={(activo) => activar([p.id], activo)} etiqueta={`${p.nombre} activo en la tienda`} ocultarEtiqueta />
+                    <Interruptor activo={p.activo} disabled={guardando.includes(p.id)} onCambiar={(activo) => activar([p.id], activo)} etiqueta={`${p.nombre} activo en la tienda`} ocultarEtiqueta />
                 </span>
             ),
         },

@@ -5,19 +5,21 @@ import MenuCuenta from '../../../components/tienda/MenuCuenta';
 import { useSesion } from '../../../hooks/useSesion';
 import { cuenta, useApi } from '../../../api';
 import { adaptarPedido } from '../../../utils/pedidosCliente';
+import { guardarDatosCuenta, leerDatosCuenta } from '../../../utils/datosCuenta';
 import '../../../styles/paginas/mi-cuenta.css';
 
-// Nombre, email y teléfono salen de la sesión; DNI y novedades todavía son de ejemplo (el back no los guarda).
+// Nombre, email y teléfono salen de la sesión; DNI y novedades, de este navegador (utils/datosCuenta.js).
 // La sesión guarda el nombre completo ("Camila Méndez"): acá se separa en nombre y apellido.
 const datosDeCuenta = (usuario) => {
     const [nombre, ...apellido] = usuario.nombre.split(' ');
+    const guardados = leerDatosCuenta(usuario);
     return {
         nombre,
         apellido: apellido.join(' '),
         email: usuario.email,
         telefono: usuario.telefono ?? '',
-        dni: '38123456',
-        novedades: true,
+        dni: guardados.dni ?? '',
+        novedades: guardados.novedades ?? true,
     };
 };
 
@@ -41,6 +43,7 @@ export default function MiCuenta() {
                 nombre: `${datos.nombre} ${datos.apellido}`.trim(),
                 telefono: datos.telefono || null,
             });
+            guardarDatosCuenta(guardado, { dni: datos.dni, novedades: datos.novedades });
             setUsuario({ ...datos, email: guardado.email });
             sesion.actualizarUsuario(guardado);
             return null;

@@ -13,6 +13,7 @@ import Aviso from '../../components/ui/Aviso';
 import { catalogo, compra } from '../../api';
 import { useBolsa } from '../../hooks/useBolsa';
 import { useSesion } from '../../hooks/useSesion';
+import { guardarDatosCuenta, leerDatosCuenta } from '../../utils/datosCuenta';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/paginas/checkout.css';
 
@@ -114,7 +115,9 @@ export default function Checkout() {
     // Si ingresó, completamos sus datos
     const [datos, setDatos] = useState(() => {
         const [nombre = '', ...apellido] = (usuario?.nombre ?? '').split(' ');
-        return { email: usuario?.email ?? '', nombre, apellido: apellido.join(' '), telefono: usuario?.telefono ?? '', dni: '', novedades: true };
+        // El DNI lo guarda Mis datos en este navegador (la API todavía no lo tiene)
+        const { dni = '' } = leerDatosCuenta(usuario);
+        return { email: usuario?.email ?? '', nombre, apellido: apellido.join(' '), telefono: usuario?.telefono ?? '', dni, novedades: true };
     });
     const [entrega, setEntrega] = useState({
         tipo: 'domicilio', calle: '', numero: '', piso: '', ciudad: '', provincia: 'Tucumán', cp: '', indicaciones: '', local: 'centro',
@@ -175,6 +178,8 @@ export default function Checkout() {
                 medio: pago.medio,
                 email: datos.email,
             });
+            // Si compró con su cuenta, recordamos el DNI para la próxima compra
+            guardarDatosCuenta(usuario, { dni: datos.dni });
             vaciar();
             irAPaso(3);
         } catch (error) {

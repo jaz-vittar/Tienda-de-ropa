@@ -4,6 +4,7 @@ import Campo from '../../../components/ui/Campo';
 import CampoContrasena from '../../../components/ui/CampoContrasena';
 import Casilla from '../../../components/ui/Casilla';
 import Aviso from '../../../components/ui/Aviso';
+import { dniValido } from '../../../utils/datosCuenta';
 
 const contrasenaVacia = { actual: '', nueva: '', repetir: '' };
 
@@ -13,6 +14,7 @@ export default function MisDatos() {
     const [guardado, setGuardado] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const [errorGuardar, setErrorGuardar] = useState(null);
+    const [errorDni, setErrorDni] = useState('');
 
     const [cambiandoContrasena, setCambiandoContrasena] = useState(false);
     const [contrasena, setContrasena] = useState(contrasenaVacia);
@@ -23,11 +25,16 @@ export default function MisDatos() {
         const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
         setDatos((d) => ({ ...d, [campo]: valor }));
         setGuardado(false);
+        if (campo === 'dni') setErrorDni('');
     };
 
-    // Nombre y teléfono se guardan en la base (setUsuario devuelve el error, o null)
+    // Nombre y teléfono se guardan en la base; DNI y novedades, en el navegador (setUsuario devuelve el error, o null)
     const guardar = async (e) => {
         e.preventDefault();
+        if (datos.dni && !dniValido(datos.dni)) {
+            setErrorDni('El DNI tiene 7 u 8 números, sin puntos.');
+            return;
+        }
         setGuardando(true);
         const error = await setUsuario(datos);
         setGuardando(false);
@@ -73,8 +80,11 @@ export default function MisDatos() {
                         etiqueta="DNI"
                         inputMode="numeric"
                         className="mis-datos__ancho"
+                        maxLength={8}
                         value={datos.dni}
                         onChange={cambiar('dni')}
+                        error={errorDni}
+                        ayuda="Se completa solo cuando comprás."
                     />
                 </div>
 
