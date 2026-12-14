@@ -96,12 +96,12 @@ async function guardarProducto(tx, id, datos) {
             `INSERT INTO productos (slug, nombre, descripcion, categoria_id, precio, precio_oferta, nuevo, destacado, activo, detalles)
              VALUES (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`, valores);
         id = rows[0].id;
+        // slug único, solo al crear: si ya hay otro con el mismo, se le agrega el id.
+        // Al editar se mantiene, para no romper links, favoritos ni bolsas guardadas.
+        const base = aSlug(datos.nombre) || 'producto';
+        const choca = await tx.query('SELECT 1 FROM productos WHERE slug = $1 AND id <> $2', [base, id]);
+        await tx.query('UPDATE productos SET slug = $1 WHERE id = $2', [choca.rowCount ? `${base}-${id}` : base, id]);
     }
-
-    // slug único: si ya hay otro con el mismo, se le agrega el id
-    const base = aSlug(datos.nombre) || 'producto';
-    const choca = await tx.query('SELECT 1 FROM productos WHERE slug = $1 AND id <> $2', [base, id]);
-    await tx.query('UPDATE productos SET slug = $1 WHERE id = $2', [choca.rowCount ? `${base}-${id}` : base, id]);
 
     await tx.query('DELETE FROM producto_imagenes WHERE producto_id = $1', [id]);
     for (const [orden, foto] of datos.imagenes.entries()) {
