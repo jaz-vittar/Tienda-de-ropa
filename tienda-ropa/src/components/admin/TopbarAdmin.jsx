@@ -5,8 +5,8 @@ import BuscadorPill from '../ui/BuscadorPill';
 import '../../styles/admin/layout-admin.css';
 
 // Buscador general + Ver tienda + campanita con los avisos
-// notificaciones: [{ id, texto, detalle, to, nueva }]
-export default function TopbarAdmin({ onBuscar, onAbrirMenu, notificaciones = [], urlTienda = '/' }) {
+// notificaciones: [{ id, texto, detalle, to, nueva }]   onVerAvisos: al abrir la campanita
+export default function TopbarAdmin({ onBuscar, onAbrirMenu, notificaciones = [], onVerAvisos, urlTienda = '/' }) {
     const nuevas = notificaciones.filter((n) => n.nueva).length;
 
     return (
@@ -20,7 +20,7 @@ export default function TopbarAdmin({ onBuscar, onAbrirMenu, notificaciones = []
                     <Icono nombre="ojo" tamanio={16} />
                     <span className="topbar-admin__texto">Ver tienda</span>
                 </a>
-                <Dropdown align="end">
+                <Dropdown align="end" onToggle={(abierto) => abierto && onVerAvisos?.()}>
                     <Dropdown.Toggle
                         as="button"
                         type="button"
