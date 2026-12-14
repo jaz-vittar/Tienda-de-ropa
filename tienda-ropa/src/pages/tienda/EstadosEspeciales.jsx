@@ -63,7 +63,8 @@ export default function EstadosEspeciales() {
                     <Link to="/cuenta/favoritos" className="btn">Ir a favoritos</Link>
                 </EstadoVacio>
 
-                <EstadoVacio icono="mail" titulo="Revisá tu email" texto="Te mandamos un link para crear una contraseña nueva.">
+                <EstadoVacio icono="mail" titulo="Recuperar contraseña" texto="Por ahora la tienda no manda emails. Si no recordás tu contraseña, escribinos desde Ayuda.">
+                    <Link to="/ayuda" className="btn">Ir a ayuda</Link>
                     <Link to="/login" className="btn btn--contorno">Volver a ingresar</Link>
                 </EstadoVacio>
             </div>
