@@ -30,7 +30,7 @@ npm run dev               # se reinicia sola al guardar cambios
 
 Probá en el navegador: <http://localhost:3000/api/salud> y <http://localhost:3000/api/productos>.
 
-Para probar todas las rutas de una: `npm run probar` (prueba la API publicada en Render) o `npm run probar -- http://localhost:3000/api` (la local). Hace una compra de prueba y la cancela, así el stock queda igual.
+Para probar todas las rutas de una: `npm run probar` (prueba la API publicada en Render) o `npm run probar -- http://localhost:3000/api` (la local). Hace una compra de prueba y la cancela, así el stock queda igual. Después, `npm run limpiar-pruebas` borra esos pedidos cancelados de "Prueba automática" (usa la base del `.env`).
 
 Usuarios de prueba: `admin@tienda.com` / `admin123` (dueña) · `sofia@hibia.com.ar` / `admin123` (admin) · `tomas@hibia.com.ar` / `vendedora123` (vendedora) · `cliente@tienda.com` / `cliente123`.
 Cupones válidos: `HIBIA10` y `VERANO20` (desde $150.000). Cupón vencido: `INVIERNO20`.

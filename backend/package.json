@@ -10,7 +10,8 @@
     "db:local": "node scripts/db-local.js",
     "db:init": "node --env-file-if-exists=.env scripts/init-db.js",
     "db:generar": "node scripts/generar-seed.js",
-    "probar":"node scripts/probar-api.js"
+    "probar":"node scripts/probar-api.js",
+    "limpiar-pruebas": "node --env-file-if-exists=.env scripts/limpiar-pruebas.js"
   },
   "engines": {
     "node": ">=22"
