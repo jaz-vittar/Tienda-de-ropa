@@ -14,6 +14,7 @@ const seccionesPorDefecto = [
     {
         clave: 'mujer',
         texto: 'Mujer',
+        todo: '/mujer',
         links: [
             { texto: 'Novedades', to: '/novedades' },
             { texto: 'Vestidos', to: '/vestidos', id: 'vestidos' },
@@ -36,7 +37,7 @@ const seccionesPorDefecto = [
             { texto: 'Gorras', to: '/accesorios/gorras', id: 'gorras' },
         ],
     },
-    { clave: 'sale', texto: 'Sale', todo: '/sale', links: [] },
+    { clave: 'sale', texto: 'Sale', links: [{ texto: 'Todo el sale', to: '/sale' }] },
 ];
 
 const extras = [
@@ -48,13 +49,19 @@ const extras = [
 // Solo para vendedora, admin y dueña (a los clientes no les aparece)
 const linkPanel = { texto: 'Administración', to: '/admin', icono: 'escudo' };
 
-// Cada sección muestra sus links y, si tiene `todo`, un "Ver todo" con todo lo de esa categoría.
+// Cada sección muestra sus links y, si tiene `todo`, al final un "Ver todo" con todo lo de esa categoría.
 // Las categorías desactivadas en /admin/categorias (id) no aparecen.
 export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones: todas = seccionesPorDefecto }) {
     const ocultas = useCategoriasOcultas();
     const secciones = todas
         .filter((s) => !ocultas.includes(s.clave))
-        .map((s) => ({ ...s, links: s.links.filter((l) => !l.id || !ocultas.includes(l.id)) }));
+        .map((s) => ({
+            ...s,
+            links: [
+                ...s.links.filter((l) => !l.id || !ocultas.includes(l.id)),
+                ...(s.todo ? [{ texto: 'Ver todo', to: s.todo }] : []),
+            ],
+        }));
     const [seccion, setSeccion] = useState(secciones[0]?.clave);
     const actual = secciones.find((s) => s.clave === seccion) ?? secciones[0];
     const { usuario } = useSesion();
@@ -96,13 +103,6 @@ export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones: tod
                         </li>
                     ))}
                 </ul>
-                )}
-
-                {actual?.todo && (
-                    <Link to={actual.todo} className="btn btn--contorno btn--ancho menu-mobile__todo" onClick={onCerrar}>
-                        Ver todo
-                        <Icono nombre="flechaDer" tamanio={18} />
-                    </Link>
                 )}
 
                 <ul className="menu-mobile__extra">

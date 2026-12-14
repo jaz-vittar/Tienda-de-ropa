@@ -12,7 +12,7 @@ import PanelFiltros, { BotonFiltros } from '../../components/tienda/PanelFiltros
 import { TarjetasCargando, ErrorCarga } from '../../components/tienda/TarjetaCargando';
 import NoEncontrada from './NoEncontrada';
 import { aSlug } from '../../utils/formato';
-import { categorias, productosDeCategoria } from '../../datos/catalogo';
+import { categorias, categoriasMujer, productosDeCategoria } from '../../datos/catalogo';
 import { catalogo, slugCategoria, useApi } from '../../api';
 import '../../styles/paginas/listado.css';
 
@@ -28,7 +28,29 @@ const ordenes = [
     { valor: 'precio-desc', texto: 'Mayor precio', api: 'precio_desc' },
 ];
 
-// /vestidos, /vestidos/midi, /novedades, /sale...
+// /mujer no es una categoría de la API: se piden las de ropa (todas sus páginas), se juntan sin
+// repetir (hay prendas que están en dos, como los pantalones de sastrería) y se ordenan acá.
+async function todaLaRopa({ orden, ...filtros }) {
+    const deUna = async (categoria) => {
+        const lista = [];
+        for (let pagina = 1, paginas = 1; pagina <= paginas; pagina += 1) {
+            const respuesta = await catalogo.productos({ ...filtros, categoria, orden, pagina, porPagina: 48 });
+            lista.push(...respuesta.productos);
+            paginas = respuesta.paginas;
+        }
+        return lista;
+    };
+    const listas = await Promise.all(categoriasMujer.map(deUna));
+    const productos = [...new Map(listas.flat().map((pr) => [pr.id, pr])).values()];
+    const precio = (pr) => pr.precioOferta ?? pr.precio;
+    const comparar = {
+        precio_asc: (a, b) => precio(a) - precio(b) || a.id - b.id,
+        precio_desc: (a, b) => precio(b) - precio(a) || a.id - b.id,
+    }[orden] ?? ((a, b) => Number(b.nuevo) - Number(a.nuevo) || b.id - a.id); // nuevos primero
+    return { productos: productos.sort(comparar), total: productos.length };
+}
+
+// /mujer, /vestidos, /vestidos/midi, /novedades, /sale...
 export default function Listado() {
     const { categoria, subcategoria } = useParams();
     const datos = categorias[categoria];
@@ -65,8 +87,14 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
         orden: ordenes.find((o) => o.valor === orden)?.api,
         porPagina: mostrados,
     };
-    const { datos: respuesta, cargando, error, recargar } = useApi(() => catalogo.productos(filtros), [JSON.stringify(filtros)]);
-    const productos = respuesta?.productos ?? [];
+    // En /mujer llega toda la lista de una vez: "Ver más" solo muestra más, sin volver a pedirla
+    const esMujer = clave === 'mujer';
+    const filtrosRopa = { talle: filtros.talle, color: filtros.color, orden: filtros.orden };
+    const { datos: respuesta, cargando, error, recargar } = useApi(
+        () => (esMujer ? todaLaRopa(filtrosRopa) : catalogo.productos(filtros)),
+        [JSON.stringify(esMujer ? filtrosRopa : filtros)],
+    );
+    const productos = (respuesta?.productos ?? []).slice(0, mostrados);
     const total = respuesta?.total ?? 0;
 
     // Chips de filtros activos: "Talle M", "Lino", "Bordó"
@@ -89,7 +117,9 @@ function ListadoCategoria({ clave, datos, subcategoria }) {
     const migas = [{ texto: 'Inicio', to: '/' }, { texto: datos.titulo, to: url }];
     if (subcategoria) migas.push({ texto: subcategoria });
 
-    const subcategorias = datos.subcategorias.length > 0
+    const subcategorias = esMujer
+        ? [{ texto: 'Ver todo', to: url }, ...categoriasMujer.map((c) => ({ texto: categorias[c].titulo, to: `/${c}` }))]
+        : datos.subcategorias.length > 0
         ? [{ texto: 'Ver todo', to: url }, ...datos.subcategorias.map((s) => ({ texto: s, to: `${url}/${aSlug(s)}` }))]
         : [];
 

@@ -6,6 +6,7 @@ import { fotos } from './fotos';
 // Novedades y Sale no tienen productos propios: se arman con "nuevo" y "precioOferta"
 export const categorias = {
     novedades: { titulo: 'Novedades', subcategorias: [] },
+    mujer: { titulo: 'Mujer', subcategorias: [] }, // toda la ropa: junta las de categoriasMujer
     vestidos: { titulo: 'Vestidos', subcategorias: ['Cortos', 'Midi', 'Largos', 'Fiesta', 'Monos'] },
     sastreria: { titulo: 'Sastrería', subcategorias: ['Blazers', 'Pantalones', 'Chalecos'] },
     tejidos: { titulo: 'Tejidos', subcategorias: ['Sweaters', 'Tops'] },
@@ -16,6 +17,9 @@ export const categorias = {
     sale: { titulo: 'Sale', subcategorias: [] },
     'mas-vendidos': { titulo: 'Más vendidos', subcategorias: [] },
 };
+
+// Las categorías de ropa que forman /mujer (todo menos accesorios)
+export const categoriasMujer = ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras'];
 
 // Color de cada muestra del selector de color
 export const coloresHex = {
@@ -110,6 +114,7 @@ export function productosDeCategoria(clave) {
     if (clave === 'novedades') return productos.filter((pr) => pr.nuevo);
     if (clave === 'mas-vendidos') return masVendidos.map((slug) => productos.find((pr) => pr.slug === slug));
     if (clave === 'sale') return productos.filter((pr) => pr.precioOferta);
+    if (clave === 'mujer') return productos.filter((pr) => pr.categorias.some((c) => categoriasMujer.includes(c)));
     return productos.filter((pr) => pr.categorias.includes(clave));
 }
 

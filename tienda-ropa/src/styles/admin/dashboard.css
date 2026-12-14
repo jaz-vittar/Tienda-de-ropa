@@ -18,7 +18,7 @@
     }
 
     .grilla-metricas .tarjeta-metrica__valor {
-        font-size: min(28px, 22cqi);
+        font-size: min(28px, 20cqi);
     }
 }
 
@@ -59,7 +59,7 @@
 .tarjeta-metrica__valor {
     /* el tamaño de siempre; solo se achica si un monto largo ("$ 12.351.100", unos 4,4 em) no entra en la tarjeta */
     font-family: var(--fuente-titulos);
-    font-size: min(clamp(34px, 3.4vw, 56px), 22cqi);
+    font-size: min(clamp(34px, 3.4vw, 56px), 20cqi);
     white-space: nowrap;
     line-height: 1.1;
     letter-spacing: var(--tracking-titulo);

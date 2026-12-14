@@ -74,7 +74,7 @@
     margin: 0;
     font-family: var(--fuente-titulos);
     /* el tamaño de siempre; solo se achica si "$ 1.240.000" no entra en el recuadro */
-    font-size: min(clamp(22px, 1.9vw, 28px), 22cqi);
+    font-size: min(clamp(22px, 1.9vw, 28px), 18cqi);
     white-space: nowrap;
 }
 
