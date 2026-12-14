@@ -11,6 +11,13 @@ const contrasenaVacia = { actual: '', nueva: '', repetir: '' };
 export default function MisDatos() {
     const { usuario, setUsuario } = useOutletContext();
     const [datos, setDatos] = useState(usuario);
+    // Al abrir la página Mi cuenta se pone al día con la sesión (puede llegar el DNI un momento después):
+    // si el campo sigue vacío, lo completamos
+    const [dniSesion, setDniSesion] = useState(usuario.dni);
+    if (usuario.dni !== dniSesion) {
+        setDniSesion(usuario.dni);
+        if (usuario.dni && !datos.dni) setDatos((d) => ({ ...d, dni: usuario.dni }));
+    }
     const [guardado, setGuardado] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const [errorGuardar, setErrorGuardar] = useState(null);
@@ -84,7 +91,7 @@ export default function MisDatos() {
                         value={datos.dni}
                         onChange={cambiar('dni')}
                         error={errorDni}
-                        ayuda="Se completa solo cuando comprás."
+                        ayuda="Se completa solo cuando comprás con tu cuenta."
                     />
                 </div>
 

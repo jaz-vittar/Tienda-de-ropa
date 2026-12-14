@@ -6,30 +6,31 @@ import SeccionAdmin from '../../components/admin/SeccionAdmin';
 import ArbolCategorias from '../../components/admin/ArbolCategorias';
 import FormCategoria from '../../components/admin/FormCategoria';
 import { categoriasAdmin, mover } from '../../datos/admin';
-import { estaActiva, guardarActiva } from '../../utils/categoriasVisibles';
+import { admin, catalogo, useApi } from '../../api';
+import { slugApi } from '../../utils/categoriasVisibles';
 import '../../styles/admin/paginas/categorias.css';
 
 // Las principales suman los productos de sus subcategorías
 const conTotales = (arbol) => arbol.map((c) => (c.hijas.length ? { ...c, cantidad: c.hijas.reduce((s, h) => s + h.cantidad, 0) } : c));
-
-// Activa o no: lo último que se guardó en este navegador (la API todavía no lo guarda)
-const conVisibilidad = (arbol) => arbol.map((c) => ({
-    ...c,
-    activa: estaActiva(c.id),
-    hijas: c.hijas.map((h) => ({ ...h, activa: estaActiva(h.id) })),
-}));
 
 // Busca una categoría (principal o subcategoría) por id
 const buscar = (arbol, id) => arbol.flatMap((c) => [c, ...c.hijas]).find((c) => c.id === id);
 
 // /admin/categorias
 export default function Categorias() {
-    const [arbol, setArbol] = useState(() => conVisibilidad(categoriasAdmin));
+    const [arbol, setArbol] = useState(categoriasAdmin);
     const [elegida, setElegida] = useState('vestidos'); // id, o 'nueva'
     const [aviso, setAviso] = useState('');
     const refForm = useRef(null);
 
-    const categoria = elegida === 'nueva' ? null : buscar(arbol, elegida);
+    // Activa o no: sale de la API (GET /categorias). Mientras se guarda un cambio, se muestra el nuevo valor.
+    const enApi = useApi(() => catalogo.categorias(), []);
+    const activas = new Map((enApi.datos ?? []).map((c) => [c.slug, c.activo]));
+    const [cambiando, setCambiando] = useState({}); // slug -> valor que se está guardando
+    const activa = (c) => cambiando[slugApi(c)] ?? activas.get(slugApi(c)) ?? c.activa;
+    const arbolVisto = arbol.map((c) => ({ ...c, activa: activa(c), hijas: c.hijas.map((h) => ({ ...h, activa: activa(h) })) }));
+
+    const categoria = elegida === 'nueva' ? null : buscar(arbolVisto, elegida);
     const todas = arbol.flatMap((c) => [c, ...c.hijas]);
 
     // En pantallas chicas el formulario queda abajo: lo acercamos
@@ -71,14 +72,27 @@ export default function Categorias() {
         setAviso(categoria ? `Guardamos "${datos.nombre}".` : `Creamos la categoría "${datos.nombre}".`);
     };
 
-    const activar = (activa) => {
-        guardarActiva(elegida, activa);
-        setArbol((a) => a.map((c) => (c.id === elegida
-            ? { ...c, activa }
-            : { ...c, hijas: c.hijas.map((h) => (h.id === elegida ? { ...h, activa } : h)) })));
-        setAviso(activa
-            ? `"${categoria.nombre}" vuelve a verse en el menú de la tienda.`
-            : `"${categoria.nombre}" ya no se ve en el menú de la tienda. Sus productos siguen activos.`);
+    const activar = async (nueva) => {
+        const slug = slugApi(categoria);
+        const { nombre } = categoria;
+        if (!activas.has(slug)) {
+            setAviso(['mujer', 'sale'].includes(slug)
+                ? `"${nombre}" es una sección fija del menú: no se puede desactivar.`
+                : `"${nombre}" todavía no está en la base: no se puede activar ni desactivar.`);
+            return;
+        }
+        setCambiando((c) => ({ ...c, [slug]: nueva }));
+        setAviso('Guardando…');
+        try {
+            await admin.activarCategoria(slug, nueva);
+            enApi.recargar();
+            setAviso(nueva
+                ? `Guardado: "${nombre}" vuelve a verse en el menú de la tienda.`
+                : `Guardado: "${nombre}" ya no se ve en el menú de la tienda. Sus productos siguen activos.`);
+        } catch (error) {
+            setCambiando((c) => ({ ...c, [slug]: !nueva }));
+            setAviso(`No se pudo guardar: ${error.mensaje ?? 'probá de nuevo.'}`);
+        }
     };
 
     const eliminar = () => {
@@ -104,7 +118,7 @@ export default function Categorias() {
             <div className="categorias-admin__grilla">
                 <SeccionAdmin className="categorias-admin__arbol" aria-label="Árbol de categorías">
                     <ArbolCategorias
-                        categorias={arbol}
+                        categorias={arbolVisto}
                         seleccionada={elegida}
                         onSeleccionar={(c) => mostrarForm(c.id)}
                         onMover={ordenar}

@@ -6,7 +6,7 @@ import { fotos } from './fotos';
 // Novedades y Sale no tienen productos propios: se arman con "nuevo" y "precioOferta"
 export const categorias = {
     novedades: { titulo: 'Novedades', subcategorias: [] },
-    mujer: { titulo: 'Mujer', subcategorias: [] }, // toda la ropa: junta las de categoriasMujer
+    mujer: { titulo: 'Mujer', subcategorias: [] }, // toda la ropa (la API la junta con categoria=mujer)
     vestidos: { titulo: 'Vestidos', subcategorias: ['Cortos', 'Midi', 'Largos', 'Fiesta', 'Monos'] },
     sastreria: { titulo: 'Sastrería', subcategorias: ['Blazers', 'Pantalones', 'Chalecos'] },
     tejidos: { titulo: 'Tejidos', subcategorias: ['Sweaters', 'Tops'] },

@@ -13,7 +13,6 @@ import Aviso from '../../components/ui/Aviso';
 import { catalogo, compra } from '../../api';
 import { useBolsa } from '../../hooks/useBolsa';
 import { useSesion } from '../../hooks/useSesion';
-import { guardarDatosCuenta, leerDatosCuenta } from '../../utils/datosCuenta';
 import { formatoPrecio } from '../../utils/formato';
 import '../../styles/paginas/checkout.css';
 
@@ -76,7 +75,7 @@ async function armarPedido({ items, datos, entrega, pago, cupon }) {
         envio,
         pago: { metodo: pago.medio },
         cupon: cupon?.codigo ?? null,
-        contacto: { nombre: `${datos.nombre} ${datos.apellido}`.trim(), email: datos.email.trim(), telefono: datos.telefono },
+        contacto: { nombre: `${datos.nombre} ${datos.apellido}`.trim(), email: datos.email.trim(), telefono: datos.telefono, dni: datos.dni },
     };
 }
 
@@ -108,7 +107,7 @@ function validarEntrega(d) {
 export default function Checkout() {
     const navigate = useNavigate();
     const { items, subtotal, descuento, cupon, vaciar } = useBolsa();
-    const { usuario } = useSesion();
+    const { usuario, actualizarUsuario } = useSesion();
 
     const [paso, setPaso] = useState(0);
     const [errores, setErrores] = useState({});
@@ -116,9 +115,16 @@ export default function Checkout() {
     const [datos, setDatos] = useState(() => {
         const [nombre = '', ...apellido] = (usuario?.nombre ?? '').split(' ');
         // El DNI lo guarda Mis datos en este navegador (la API todavía no lo tiene)
-        const { dni = '' } = leerDatosCuenta(usuario);
+        const dni = usuario?.dni ?? '';
         return { email: usuario?.email ?? '', nombre, apellido: apellido.join(' '), telefono: usuario?.telefono ?? '', dni, novedades: true };
     });
+    // Al abrir la página la sesión se pone al día con la API (puede llegar el DNI un momento después):
+    // si el campo sigue vacío, lo completamos
+    const [dniSesion, setDniSesion] = useState(usuario?.dni);
+    if (usuario?.dni !== dniSesion) {
+        setDniSesion(usuario?.dni);
+        if (usuario?.dni && !datos.dni) setDatos((d) => ({ ...d, dni: usuario?.dni }));
+    }
     const [entrega, setEntrega] = useState({
         tipo: 'domicilio', calle: '', numero: '', piso: '', ciudad: '', provincia: 'Tucumán', cp: '', indicaciones: '', local: 'centro',
     });
@@ -178,8 +184,8 @@ export default function Checkout() {
                 medio: pago.medio,
                 email: datos.email,
             });
-            // Si compró con su cuenta, recordamos el DNI para la próxima compra
-            guardarDatosCuenta(usuario, { dni: datos.dni });
+            // Si compró con su cuenta, el back guarda el DNI en la cuenta: lo pasamos también a la sesión
+            if (usuario) actualizarUsuario({ dni: datos.dni });
             vaciar();
             irAPaso(3);
         } catch (error) {

@@ -8,7 +8,7 @@ import { adaptarPedido } from '../../../utils/pedidosCliente';
 import { guardarDatosCuenta, leerDatosCuenta } from '../../../utils/datosCuenta';
 import '../../../styles/paginas/mi-cuenta.css';
 
-// Nombre, email y teléfono salen de la sesión; DNI y novedades, de este navegador (utils/datosCuenta.js).
+// Nombre, email, teléfono y DNI salen de la sesión; novedades, de este navegador (utils/datosCuenta.js).
 // La sesión guarda el nombre completo ("Camila Méndez"): acá se separa en nombre y apellido.
 const datosDeCuenta = (usuario) => {
     const [nombre, ...apellido] = usuario.nombre.split(' ');
@@ -18,7 +18,7 @@ const datosDeCuenta = (usuario) => {
         apellido: apellido.join(' '),
         email: usuario.email,
         telefono: usuario.telefono ?? '',
-        dni: guardados.dni ?? '',
+        dni: usuario.dni ?? '',
         novedades: guardados.novedades ?? true,
     };
 };
@@ -31,19 +31,27 @@ export default function MiCuenta() {
     const navigate = useNavigate();
     const sesion = useSesion();
     const [usuario, setUsuario] = useState(() => datosDeCuenta(sesion.usuario));
+    // Al abrir la página la sesión se pone al día con la API (puede llegar el DNI un momento después):
+    // si el campo sigue vacío, lo completamos
+    const [dniSesion, setDniSesion] = useState(sesion.usuario?.dni);
+    if (sesion.usuario?.dni !== dniSesion) {
+        setDniSesion(sesion.usuario?.dni);
+        if (sesion.usuario?.dni && !usuario.dni) setUsuario((d) => ({ ...d, dni: sesion.usuario?.dni }));
+    }
     // Pedidos de la cuenta (GET /cuenta/pedidos), del más nuevo al más viejo
     const respuesta = useApi(() => cuenta.pedidos(), []);
     const pedidos = (respuesta.datos ?? []).map(adaptarPedido);
 
-    // "Mis datos": nombre y teléfono se guardan en la base (PUT /cuenta) y en la sesión, así se ven en todo el sitio.
+    // "Mis datos": nombre, teléfono y DNI se guardan en la base (PUT /cuenta) y en la sesión, así se ven en todo el sitio.
     // Devuelve (promesa) el texto del error, o null si salió bien.
     const guardarDatos = async (datos) => {
         try {
             const { usuario: guardado } = await cuenta.guardarDatos({
                 nombre: `${datos.nombre} ${datos.apellido}`.trim(),
                 telefono: datos.telefono || null,
+                dni: datos.dni,
             });
-            guardarDatosCuenta(guardado, { dni: datos.dni, novedades: datos.novedades });
+            guardarDatosCuenta(guardado, { novedades: datos.novedades });
             setUsuario({ ...datos, email: guardado.email });
             sesion.actualizarUsuario(guardado);
             return null;

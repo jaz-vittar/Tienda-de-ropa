@@ -30,11 +30,11 @@ const seccionesPorDefecto = [
         texto: 'Accesorios',
         todo: '/accesorios',
         links: [
-            { texto: 'Carteras', to: '/accesorios/carteras', id: 'carteras' },
-            { texto: 'Bijou', to: '/accesorios/bijou', id: 'bijou' },
-            { texto: 'Cinturones', to: '/accesorios/cinturones', id: 'cinturones' },
-            { texto: 'Pañuelos', to: '/accesorios/panuelos', id: 'panuelos' },
-            { texto: 'Gorras', to: '/accesorios/gorras', id: 'gorras' },
+            { texto: 'Carteras', to: '/accesorios/carteras', id: 'accesorios-carteras' },
+            { texto: 'Bijou', to: '/accesorios/bijou', id: 'accesorios-bijou' },
+            { texto: 'Cinturones', to: '/accesorios/cinturones', id: 'accesorios-cinturones' },
+            { texto: 'Pañuelos', to: '/accesorios/panuelos', id: 'accesorios-panuelos' },
+            { texto: 'Gorras', to: '/accesorios/gorras', id: 'accesorios-gorras' },
         ],
     },
     { clave: 'sale', texto: 'Sale', links: [{ texto: 'Todo el sale', to: '/sale' }] },
@@ -50,9 +50,9 @@ const extras = [
 const linkPanel = { texto: 'Administración', to: '/admin', icono: 'escudo' };
 
 // Cada sección muestra sus links y, si tiene `todo`, al final un "Ver todo" con todo lo de esa categoría.
-// Las categorías desactivadas en /admin/categorias (id) no aparecen.
+// Las categorías desactivadas en /admin/categorias (id = slug de la API) no aparecen.
 export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones: todas = seccionesPorDefecto }) {
-    const ocultas = useCategoriasOcultas();
+    const ocultas = useCategoriasOcultas([abierto]);
     const secciones = todas
         .filter((s) => !ocultas.includes(s.clave))
         .map((s) => ({

@@ -77,7 +77,7 @@ export default function EditorAnuncios({ mensajes, onCambiar, maximo = 6 }) {
                 {conTexto.length
                     ? conTexto.map((m, i) => (
                         <span key={m.id}>
-                            {i > 0 && <span className="editor-anuncios__separador" aria-hidden="true">✿</span>}
+                            {i > 0 && <span className="editor-anuncios__separador" aria-hidden="true">✦</span>}
                             {m.texto}
                         </span>
                     ))

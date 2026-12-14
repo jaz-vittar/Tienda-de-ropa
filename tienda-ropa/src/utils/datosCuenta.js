@@ -1,5 +1,5 @@
-// DNI y "Recibir novedades" todavía no tienen lugar en la API (PUT /cuenta guarda nombre y teléfono).
-// Mientras tanto se guardan en este navegador, uno por cuenta: los usa Mis datos y los completa el checkout.
+// "Recibir novedades" todavía no tiene lugar en la API: se guarda en este navegador, uno por cuenta.
+// (El DNI ya se guarda en la base: viene en usuario.dni.)
 const clave = (usuario) => `hibia-datos-${usuario.id}`;
 
 export function leerDatosCuenta(usuario) {

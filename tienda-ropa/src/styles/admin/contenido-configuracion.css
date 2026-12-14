@@ -126,8 +126,11 @@
     text-align: center;
 }
 
+/* la misma estrella que la barra de la tienda */
 .editor-anuncios__separador {
     margin-right: 12px;
+    font-size: 9px;
+    color: var(--color-cream);
 }
 
 /* Banner del slider */
