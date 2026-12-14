@@ -10,31 +10,31 @@ INSERT INTO usuarios (id, nombre, email, password_hash, telefono, rol) VALUES
   (4, 'Tomás Leal',     'tomas@hibia.com.ar', '$2b$10$W4aHQj2T9fdBiP.hYgnVg.OUS7dKFo1pVJTJVoWkGpw1CnZu2S81S', '3814001202', 'vendedora');
 
 -- 7 categorías y 17 subcategorías (slug de subcategoría: <categoría>-<sub>, ej: vestidos-midi)
-INSERT INTO categorias (id, slug, nombre, imagen, padre_id) VALUES
-  (1, 'vestidos', 'Vestidos', '/img/productos/vestidos/vestido-lucca/chocolate-1.jpg', NULL),
-  (2, 'sastreria', 'Sastrería', '/img/productos/sastreria/blazer-corvus/ladrillo-1.jpg', NULL),
-  (3, 'tejidos', 'Tejidos', '/img/productos/tejidos/sweater-vito/gris-1.jpg', NULL),
-  (4, 'camisas', 'Camisas', '/img/productos/camisas/camisa-kitty/blanco-1.jpg', NULL),
-  (5, 'pantalones', 'Pantalones', '/img/productos/pantalones/pantalon-corvus/ladrillo-1.jpg', NULL),
-  (6, 'polleras', 'Polleras y skorts', '/img/productos/polleras/pollera-taipei/chocolate-1.jpg', NULL),
-  (7, 'accesorios', 'Accesorios', '/img/productos/accesorios/bolso-hombro/azul-francia-1.jpg', NULL),
-  (8, 'vestidos-cortos', 'Cortos', '/img/productos/vestidos/vestido-lucca/chocolate-1.jpg', 1),
-  (9, 'vestidos-midi', 'Midi', '/img/productos/vestidos/vestido-ronda/navy-1.jpg', 1),
-  (10, 'vestidos-largos', 'Largos', '/img/productos/vestidos/vestido-jerico/topo-1.jpg', 1),
-  (11, 'vestidos-fiesta', 'Fiesta', '/img/productos/vestidos/vestido-halter/blanco-1.jpg', 1),
-  (12, 'vestidos-monos', 'Monos', '/img/productos/vestidos/mono-zinder/bordo-1.jpg', 1),
-  (13, 'sastreria-blazers', 'Blazers', '/img/productos/sastreria/blazer-corvus/ladrillo-1.jpg', 2),
-  (14, 'sastreria-pantalones', 'Pantalones', '/img/productos/pantalones/pantalon-corvus/ladrillo-1.jpg', 2),
-  (15, 'sastreria-chalecos', 'Chalecos', '/img/productos/sastreria/chaleco-almere/arena-1.jpg', 2),
-  (16, 'tejidos-sweaters', 'Sweaters', '/img/productos/tejidos/sweater-vito/gris-1.jpg', 3),
-  (17, 'tejidos-tops', 'Tops', '/img/productos/tejidos/top-riad/crudo-1.jpg', 3),
-  (18, 'polleras-polleras', 'Polleras', '/img/productos/polleras/pollera-taipei/chocolate-1.jpg', 6),
-  (19, 'polleras-skorts', 'Skorts', '/img/productos/polleras/skort-courvus/chocolate-1.jpg', 6),
-  (20, 'accesorios-carteras', 'Carteras', '/img/productos/accesorios/bolso-hombro/azul-francia-1.jpg', 7),
-  (21, 'accesorios-bijou', 'Bijou', '/img/productos/accesorios/aros-brillos/dorado-1.jpg', 7),
-  (22, 'accesorios-cinturones', 'Cinturones', '/img/productos/accesorios/cinto-elche/negro-1.webp', 7),
-  (23, 'accesorios-panuelos', 'Pañuelos', '/img/productos/accesorios/panuelo-naxos/crudo-1.jpg', 7),
-  (24, 'accesorios-gorras', 'Gorras', '/img/productos/accesorios/gorra-gatos/crema-1.jpg', 7);
+INSERT INTO categorias (id, slug, nombre, imagen, padre_id, activo) VALUES
+  (1, 'vestidos', 'Vestidos', '/img/productos/vestidos/vestido-lucca/chocolate-1.jpg', NULL, true),
+  (2, 'sastreria', 'Sastrería', '/img/productos/sastreria/blazer-corvus/ladrillo-1.jpg', NULL, true),
+  (3, 'tejidos', 'Tejidos', '/img/productos/tejidos/sweater-vito/gris-1.jpg', NULL, true),
+  (4, 'camisas', 'Camisas', '/img/productos/camisas/camisa-kitty/blanco-1.jpg', NULL, true),
+  (5, 'pantalones', 'Pantalones', '/img/productos/pantalones/pantalon-corvus/ladrillo-1.jpg', NULL, true),
+  (6, 'polleras', 'Polleras y skorts', '/img/productos/polleras/pollera-taipei/chocolate-1.jpg', NULL, true),
+  (7, 'accesorios', 'Accesorios', '/img/productos/accesorios/bolso-hombro/azul-francia-1.jpg', NULL, true),
+  (8, 'vestidos-cortos', 'Cortos', '/img/productos/vestidos/vestido-lucca/chocolate-1.jpg', 1, true),
+  (9, 'vestidos-midi', 'Midi', '/img/productos/vestidos/vestido-ronda/navy-1.jpg', 1, true),
+  (10, 'vestidos-largos', 'Largos', '/img/productos/vestidos/vestido-jerico/topo-1.jpg', 1, true),
+  (11, 'vestidos-fiesta', 'Fiesta', '/img/productos/vestidos/vestido-halter/blanco-1.jpg', 1, true),
+  (12, 'vestidos-monos', 'Monos', '/img/productos/vestidos/mono-zinder/bordo-1.jpg', 1, true),
+  (13, 'sastreria-blazers', 'Blazers', '/img/productos/sastreria/blazer-corvus/ladrillo-1.jpg', 2, true),
+  (14, 'sastreria-pantalones', 'Pantalones', '/img/productos/pantalones/pantalon-corvus/ladrillo-1.jpg', 2, true),
+  (15, 'sastreria-chalecos', 'Chalecos', '/img/productos/sastreria/chaleco-almere/arena-1.jpg', 2, true),
+  (16, 'tejidos-sweaters', 'Sweaters', '/img/productos/tejidos/sweater-vito/gris-1.jpg', 3, true),
+  (17, 'tejidos-tops', 'Tops', '/img/productos/tejidos/top-riad/crudo-1.jpg', 3, true),
+  (18, 'polleras-polleras', 'Polleras', '/img/productos/polleras/pollera-taipei/chocolate-1.jpg', 6, true),
+  (19, 'polleras-skorts', 'Skorts', '/img/productos/polleras/skort-courvus/chocolate-1.jpg', 6, true),
+  (20, 'accesorios-carteras', 'Carteras', '/img/productos/accesorios/bolso-hombro/azul-francia-1.jpg', 7, true),
+  (21, 'accesorios-bijou', 'Bijou', '/img/productos/accesorios/aros-brillos/dorado-1.jpg', 7, true),
+  (22, 'accesorios-cinturones', 'Cinturones', '/img/productos/accesorios/cinto-elche/negro-1.webp', 7, true),
+  (23, 'accesorios-panuelos', 'Pañuelos', '/img/productos/accesorios/panuelo-naxos/crudo-1.jpg', 7, true),
+  (24, 'accesorios-gorras', 'Gorras', '/img/productos/accesorios/gorra-gatos/crema-1.jpg', 7, false);
 
 -- 45 productos
 INSERT INTO productos (id, slug, nombre, descripcion, categoria_id, precio, precio_oferta, nuevo, destacado, detalles) VALUES

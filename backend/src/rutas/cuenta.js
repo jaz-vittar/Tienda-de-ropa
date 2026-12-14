@@ -23,13 +23,19 @@ router.get('/pedidos/:id', async (req, res) => {
     res.json(pedido);
 });
 
+// dni: si no viene, queda el que estaba; null o "" lo borra. Se aceptan puntos (30.123.456).
 router.put('/', validar(z.object({
     nombre: z.string().trim().min(2, 'Ingresá tu nombre'),
     telefono: z.string().trim().optional().nullable(),
+    dni: z.string().trim().transform((d) => d.replace(/\./g, ''))
+        .pipe(z.union([z.literal(''), z.string().regex(/^\d{7,8}$/, 'El DNI tiene 7 u 8 números')]))
+        .optional().nullable(),
 })), async (req, res) => {
+    const { nombre, telefono, dni } = req.body;
     const { rows } = await query(
-        'UPDATE usuarios SET nombre = $2, telefono = $3 WHERE id = $1 RETURNING *',
-        [req.usuario.id, req.body.nombre, req.body.telefono ?? null],
+        `UPDATE usuarios SET nombre = $2, telefono = $3, dni = CASE WHEN $4 THEN $5 ELSE dni END
+         WHERE id = $1 RETURNING *`,
+        [req.usuario.id, nombre, telefono ?? null, dni !== undefined, dni || null],
     );
     res.json({ usuario: formatoUsuario(rows[0]) });
 });

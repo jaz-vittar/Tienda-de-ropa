@@ -145,6 +145,20 @@ router.patch('/productos/:id/activo', validar(z.object({ activo: z.boolean() }))
     res.json({ producto: await obtenerProducto({ id }, { admin: true }) });
 });
 
+// ---------- Categorías ----------
+
+// Mostrar u ocultar una categoría en el menú. :clave es el id o el slug (ej: 24 o accesorios-gorras)
+router.patch('/categorias/:clave/activo', validar(z.object({ activo: z.boolean() })), async (req, res) => {
+    const { clave } = req.params;
+    const { rows } = await query(
+        `UPDATE categorias SET activo = $2 WHERE ${/^\d+$/.test(clave) ? 'id = $1::int' : 'slug = $1'}
+         RETURNING id, slug, nombre, imagen, padre_id AS "padreId", activo`,
+        [clave, req.body.activo],
+    );
+    if (!rows[0]) throw noEncontrado('La categoría');
+    res.json({ categoria: rows[0] });
+});
+
 // ---------- Pedidos ----------
 
 router.get('/pedidos', validar(z.object({

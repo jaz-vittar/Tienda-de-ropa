@@ -9,7 +9,7 @@ import { ApiError, noEncontrado } from '../utils/errores.js';
 
 const router = Router();
 
-const formatoUsuario = (u) => ({ id: u.id, nombre: u.nombre, email: u.email, telefono: u.telefono, rol: u.rol });
+const formatoUsuario = (u) => ({ id: u.id, nombre: u.nombre, email: u.email, telefono: u.telefono, dni: u.dni ?? null, rol: u.rol });
 
 const email = z.string().trim().toLowerCase().email('Email inválido');
 

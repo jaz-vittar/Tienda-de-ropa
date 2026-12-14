@@ -25,10 +25,12 @@ export const auth = {
 export const catalogo = {
     // filtros: { categoria, talle: ['S','M'], color: ['Negro'], precioMin, precioMax, q, orden, pagina, porPagina }
     // → { productos, total, pagina, paginas }
+    // categoria: 'vestidos', 'vestidos-midi', 'novedades', 'sale', 'mas-vendidos' o 'mujer' (toda la ropa)
     productos: (filtros = {}) => pedir('/productos', { query: filtros }),
     // → producto en detalle (con colores, talles, stock, fotos por color y relacionados) · 404
     producto: (slug) => pedir(`/productos/${encodeURIComponent(slug)}`),
     // → [{ id, slug, nombre, imagen, padreId }]
+    // → [{ id, slug, nombre, imagen, padreId, activo }] · el menú muestra solo las activas
     categorias: () => pedir('/categorias'),
     // → { banners, destacados, novedades }
     inicio: () => pedir('/inicio'),
@@ -49,7 +51,8 @@ export const cuenta = {
     pedidos: () => pedir('/cuenta/pedidos'),
     pedido: (id) => pedir(`/cuenta/pedidos/${id}`),
     // → { usuario }
-    guardarDatos: ({ nombre, telefono }) => pedir('/cuenta', { metodo: 'PUT', body: { nombre, telefono } }),
+    // dni es opcional: si no se manda, queda el que estaba ("" lo borra) · → { usuario } con dni
+    guardarDatos: ({ nombre, telefono, dni }) => pedir('/cuenta', { metodo: 'PUT', body: { nombre, telefono, dni } }),
     favoritos: () => pedir('/cuenta/favoritos'),
     agregarFavorito: (productoId) => pedir(`/cuenta/favoritos/${productoId}`, { metodo: 'POST' }),
     quitarFavorito: (productoId) => pedir(`/cuenta/favoritos/${productoId}`, { metodo: 'DELETE' }),
@@ -64,6 +67,8 @@ export const admin = {
     crearProducto: (datos) => pedir('/admin/productos', { metodo: 'POST', body: datos }),
     guardarProducto: (id, datos) => pedir(`/admin/productos/${id}`, { metodo: 'PUT', body: datos }),
     activarProducto: (id, activo) => pedir(`/admin/productos/${id}/activo`, { metodo: 'PATCH', body: { activo } }),
+    // clave = id o slug de la categoría (ej: 'accesorios-gorras') · → { categoria }
+    activarCategoria: (clave, activo) => pedir(`/admin/categorias/${clave}/activo`, { metodo: 'PATCH', body: { activo } }),
     // filtros: { estado, q, pagina }
     pedidos: (filtros = {}) => pedir('/admin/pedidos', { query: filtros }),
     pedido: (id) => pedir(`/admin/pedidos/${id}`),

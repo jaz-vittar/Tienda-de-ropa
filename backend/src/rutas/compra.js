@@ -51,12 +51,21 @@ const esquemaPedido = z.object({
         nombre: z.string().trim().min(2, 'Ingresá tu nombre'),
         email: z.string().trim().toLowerCase().email('Email inválido'),
         telefono: z.string().trim().optional().nullable(),
+        // Si compra con sesión, el DNI queda guardado en su cuenta para la próxima vez
+        dni: z.string().trim().transform((d) => d.replace(/\./g, ''))
+            .pipe(z.string().regex(/^\d{7,8}$/, 'El DNI tiene 7 u 8 números')).optional().nullable(),
     }),
 });
 
 // Con token: el pedido queda en "Mis pedidos". Sin token: compra de invitado.
 router.post('/pedidos', tokenOpcional, validar(esquemaPedido), async (req, res) => {
-    const pedido = await enTransaccion((tx) => crearPedido(tx, { ...req.body, usuarioId: req.usuario?.id }));
+    const pedido = await enTransaccion(async (tx) => {
+        const creado = await crearPedido(tx, { ...req.body, usuarioId: req.usuario?.id });
+        if (req.usuario && req.body.contacto.dni) {
+            await tx.query('UPDATE usuarios SET dni = $2 WHERE id = $1', [req.usuario.id, req.body.contacto.dni]);
+        }
+        return creado;
+    });
     res.status(201).json({ pedido });
 });
 

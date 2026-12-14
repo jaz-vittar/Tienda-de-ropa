@@ -15,7 +15,10 @@ export const CAMBIOS_PERMITIDOS = {
     cancelado: [],
 };
 
-export const TALLES = ['XS', 'S', 'M', 'L', 'XL', 'Único'];   // Único = accesorios
+// categoria=mujer en GET /productos: toda la ropa (todo menos accesorios), igual que categoriasMujer del front
+export const CATEGORIAS_MUJER = ['vestidos', 'sastreria', 'tejidos', 'camisas', 'pantalones', 'polleras'];
+
+export const TALLES =['XS', 'S', 'M', 'L', 'XL', 'Único'];   // Único = accesorios
 
 // Costo de cada forma de entrega (los mismos que muestra el Checkout del front)
 export const COSTOS_ENVIO = { domicilio: 6000, sucursal: 3500, retiro: 0 };

@@ -10,6 +10,7 @@ CREATE TABLE usuarios (
     email         TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     telefono      TEXT,
+    dni           TEXT CHECK (dni ~ '^[0-9]{7,8}$'),   -- se completa en Mis datos o al comprar
     rol           TEXT NOT NULL DEFAULT 'cliente' CHECK (rol IN ('cliente', 'vendedora', 'admin', 'duena')),
     creado_en     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -19,7 +20,8 @@ CREATE TABLE categorias (
     slug     TEXT NOT NULL UNIQUE,
     nombre   TEXT NOT NULL,
     imagen   TEXT,
-    padre_id INT REFERENCES categorias(id) ON DELETE SET NULL
+    padre_id INT REFERENCES categorias(id) ON DELETE SET NULL,
+    activo   BOOLEAN NOT NULL DEFAULT true   -- false = no se muestra en el menú de la tienda
 );
 
 CREATE TABLE productos (

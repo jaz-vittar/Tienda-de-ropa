@@ -133,7 +133,7 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
 
 ### Usuario
 ```json
-{ "id": 5, "nombre": "Camila Méndez", "email": "camila@ejemplo.com", "telefono": "381...", "rol": "cliente" }
+{ "id": 5, "nombre": "Camila Méndez", "email": "camila@ejemplo.com", "telefono": "381...", "dni": "30123456", "rol": "cliente" }
 ```
 
 ---
@@ -153,28 +153,28 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
 |---|---|---|---|
 | [MVP] | `GET /productos` | query: `categoria`, `talle`, `color`, `precioMin`, `precioMax`, `q` (búsqueda), `orden` (`nuevos` \| `precio_asc` \| `precio_desc`), `pagina` (desde 1), `porPagina` (default 12) | `{ productos: [listado], total, pagina, paginas }` |
 | [MVP] | `GET /productos/:slug` | — | producto en detalle · `404` |
-| [MVP] | `GET /categorias` | — | `[{ id, slug, nombre, imagen, padreId }]` |
+| [MVP] | `GET /categorias` | — | `[{ id, slug, nombre, imagen, padreId, activo }]` (todas; el menú muestra solo las `activo`) |
 | | `GET /inicio` | — | `{ banners: [{ imagen, titulo, texto, link }], destacados: [listado], novedades: [listado] }` |
 
 `talle` y `color` aceptan varios separados por coma: `?talle=S,M&color=Negro`.
 
-`categoria`: el slug de la categoría (`vestidos`, `pantalones`...) o de la subcategoría, que es `<categoría>-<sub>`: la URL `/vestidos/midi` del front es `?categoria=vestidos-midi`. También acepta `novedades`, `sale` y `mas-vendidos`. Un producto puede estar en varias (Pantalón Corvus sale en `sastreria`, `sastreria-pantalones` y `pantalones`).
+`categoria`: el slug de la categoría (`vestidos`, `pantalones`...) o de la subcategoría, que es `<categoría>-<sub>`: la URL `/vestidos/midi` del front es `?categoria=vestidos-midi`. También acepta `novedades`, `sale`, `mas-vendidos` y `mujer` (toda la ropa junta, sin accesorios ni repetidos). Un producto puede estar en varias (Pantalón Corvus sale en `sastreria`, `sastreria-pantalones` y `pantalones`).
 
 ### Compra
 | | Ruta | Recibe | Devuelve |
 |---|---|---|---|
 | [MVP] | `POST /cupones/validar` | `{ codigo, subtotal }` | `{ codigo, tipo: "porcentaje" \| "monto", valor, descuento }` · `404` si no existe o venció · `409` si el subtotal no llega al mínimo |
 | [MVP] | `POST /envios/cotizar` | `{ cp, subtotal }` | `{ domicilio: 6000, sucursal: 3500, retiro: 0 }` (domicilio y sucursal = 0 desde $250.000; `subtotal` con el cupón ya restado) |
-| [MVP] | `POST /pedidos` (🔒 opcional) | `{ items: [{ productoId, color, talle, cantidad }], envio, pago: { metodo }, cupon, contacto: { nombre, email, telefono } }` | `201 { pedido }` · `409` si falta stock |
+| [MVP] | `POST /pedidos` (🔒 opcional) | `{ items: [{ productoId, color, talle, cantidad }], envio, pago: { metodo }, cupon, contacto: { nombre, email, telefono, dni } }` | `201 { pedido }` · `409` si falta stock |
 
-El back **recalcula todo** (precios, descuento, envío, total) y descuenta el stock en una transacción. Nunca confía en los precios que manda el front. Si no hay token, es compra de invitado y se guarda con `contacto`.
+El back **recalcula todo** (precios, descuento, envío, total) y descuenta el stock en una transacción. Nunca confía en los precios que manda el front. Si no hay token, es compra de invitado y se guarda con `contacto`. Si hay token y viene `contacto.dni`, queda guardado en la cuenta.
 
 ### Mi cuenta 🔒
 | | Ruta | Recibe | Devuelve |
 |---|---|---|---|
 | [MVP] | `GET /cuenta/pedidos` | — | `[pedido]` (sin `historial`) |
 | | `GET /cuenta/pedidos/:id` | — | pedido · `404` si no es suyo |
-| | `PUT /cuenta` | `{ nombre, telefono }` | `{ usuario }` |
+| | `PUT /cuenta` | `{ nombre, telefono, dni }` (`dni` opcional: si no viene queda el que estaba, `""` lo borra; 7 u 8 números, acepta puntos) | `{ usuario }` |
 | | `GET /cuenta/favoritos` · `POST /cuenta/favoritos/:productoId` · `DELETE /cuenta/favoritos/:productoId` | — | `[listado]` · `204` · `204` |
 
 ### Formularios
@@ -200,6 +200,7 @@ El back **recalcula todo** (precios, descuento, envío, total) y descuenta el st
 | [MVP] | `GET /admin/pedidos` | query: `estado`, `q`, `pagina` | `{ pedidos, total, pagina, paginas }` |
 | [MVP] | `GET /admin/pedidos/:id` | — | pedido completo |
 | [MVP] | `PATCH /admin/pedidos/:id/estado` | `{ estado, nota }` | `{ pedido }` · `409` si el cambio no está permitido |
+| | `PATCH /admin/categorias/:clave/activo` | `{ activo }` (`:clave` = id o slug, ej: `accesorios-gorras`) | `{ categoria }` |
 | | `POST/PUT/DELETE /admin/categorias[/:id]` | `{ nombre, padreId, imagen }` | `{ categoria }` · `204` |
 | | `GET /admin/clientes` · `GET /admin/clientes/:id` | `q`, `pagina` | `{ clientes: [usuario + { pedidos, totalGastado }] }` · cliente + `pedidos` |
 | | `GET/POST/PUT/DELETE /admin/cupones[/:id]` | `{ codigo, tipo, valor, limite, vence, activo }` | `[cupon]` · `{ cupon }` · `204` |

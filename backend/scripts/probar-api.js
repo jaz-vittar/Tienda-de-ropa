@@ -80,8 +80,16 @@ revisar('Filtra por subcategoría (vestidos-fiesta)', r.status === 200 && r.dato
 r = await api('GET', '/productos/no-existe-este-producto');
 revisar('GET /productos/(inexistente) da 404', r.status === 404, muestra(r));
 
+r = await api('GET', '/productos?categoria=mujer&porPagina=48');
+const ropa = r.datos?.productos ?? [];
+revisar('categoria=mujer junta toda la ropa (vestidos y pantalones) sin accesorios',
+    r.status === 200 && ropa.some((p) => p.slug === 'vestido-halter') && ropa.some((p) => p.slug === 'pantalon-corvus')
+    && !ropa.some((p) => p.slug === 'cinto-elche'), muestra(r));
+revisar('categoria=mujer no repite productos', new Set(ropa.map((p) => p.id)).size === ropa.length, `${ropa.length} productos`);
+
 r = await api('GET', '/categorias');
-revisar('GET /categorias trae la lista', r.status === 200 && Array.isArray(r.datos) && r.datos.length > 0, muestra(r));
+revisar('GET /categorias trae la lista, cada una con "activo"', r.status === 200 && Array.isArray(r.datos) && r.datos.length > 0
+    && r.datos.every((c) => typeof c.activo === 'boolean'), muestra(r));
 
 r = await api('GET', '/inicio');
 revisar('GET /inicio trae banners, destacados y novedades', r.status === 200 && Array.isArray(r.datos.banners) && Array.isArray(r.datos.novedades), muestra(r));
@@ -114,6 +122,17 @@ revisar('Login de cliente devuelve token', r.status === 200 && tokenCliente && r
 
 r = await api('GET', '/auth/yo', { token: tokenCliente });
 revisar('GET /auth/yo devuelve el usuario logueado', r.status === 200 && r.datos.usuario.email === 'cliente@tienda.com', muestra(r));
+
+// DNI en Mi cuenta (al final se deja como estaba)
+const yo = r.datos?.usuario ?? {};
+const misDatos = { nombre: yo.nombre, telefono: yo.telefono };
+r = await api('PUT', '/cuenta', { token: tokenCliente, body: { ...misDatos, dni: '30.123.456' } });
+revisar('PUT /cuenta guarda el DNI (sin puntos)', r.status === 200 && r.datos.usuario.dni === '30123456', muestra(r));
+r = await api('PUT', '/cuenta', { token: tokenCliente, body: misDatos });
+revisar('PUT /cuenta sin dni deja el que estaba', r.status === 200 && r.datos.usuario.dni === '30123456', muestra(r));
+r = await api('PUT', '/cuenta', { token: tokenCliente, body: { ...misDatos, dni: '12' } });
+revisar('PUT /cuenta con DNI inválido da 400', r.status === 400 && r.datos.campos?.dni, muestra(r));
+await api('PUT', '/cuenta', { token: tokenCliente, body: { ...misDatos, dni: yo.dni ?? '' } });
 
 r = await api('POST', '/auth/registro', { body: { nombre: 'Repetido', email: 'cliente@tienda.com', password: 'cliente123' } });
 revisar('Registro con email existente da 409', r.status === 409, muestra(r));
@@ -180,6 +199,19 @@ if (pedido) {
 
     r = await api('GET', '/admin/productos', { token: tokenAdmin });
     revisar('GET /admin/productos trae la lista', r.status === 200 && r.datos.productos.length > 0, muestra(r));
+
+    // Activar / desactivar una categoría (al final queda como estaba)
+    const gorras = (await api('GET', '/categorias')).datos.find((c) => c.slug === 'accesorios-gorras');
+    r = await api('PATCH', '/admin/categorias/accesorios-gorras/activo', { token: tokenAdmin, body: { activo: !gorras.activo } });
+    revisar('El admin activa o desactiva una categoría (por slug)', r.status === 200 && r.datos.categoria.activo === !gorras.activo, muestra(r));
+    r = await api('GET', '/categorias');
+    revisar('GET /categorias muestra el cambio', r.datos.find((c) => c.slug === 'accesorios-gorras')?.activo === !gorras.activo, muestra(r));
+    r = await api('PATCH', `/admin/categorias/${gorras.id}/activo`, { token: tokenAdmin, body: { activo: gorras.activo } });
+    revisar('También se puede por id (y vuelve como estaba)', r.status === 200 && r.datos.categoria.activo === gorras.activo, muestra(r));
+    r = await api('PATCH', '/admin/categorias/no-existe/activo', { token: tokenAdmin, body: { activo: true } });
+    revisar('Categoría inexistente da 404', r.status === 404, muestra(r));
+    r = await api('PATCH', '/admin/categorias/accesorios-gorras/activo', { token: tokenCliente, body: { activo: true } });
+    revisar('Un cliente no puede cambiar categorías (403)', r.status === 403, muestra(r));
 
     r = await api('GET', '/admin/pedidos', { token: tokenAdmin });
     revisar('GET /admin/pedidos trae la lista', r.status === 200 && r.datos.pedidos.length > 0, muestra(r));

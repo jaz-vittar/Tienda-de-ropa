@@ -1,6 +1,6 @@
 import { query } from '../db.js';
 import { noEncontrado } from '../utils/errores.js';
-import { TALLES, ULTIMAS_UNIDADES } from '../utils/constantes.js';
+import { CATEGORIAS_MUJER, TALLES, ULTIMAS_UNIDADES } from '../utils/constantes.js';
 
 // Columnas comunes a listado y detalle. stock_total e imagen salen de subconsultas.
 const COLUMNAS = `
@@ -51,11 +51,12 @@ export async function listarProductos(filtros, { admin = false } = {}) {
     else if (categoria === 'sale') condiciones.push('p.precio_oferta IS NOT NULL');
     else if (categoria === 'mas-vendidos') condiciones.push('p.destacado');
     else if (categoria) {
-        // su categoría principal (o una subcategoría de ella) o cualquiera de las extra de producto_categorias
-        const cat = param(categoria);
-        condiciones.push(`(c.slug = ${cat} OR c.padre_id = (SELECT id FROM categorias WHERE slug = ${cat})
+        // su categoría principal (o una subcategoría de ella) o cualquiera de las extra de producto_categorias.
+        // "mujer" = todas las categorías de ropa juntas (sin repetir productos)
+        const cats = param(categoria === 'mujer' ? CATEGORIAS_MUJER : [categoria]);
+        condiciones.push(`(c.slug = ANY(${cats}) OR c.padre_id IN (SELECT id FROM categorias WHERE slug = ANY(${cats}))
             OR EXISTS (SELECT 1 FROM producto_categorias pc JOIN categorias c2 ON c2.id = pc.categoria_id
-                       WHERE pc.producto_id = p.id AND c2.slug = ${cat}))`);
+                       WHERE pc.producto_id = p.id AND c2.slug = ANY(${cats})))`);
     }
 
     // talle y color en la MISMA variante y con stock (que "S + Negro" exista de verdad)

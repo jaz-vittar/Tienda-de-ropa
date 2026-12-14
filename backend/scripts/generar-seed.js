@@ -17,7 +17,8 @@ const { categorias, coloresHex, productos, stockDeTalle } = await import(pathToF
 rmSync(temporal, { recursive: true });
 
 const MAS_VENDIDOS = ['sweater-vito', 'vestido-lucca', 'bolso-hombro', 'pantalon-lagos', 'camisa-kitty', 'blazer-corvus', 'pollera-taipei', 'aros-brillos'];
-const FILTROS = ['novedades', 'sale', 'mas-vendidos'];   // no son categorías de la base
+const FILTROS = ['novedades', 'sale', 'mas-vendidos', 'mujer'];   // no son categorías de la base (mujer = toda la ropa)
+const OCULTAS = ['accesorios-gorras'];   // arrancan desactivadas, igual que ocultasPorDefecto del front
 
 const txt = (v) => (v == null ? 'NULL' : `'${String(v).replaceAll("'", "''")}'`);
 const aSlug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -121,8 +122,8 @@ INSERT INTO usuarios (id, nombre, email, password_hash, telefono, rol) VALUES
   (4, 'Tomás Leal',     'tomas@hibia.com.ar', '$2b$10$W4aHQj2T9fdBiP.hYgnVg.OUS7dKFo1pVJTJVoWkGpw1CnZu2S81S', '3814001202', 'vendedora');
 
 -- ${cats.filter((c) => !c.padre).length} categorías y ${cats.filter((c) => c.padre).length} subcategorías (slug de subcategoría: <categoría>-<sub>, ej: vestidos-midi)
-INSERT INTO categorias (id, slug, nombre, imagen, padre_id) VALUES
-${filas(cats.map((c) => [c.id, txt(c.slug), txt(c.nombre), txt(c.imagen), c.padre ?? 'NULL']))};
+INSERT INTO categorias (id, slug, nombre, imagen, padre_id, activo) VALUES
+${filas(cats.map((c) => [c.id, txt(c.slug), txt(c.nombre), txt(c.imagen), c.padre ?? 'NULL', !OCULTAS.includes(c.slug)]))};
 
 -- ${productos.length} productos
 INSERT INTO productos (id, slug, nombre, descripcion, categoria_id, precio, precio_oferta, nuevo, destacado, detalles) VALUES

@@ -30,7 +30,8 @@ router.get('/productos/:slug', async (req, res) => {
 });
 
 router.get('/categorias', async (_req, res) => {
-    const { rows } = await query('SELECT id, slug, nombre, imagen, padre_id AS "padreId" FROM categorias ORDER BY id');
+    // Todas, con "activo": el menú muestra solo las activas y el admin las ve todas
+    const { rows } = await query('SELECT id, slug, nombre, imagen, padre_id AS "padreId", activo FROM categorias ORDER BY id');
     res.json(rows);
 });
 
