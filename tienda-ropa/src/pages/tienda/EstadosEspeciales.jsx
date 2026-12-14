@@ -15,7 +15,6 @@ const avisosEjemplo = [
 export default function EstadosEspeciales() {
     const { abrirBuscador } = useOutletContext();
     const [avisos, setAvisos] = useState(avisosEjemplo);
-    const [avisoStock, setAvisoStock] = useState(false);
 
     const cerrarAviso = (id) => setAvisos((lista) => lista.filter((a) => a.id !== id));
 
@@ -59,11 +58,9 @@ export default function EstadosEspeciales() {
                 <EstadoVacio
                     icono="caja"
                     titulo="Producto sin stock"
-                    texto={avisoStock ? 'Listo, te vamos a escribir apenas vuelva tu talle.' : 'Te avisamos por email cuando vuelva tu talle.'}
+                    texto="Este talle se agotó. Guardalo en favoritos para encontrarlo rápido cuando vuelva."
                 >
-                    {!avisoStock && (
-                        <button type="button" className="btn" onClick={() => setAvisoStock(true)}>Avisarme</button>
-                    )}
+                    <Link to="/cuenta/favoritos" className="btn">Ir a favoritos</Link>
                 </EstadoVacio>
 
                 <EstadoVacio icono="mail" titulo="Revisá tu email" texto="Te mandamos un link para crear una contraseña nueva.">

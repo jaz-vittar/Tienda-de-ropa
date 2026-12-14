@@ -8,7 +8,7 @@ import '../../styles/paginas/arrepentimiento.css';
 
 const pasos = [
     'Completá el formulario con tu número de pedido.',
-    'Te mandamos por email el código de la solicitud.',
+    'Te mostramos el código de la solicitud: guardalo para cualquier consulta.',
     'Devolvés las prendas sin uso y con etiquetas.',
 ];
 
@@ -41,8 +41,8 @@ export default function Arrepentimiento() {
                         </span>
                         <h2 className="form-tarjeta__titulo">Recibimos tu solicitud</h2>
                         <p>
-                            Registramos la cancelación del pedido <strong>{solicitud.pedido}</strong>. En unos minutos te llega a{' '}
-                            <strong>{solicitud.email}</strong> el código de la solicitud y los pasos para devolver las prendas.
+                            Registramos la cancelación del pedido <strong>{solicitud.pedido}</strong>. El código de la solicitud es{' '}
+                            <strong>{solicitud.codigo}</strong>: guardalo para cualquier consulta.
                         </p>
                         <p className="arrepentimiento__nota">
                             El reintegro se hace por el mismo medio de pago y puede demorar hasta 10 días hábiles en verse reflejado.
@@ -56,7 +56,8 @@ export default function Arrepentimiento() {
                     <FormArrepentimiento
                         pedidoInicial={params.get('pedido') ?? ''}
                         onEnviar={(datos) => {
-                            setSolicitud(datos);
+                            // Código de la solicitud (ej. ARR-4821) para mostrar en pantalla
+                            setSolicitud({ ...datos, codigo: `ARR-${String(Date.now()).slice(-4)}` });
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                     />

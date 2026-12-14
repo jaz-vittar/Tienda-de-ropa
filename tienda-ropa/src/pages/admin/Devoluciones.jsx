@@ -60,7 +60,7 @@ export default function Devoluciones() {
     const rechazar = () => {
         cambiarEstado(elegida.id, 'Rechazada');
         setRechazando(false);
-        setAviso(`Rechazamos ${elegida.id}. Le mandamos el motivo a ${elegida.cliente?.split(' ')[0]} por email.`);
+        setAviso(`Rechazamos ${elegida.id}. Queda registrado el motivo.`);
     };
 
     return (

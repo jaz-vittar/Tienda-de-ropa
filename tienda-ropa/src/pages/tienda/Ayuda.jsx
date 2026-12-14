@@ -40,7 +40,7 @@ const preguntas = [
         id: 'demora-envio',
         categoria: 'envios',
         pregunta: '¿Cuánto tarda el envío?',
-        respuesta: 'En San Miguel de Tucumán y Yerba Buena llega en 24 a 72 h hábiles. En el resto del país, entre 3 y 7 días hábiles. Cuando sale el pedido te mandamos el número de seguimiento por email.',
+        respuesta: 'En San Miguel de Tucumán y Yerba Buena llega en 24 a 72 h hábiles. En el resto del país, entre 3 y 7 días hábiles. Cuando sale el pedido, podés seguirlo desde Mi cuenta › Mis pedidos.',
     },
     {
         id: 'envio-gratis',
@@ -163,7 +163,7 @@ export default function Ayuda() {
                     <div className="ayuda__formulario">
                         {enviado && (
                             <Aviso tipo="exito" onCerrar={() => setEnviado(false)}>
-                                ¡Gracias! Recibimos tu mensaje y te respondemos por email en menos de 48 h hábiles.
+                                ¡Gracias! Recibimos tu mensaje y te respondemos en menos de 48 h hábiles.
                             </Aviso>
                         )}
                         <FormContacto key={envios} onEnviar={enviarMensaje} />
