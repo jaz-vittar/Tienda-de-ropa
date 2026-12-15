@@ -146,12 +146,24 @@
 .carrusel-productos__controles {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
 }
 
-.carrusel-productos__controles .link-texto {
+/* "Ver todo" y flechas más grandes, para que se vean y se toquen fácil */
+.carrusel-productos__controles .carrusel-productos__ver-todo {
     margin-right: 16px;
+    font-size: var(--texto-base);
     white-space: nowrap;
+}
+
+.carrusel-productos__flecha {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--color-linea);
+}
+
+.carrusel-productos__flecha:hover {
+    border-color: var(--color-texto);
 }
 
 @media (max-width: 900px) {
@@ -161,12 +173,14 @@
 }
 
 @media (max-width: 640px) {
-    .carrusel-productos__controles .icono {
+    /* en el celular se desliza con el dedo: sin flechas */
+    .carrusel-productos__flecha {
         display: none;
     }
 
-    .carrusel-productos__controles .link-texto {
+    .carrusel-productos__controles .carrusel-productos__ver-todo {
         margin-right: 0;
+        font-size: var(--texto-sm);
     }
 
     .carrusel-productos__titulo {

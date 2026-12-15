@@ -316,32 +316,6 @@
     font-weight: 400;
 }
 
-.sidebar-admin__usuario {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px 8px 0;
-    border-top: 1px solid var(--color-linea);
-}
-
-.sidebar-admin__usuario div {
-    flex: 1;
-    min-width: 0;
-}
-
-.sidebar-admin__usuario p {
-    margin: 0;
-}
-
-.sidebar-admin__nombre {
-    font-weight: 400;
-}
-
-.sidebar-admin__rol {
-    font-size: var(--texto-sm);
-    color: var(--color-texto-suave);
-}
 
 /* Topbar */
 .topbar-admin {
@@ -372,8 +346,98 @@
     gap: 16px;
 }
 
+.topbar-admin__acciones .btn {
+    white-space: nowrap;
+}
+
 .topbar-admin__campana {
     position: relative;
+}
+
+/* Fechas del dashboard, al lado del buscador */
+.topbar-admin__extra {
+    flex: none;
+}
+
+/* Cerrar sesión: chico y sin recuadro, al lado del perfil */
+.topbar-admin__salir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--radio-pill);
+    background: none;
+    color: var(--color-texto-suave);
+    font-family: var(--fuente-etiquetas);
+    font-size: 10px;
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.topbar-admin__salir:hover {
+    color: var(--color-velvet);
+}
+
+/* Perfil: foto + nombre, con su menú */
+.perfil-admin__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border: 0;
+    border-radius: var(--radio-pill);
+    background: none;
+    color: var(--color-texto);
+}
+
+.perfil-admin__boton:hover {
+    background: var(--color-superficie);
+}
+
+.perfil-admin__boton::after {
+    display: none; /* sin la flechita de Bootstrap */
+}
+
+.perfil-admin__nombre {
+    font-size: var(--texto-sm);
+}
+
+.perfil-admin__menu {
+    width: 280px;
+    padding: 8px 0;
+}
+
+.perfil-admin__menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.perfil-admin__cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+}
+
+.perfil-admin__cabecera > div {
+    min-width: 0;
+}
+
+.perfil-admin__nombre-completo {
+    margin: 0;
+    font-weight: 500;
+}
+
+.perfil-admin__dato {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
 }
 
 .topbar-admin__punto {
@@ -390,6 +454,36 @@
 @media (max-width: 991.98px) {
     .topbar-admin__menu {
         display: inline-flex;
+    }
+}
+
+/* Sin lugar en una fila: las fechas bajan a una segunda fila, a todo el ancho */
+@media (max-width: 1399.98px) {
+    .topbar-admin {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .topbar-admin__buscador {
+        flex: 1 1 200px;
+    }
+
+    .topbar-admin__extra {
+        order: 5;
+        flex-basis: 100%;
+    }
+
+    /* los botones quedan solo con el ícono, así entran al lado del buscador */
+    .topbar-admin__texto {
+        display: none;
+    }
+
+    .topbar-admin__acciones {
+        gap: 8px;
+    }
+
+    .topbar-admin__acciones .btn {
+        padding: 0 12px;
     }
 }
 
@@ -411,10 +505,19 @@
         display: none;
     }
 
+    /* arriba el buscador; abajo las fechas (si hay) a la izquierda y los botones a la derecha */
     .topbar-admin__buscador {
-        flex: 1 1 auto;
+        flex: 1 1 calc(100% - 60px);
+    }
+
+    .topbar-admin__buscador .buscador-pill {
         gap: 8px;
         padding: 0 14px;
+    }
+
+    .topbar-admin__extra {
+        order: 0;
+        flex-basis: auto;
     }
 }
 

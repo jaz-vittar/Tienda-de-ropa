@@ -3,7 +3,8 @@ import '../../styles/tienda/buscador.css';
 
 // Buscador grande con búsquedas populares y recientes.
 // Se usa suelto en la página de resultados o adentro de BuscadorDesplegable.
-export default function PanelBusqueda({ valor, onCambiar, onBuscar, onCerrar, populares = [], recientes = [], autoFocus = false }) {
+// children: lo que va debajo del buscador (ej: los resultados mientras se escribe)
+export default function PanelBusqueda({ valor, onCambiar, onBuscar, onCerrar, populares = [], recientes = [], autoFocus = false, children }) {
     const buscar = (texto) => {
         onCambiar(texto);
         onBuscar?.(texto);
@@ -34,6 +35,8 @@ export default function PanelBusqueda({ valor, onCambiar, onBuscar, onCerrar, po
                         </button>
                     )}
                 </form>
+
+                {children}
 
                 {(populares.length > 0 || recientes.length > 0) && (
                     <div className="panel-busqueda__sugerencias">

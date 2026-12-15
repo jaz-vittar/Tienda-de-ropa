@@ -60,7 +60,7 @@ export default function LayoutTienda() {
             <MenuMobile
                 abierto={menuAbierto}
                 onCerrar={() => setMenuAbierto(false)}
-                onBuscar={buscar}
+                onAbrirBuscador={() => setBuscadorAbierto(true)}
             />
             <BuscadorDesplegable
                 abierto={buscadorAbierto}

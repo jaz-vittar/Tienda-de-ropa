@@ -19,6 +19,14 @@
     overflow-y: auto;
 }
 
+/* Abre el buscador de la lupa: se ve como un campo */
+.menu-mobile__buscar {
+    width: 100%;
+    font-size: var(--texto-base);
+    color: #8F897F;
+    cursor: text;
+}
+
 .menu-mobile__secciones {
     background: var(--color-superficie);
 }

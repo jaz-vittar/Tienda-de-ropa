@@ -100,3 +100,63 @@
         padding: 32px 20px;
     }
 }
+
+/* Resultados mientras se escribe (buscador desplegable) */
+.resultados-rapidos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.resultados-rapidos__mensaje {
+    margin: 0;
+    color: var(--color-texto-suave);
+}
+
+.resultados-rapidos__lista {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.resultados-rapidos__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--color-texto);
+}
+
+.resultados-rapidos__item:hover .resultados-rapidos__nombre {
+    color: var(--color-velvet);
+}
+
+.resultados-rapidos__nombre {
+    font-family: var(--fuente-etiquetas);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+.resultados-rapidos__precio {
+    font-size: var(--texto-sm);
+}
+
+.resultados-rapidos__todos {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--texto-sm);
+}
+
+@media (max-width: 640px) {
+    .resultados-rapidos__lista {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+}

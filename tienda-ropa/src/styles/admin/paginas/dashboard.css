@@ -41,6 +41,20 @@
     align-self: flex-start;
 }
 
+/* Paginado de los últimos pedidos */
+.dashboard__paginas {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+/* "3 pedidos · $ 400.000" debajo del título, cuando se eligen fechas */
+.dashboard__resumen-fechas {
+    margin: 6px 0 0;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
 @media (max-width: 1100px) {
     .dashboard__grilla {
         grid-template-columns: minmax(0, 1fr);

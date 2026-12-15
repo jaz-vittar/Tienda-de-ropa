@@ -20,6 +20,20 @@
     border-radius: 50%;
     font-weight: 500;
     line-height: 1;
+    overflow: hidden;
+}
+
+.avatar__foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* barras de arriba (tienda y panel) */
+.avatar--xs {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
 }
 
 .avatar--sm {

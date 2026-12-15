@@ -18,12 +18,12 @@ export default function CarruselProductos({ titulo, verTodo, textoVerTodo = 'Ver
             <div className="carrusel-productos__cabecera">
                 <h2 className="carrusel-productos__titulo">{titulo}</h2>
                 <div className="carrusel-productos__controles">
-                    {verTodo && <Link to={verTodo} className="link-texto link-subrayado">{textoVerTodo}</Link>}
-                    <button type="button" className="icono" onClick={() => mover(-1)} aria-label="Ver anteriores">
-                        <Icono nombre="flechaIzq" tamanio={16} />
+                    {verTodo && <Link to={verTodo} className="link-texto link-subrayado carrusel-productos__ver-todo">{textoVerTodo}</Link>}
+                    <button type="button" className="icono carrusel-productos__flecha" onClick={() => mover(-1)} aria-label="Ver anteriores">
+                        <Icono nombre="flechaIzq" tamanio={22} />
                     </button>
-                    <button type="button" className="icono" onClick={() => mover(1)} aria-label="Ver siguientes">
-                        <Icono nombre="flechaDer" tamanio={16} />
+                    <button type="button" className="icono carrusel-productos__flecha" onClick={() => mover(1)} aria-label="Ver siguientes">
+                        <Icono nombre="flechaDer" tamanio={22} />
                     </button>
                 </div>
             </div>

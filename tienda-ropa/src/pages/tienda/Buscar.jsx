@@ -5,13 +5,11 @@ import TarjetaProducto from '../../components/tienda/TarjetaProducto';
 import EstadoVacio from '../../components/ui/EstadoVacio';
 import { TarjetasCargando, ErrorCarga } from '../../components/tienda/TarjetaCargando';
 import { catalogo, useApi } from '../../api';
+import { paraBuscar } from '../../utils/formato';
 import '../../styles/paginas/buscar.css';
 
 // La API busca en el nombre del producto: estas palabras siempre traen resultados
 const busquedasPopulares = ['Vestido', 'Blazer', 'Bolso', 'Skort', 'Camisa'];
-
-// "vestidos" -> "vestido", para que el plural también encuentre (la API busca el texto tal cual en el nombre)
-const paraBuscar = (texto) => (texto.length > 3 ? texto.replace(/e?s$/i, '') : texto);
 
 // /buscar?q=lino
 export default function Buscar() {

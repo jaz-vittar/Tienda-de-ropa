@@ -2,8 +2,6 @@ import { NavLink } from 'react-router-dom';
 import { Offcanvas } from 'react-bootstrap';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
-import Avatar from '../ui/Avatar';
-import { nombresRoles } from '../../datos/usuarios';
 import { puedeVer } from '../../utils/permisos';
 import '../../styles/admin/layout-admin.css';
 
@@ -22,8 +20,9 @@ const itemsPorDefecto = [
 ];
 
 // Fijo a la izquierda en pantallas grandes; menú deslizable en pantallas chicas (responsive="lg").
-// contadores: { pedidos: 7 }   usuario: { nombre, rol } (rol con el código del contrato: 'admin', 'duena'...)
-export default function SidebarAdmin({ usuario, items = itemsPorDefecto, contadores = {}, abierto = false, onCerrar, onCerrarSesion }) {
+// contadores: { pedidos: 7 }   usuario: { rol } (rol con el código del contrato: 'admin', 'duena'...),
+// para mostrar solo las secciones que puede ver. El perfil y cerrar sesión están en la barra de arriba.
+export default function SidebarAdmin({ usuario, items = itemsPorDefecto, contadores = {}, abierto = false, onCerrar }) {
     const visibles = items.filter((item) => !item.seccion || puedeVer(usuario, item.seccion));
 
     return (
@@ -51,17 +50,6 @@ export default function SidebarAdmin({ usuario, items = itemsPorDefecto, contado
                         })}
                     </ul>
                 </nav>
-
-                <div className="sidebar-admin__usuario">
-                    <Avatar nombre={usuario.nombre} tamanio="sm" />
-                    <div>
-                        <p className="sidebar-admin__nombre">{usuario.nombre}</p>
-                        <p className="sidebar-admin__rol">{nombresRoles[usuario.rol] ?? usuario.rol}</p>
-                    </div>
-                    <button type="button" className="icono" onClick={onCerrarSesion} aria-label="Cerrar sesión">
-                        <Icono nombre="salir" />
-                    </button>
-                </div>
             </div>
         </Offcanvas>
     );

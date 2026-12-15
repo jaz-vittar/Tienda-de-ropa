@@ -4,7 +4,6 @@ import { Offcanvas } from 'react-bootstrap';
 import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
 import Pestanias from '../ui/Pestanias';
-import BuscadorPill from '../ui/BuscadorPill';
 import { useCategoriasOcultas } from '../../utils/categoriasVisibles';
 import { useSesion } from '../../hooks/useSesion';
 import { esDelPanel } from '../../utils/permisos';
@@ -51,7 +50,8 @@ const linkPanel = { texto: 'Administración', to: '/admin', icono: 'escudo' };
 
 // Cada sección muestra sus links y, si tiene `todo`, al final un "Ver todo" con todo lo de esa categoría.
 // Las categorías desactivadas en /admin/categorias (id = slug de la API) no aparecen.
-export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones: todas = seccionesPorDefecto }) {
+// onAbrirBuscador: abre el buscador de la lupa (el que muestra resultados mientras se escribe)
+export default function MenuMobile({ abierto, onCerrar, onAbrirBuscador, secciones: todas = seccionesPorDefecto }) {
     const ocultas = useCategoriasOcultas([abierto]);
     const secciones = todas
         .filter((s) => !ocultas.includes(s.clave))
@@ -77,11 +77,10 @@ export default function MenuMobile({ abierto, onCerrar, onBuscar, secciones: tod
             </div>
 
             <div className="menu-mobile__cuerpo">
-                <BuscadorPill
-                    placeholder="Buscar"
-                    etiqueta="Buscar productos"
-                    onBuscar={(texto) => { onBuscar?.(texto); onCerrar(); }}
-                />
+                <button type="button" className="buscador-pill menu-mobile__buscar" onClick={() => { onCerrar(); onAbrirBuscador?.(); }}>
+                    <Icono nombre="buscar" tamanio={17} />
+                    Buscar
+                </button>
 
                 <Pestanias
                     variante="segmento"

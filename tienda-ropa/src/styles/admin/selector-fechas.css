@@ -1,0 +1,157 @@
+/* Selector "Desde – Hasta" con calendario propio (barra de arriba del dashboard) */
+.selector-fechas__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-pill);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-size: var(--texto-sm);
+    white-space: nowrap;
+}
+
+.selector-fechas__boton:hover,
+.selector-fechas.show .selector-fechas__boton {
+    border-color: var(--color-deep);
+}
+
+.selector-fechas__boton::after {
+    display: none; /* sin la flechita de Bootstrap */
+}
+
+.selector-fechas__boton > svg {
+    color: var(--color-velvet);
+}
+
+.selector-fechas__parte {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.selector-fechas__parte + .selector-fechas__parte {
+    padding-left: 14px;
+    border-left: 1px solid var(--color-linea);
+}
+
+.selector-fechas__rotulo {
+    font-family: var(--fuente-etiquetas);
+    font-size: 10px;
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+}
+
+.selector-fechas__menu {
+    width: 316px;
+    padding: 16px;
+}
+
+.selector-fechas__mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.selector-fechas__mes .icono {
+    width: 36px;
+    height: 36px;
+}
+
+.selector-fechas__titulo {
+    margin: 0;
+    font-family: var(--fuente-titulos);
+    font-size: 20px;
+}
+
+.selector-fechas__grilla {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px 0;
+}
+
+.selector-fechas__dia-semana {
+    padding: 6px 0;
+    text-align: center;
+    font-family: var(--fuente-etiquetas);
+    font-size: 10px;
+    color: var(--color-texto-suave);
+}
+
+.selector-fechas__dia {
+    height: 38px;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+}
+
+.selector-fechas__dia:hover:not(:disabled) {
+    background: var(--color-superficie);
+    border-radius: 50%;
+}
+
+.selector-fechas__dia--hoy {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.selector-fechas__dia--dentro {
+    background: var(--color-cream);
+}
+
+.selector-fechas__dia--dentro:hover:not(:disabled) {
+    background: var(--color-cream);
+    border-radius: 0;
+}
+
+.selector-fechas__dia--extremo,
+.selector-fechas__dia--extremo:hover:not(:disabled) {
+    background: var(--color-velvet);
+    border-radius: 50%;
+    color: var(--color-fondo);
+}
+
+.selector-fechas__dia:disabled {
+    color: var(--color-borde-campo);
+    cursor: default;
+}
+
+.selector-fechas__ayuda {
+    margin: 10px 0 12px;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}
+
+.selector-fechas__atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.selector-fechas__atajos .chip {
+    min-height: 32px;
+    padding: 0 12px;
+}
+
+/* Celular: sin los rótulos, más compacto */
+@media (max-width: 640px) {
+    .selector-fechas__boton {
+        gap: 10px;
+        padding: 0 14px;
+    }
+
+    .selector-fechas__parte + .selector-fechas__parte {
+        padding-left: 10px;
+    }
+
+    .selector-fechas__rotulo {
+        display: none;
+    }
+}

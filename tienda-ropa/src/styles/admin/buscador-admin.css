@@ -1,0 +1,102 @@
+/* Buscador general del panel, con los resultados debajo mientras se escribe */
+.buscador-admin {
+    position: relative;
+}
+
+.buscador-admin .buscador-pill {
+    width: 100%;
+}
+
+.buscador-admin__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    min-width: min(420px, calc(100vw - 32px));
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    padding: 8px 0;
+    border: 1px solid var(--color-linea);
+    background: var(--color-fondo);
+    box-shadow: 0 12px 32px rgba(27, 42, 61, 0.12);
+}
+
+.buscador-admin__mensaje {
+    margin: 0;
+    padding: 12px 18px;
+    color: var(--color-texto-suave);
+}
+
+.buscador-admin__grupo + .buscador-admin__grupo {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--color-linea);
+}
+
+.buscador-admin__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 4px;
+}
+
+.buscador-admin__titulo {
+    margin: 0;
+    color: var(--color-texto-suave);
+}
+
+.buscador-admin__todos {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: none;
+    color: var(--color-velvet);
+    font-size: var(--texto-sm);
+}
+
+.buscador-admin__grupo ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.buscador-admin__item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border: 0;
+    background: none;
+    color: var(--color-texto);
+    text-align: left;
+}
+
+.buscador-admin__item:hover,
+.buscador-admin__item:focus-visible {
+    background: var(--color-superficie);
+}
+
+.buscador-admin__item .imagen-producto {
+    flex: none;
+    width: 36px;
+}
+
+.buscador-admin__item > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.buscador-admin__texto {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.buscador-admin__detalle {
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+}

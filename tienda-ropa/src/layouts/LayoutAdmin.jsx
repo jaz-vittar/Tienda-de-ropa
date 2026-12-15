@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import SidebarAdmin from '../components/admin/SidebarAdmin';
 import TopbarAdmin from '../components/admin/TopbarAdmin';
+import SelectorFechas from '../components/admin/SelectorFechas';
 import { devolucionesAdmin, pedidosAdmin, productosAdmin } from '../datos/admin';
 import { useSesion } from '../hooks/useSesion';
 import { admin, textoEstado, useApi } from '../api';
@@ -45,6 +46,8 @@ export default function LayoutAdmin() {
     // un estado en el detalle, se ve en el listado y en los contadores del menú
     const [pedidos, setPedidos] = useState(pedidosAdmin);
     const [devoluciones, setDevoluciones] = useState(devolucionesAdmin);
+    // Desde / hasta del dashboard (se elige arriba, al lado del buscador)
+    const [fechas, setFechas] = useState({ desde: '', hasta: '' });
 
     // Avisos de la campanita y cantidad de pedidos por preparar (API)
     const ultimos = useApi(() => admin.pedidos({ porPagina: 5 }), [pathname]);
@@ -87,6 +90,11 @@ export default function LayoutAdmin() {
         navigate(`/admin/${destino}?q=${encodeURIComponent(q)}`);
     };
 
+    const cerrarSesion = () => {
+        salir();
+        navigate('/login', { replace: true });
+    };
+
     return (
         <div className="layout-admin">
             <SidebarAdmin
@@ -94,15 +102,20 @@ export default function LayoutAdmin() {
                 contadores={contadores}
                 abierto={menuAbierto}
                 onCerrar={() => setMenuAbierto(false)}
-                onCerrarSesion={() => {
-                    salir();
-                    navigate('/login', { replace: true });
-                }}
             />
             <div className="layout-admin__principal">
-                <TopbarAdmin onBuscar={buscar} onAbrirMenu={() => setMenuAbierto(true)} notificaciones={notificaciones} onVerAvisos={marcarVistos} />
+                <TopbarAdmin
+                    usuario={usuario}
+                    onBuscar={buscar}
+                    onAbrirMenu={() => setMenuAbierto(true)}
+                    notificaciones={notificaciones}
+                    onVerAvisos={marcarVistos}
+                    onCerrarSesion={cerrarSesion}
+                >
+                    {pathname === '/admin' && <SelectorFechas desde={fechas.desde} hasta={fechas.hasta} onCambiar={setFechas} />}
+                </TopbarAdmin>
                 <main className="layout-admin__contenido">
-                    <Outlet context={{ pedidos, setPedidos, devoluciones, setDevoluciones }} />
+                    <Outlet context={{ pedidos, setPedidos, devoluciones, setDevoluciones, fechas }} />
                 </main>
             </div>
         </div>

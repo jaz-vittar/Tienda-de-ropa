@@ -75,6 +75,34 @@
     color: var(--color-velvet);
 }
 
+/* Iniciar / cerrar sesión, al lado del perfil */
+.header__sesion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--color-texto-suave);
+    white-space: nowrap;
+}
+
+.header__sesion .header__sesion-texto {
+    font-size: 10px;
+}
+
+.header__sesion:hover {
+    color: var(--color-velvet);
+}
+
+/* Con poco lugar queda solo el ícono */
+@media (max-width: 900px) {
+    .header__sesion-texto {
+        display: none;
+    }
+}
+
 .header__contador {
     min-width: 20px;
     height: 20px;
