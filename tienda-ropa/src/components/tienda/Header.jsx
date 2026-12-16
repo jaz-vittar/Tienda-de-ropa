@@ -3,7 +3,6 @@ import Icono from '../ui/Icono';
 import Logo from '../ui/Logo';
 import Avatar from '../ui/Avatar';
 import { useSesion } from '../../hooks/useSesion';
-import { useFotoPerfil } from '../../utils/fotoPerfil';
 import '../../styles/tienda/header.css';
 
 const linksPorDefecto = [
@@ -19,7 +18,6 @@ const linksPorDefecto = [
 // variante 'menu': botón "Menú" a la izquierda siempre (inicio y ficha de producto)
 export default function Header({ variante = 'links', links = linksPorDefecto, cantidadBolsa = 0, onAbrirMenu, onAbrirBuscador, onAbrirBolsa }) {
     const { usuario, salir } = useSesion();
-    const foto = useFotoPerfil(usuario);
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const cerrarSesion = () => {
@@ -55,7 +53,7 @@ export default function Header({ variante = 'links', links = linksPorDefecto, ca
                 {usuario ? (
                     <>
                         <Link to="/cuenta" className="icono header__ocultar-mobile" aria-label="Mi cuenta">
-                            <Avatar nombre={usuario.nombre} foto={foto} tamanio="xs" tono="velvet" />
+                            <Avatar nombre={usuario.nombre} foto={usuario.foto} tamanio="xs" tono="velvet" />
                         </Link>
                         <button type="button" className="header__sesion" onClick={cerrarSesion} aria-label="Cerrar sesión">
                             <Icono nombre="salir" tamanio={16} />

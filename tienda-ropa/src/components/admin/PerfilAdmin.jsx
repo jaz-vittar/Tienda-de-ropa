@@ -5,25 +5,31 @@ import Avatar from '../ui/Avatar';
 import Icono from '../ui/Icono';
 import Notificacion from '../ui/Notificacion';
 import { nombresRoles } from '../../datos/usuarios';
-import { borrarFotoPerfil, guardarFotoPerfil, useFotoPerfil } from '../../utils/fotoPerfil';
+import { useFotoPerfil } from '../../utils/fotoPerfil';
 import '../../styles/admin/layout-admin.css';
 
 // Barra de arriba del panel: foto + nombre, con un menú para cambiar la foto, ir a Mis datos
 // y cerrar sesión. Al lado, el botón de cerrar sesión a mano.
 export default function PerfilAdmin({ usuario, onCerrarSesion }) {
-    const foto = useFotoPerfil(usuario);
+    const { foto, guardar, borrar } = useFotoPerfil();
     const refArchivo = useRef(null);
-    const [error, setError] = useState('');
+    const [aviso, setAviso] = useState(null); // { tipo, texto }
 
-    const elegirFoto = async (e) => {
+    // Sube o quita la foto (PUT / DELETE /cuenta/foto) y avisa cómo salió
+    const probar = async (accion, listo) => {
+        setAviso({ tipo: 'info', texto: 'Guardando…' });
+        try {
+            await accion();
+            setAviso({ tipo: 'exito', texto: listo });
+        } catch (err) {
+            setAviso({ tipo: 'error', texto: err.mensaje ?? err.message ?? 'No se pudo guardar la foto. Probá de nuevo.' });
+        }
+    };
+
+    const elegirFoto = (e) => {
         const archivo = e.target.files?.[0];
         e.target.value = ''; // así se puede volver a elegir la misma
-        if (!archivo) return;
-        try {
-            await guardarFotoPerfil(usuario, archivo);
-        } catch (err) {
-            setError(err.message);
-        }
+        if (archivo) probar(() => guardar(archivo), 'Guardamos tu foto.');
     };
 
     return (
@@ -48,7 +54,7 @@ export default function PerfilAdmin({ usuario, onCerrarSesion }) {
                         <Icono nombre="imagen" tamanio={16} /> {foto ? 'Cambiar foto' : 'Subir foto'}
                     </Dropdown.Item>
                     {foto && (
-                        <Dropdown.Item as="button" onClick={() => borrarFotoPerfil(usuario)}>
+                        <Dropdown.Item as="button" onClick={() => probar(borrar, 'Quitamos tu foto.')}>
                             <Icono nombre="papelera" tamanio={16} /> Quitar foto
                         </Dropdown.Item>
                     )}
@@ -68,7 +74,7 @@ export default function PerfilAdmin({ usuario, onCerrarSesion }) {
                 <span className="topbar-admin__texto">Cerrar sesión</span>
             </button>
 
-            <Notificacion visible={Boolean(error)} onCerrar={() => setError('')} tipo="error">{error}</Notificacion>
+            <Notificacion visible={Boolean(aviso)} onCerrar={() => setAviso(null)} tipo={aviso?.tipo}>{aviso?.texto}</Notificacion>
         </>
     );
 }

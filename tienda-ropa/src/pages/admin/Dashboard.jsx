@@ -12,7 +12,7 @@ import TablaAdmin from '../../components/admin/TablaAdmin';
 import { productos as catalogoLocal, fotoDe } from '../../datos/catalogo';
 import { admin, catalogo, textoEstado, useApi } from '../../api';
 import { useSesion } from '../../hooks/useSesion';
-import { claveDia, formatoPrecio } from '../../utils/formato';
+import { formatoPrecio } from '../../utils/formato';
 import '../../styles/admin/paginas/dashboard.css';
 
 // "sábado 12 de diciembre"
@@ -20,18 +20,6 @@ const fechaDeHoy = new Date().toLocaleDateString('es-AR', { weekday: 'long', day
 
 const porPaginaPedidos = 5;
 const porPaginaStock = 4;
-
-// Todos los pedidos (de a 100 por pedido a la API), para filtrarlos por fecha acá:
-// GET /admin/pedidos todavía no recibe desde / hasta
-async function todosLosPedidos() {
-    const lista = [];
-    for (let pagina = 1, paginas = 1; pagina <= paginas; pagina += 1) {
-        const respuesta = await admin.pedidos({ porPagina: 100, pagina });
-        lista.push(...respuesta.pedidos);
-        paginas = respuesta.paginas;
-    }
-    return lista;
-}
 
 // '2026-12-03' -> '3 dic'
 const diaCorto = (clave) => new Date(`${clave}T12:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -62,27 +50,16 @@ export default function Dashboard() {
     }
 
     const resumen = useApi(() => admin.dashboard(), []);
-    // Sin fechas: la página que toca, directo de la API. Con fechas: todos, y se filtran y paginan acá.
-    const ultimos = useApi(
-        () => (conFechas ? todosLosPedidos() : admin.pedidos({ porPagina: porPaginaPedidos, pagina: paginaPedidos })),
-        [conFechas, conFechas ? 0 : paginaPedidos],
-    );
+    // La página que toca, de la API (con fechas, solo los pedidos de esos días: GET /admin/pedidos?desde&hasta)
+    const filtrosPedidos = { porPagina: porPaginaPedidos, pagina: paginaPedidos, ...(conFechas && { desde, hasta }) };
+    const ultimos = useApi(() => admin.pedidos(filtrosPedidos), [JSON.stringify(filtrosPedidos)]);
     const elegidos = useApi(() => catalogo.productos({ categoria: 'mas-vendidos', porPagina: 5 }), []);
     const datos = resumen.datos;
 
-    let filasPedidos = [];
-    let paginasPedidos = 0;
-    let resumenFechas = null;
-    if (conFechas && Array.isArray(ultimos.datos)) {
-        const delRango = ultimos.datos.filter((p) => { const dia = claveDia(p.fecha); return dia >= desde && dia <= hasta; });
-        filasPedidos = delRango.slice((paginaPedidos - 1) * porPaginaPedidos, paginaPedidos * porPaginaPedidos);
-        paginasPedidos = Math.ceil(delRango.length / porPaginaPedidos);
-        const vendidos = delRango.filter((p) => p.estado !== 'cancelado');
-        resumenFechas = `${delRango.length} ${delRango.length === 1 ? 'pedido' : 'pedidos'} · ${formatoPrecio(vendidos.reduce((s, p) => s + p.total, 0))} sin contar cancelados`;
-    } else if (!conFechas && ultimos.datos?.pedidos) {
-        filasPedidos = ultimos.datos.pedidos;
-        paginasPedidos = ultimos.datos.paginas;
-    }
+    const filasPedidos = ultimos.datos?.pedidos ?? [];
+    const paginasPedidos = ultimos.datos?.paginas ?? 0;
+    const cantidad = ultimos.datos?.total ?? 0;
+    const resumenFechas = conFechas && ultimos.datos ? `${cantidad} ${cantidad === 1 ? 'pedido' : 'pedidos'} en esas fechas` : null;
     const tituloPedidos = !conFechas ? 'Últimos pedidos'
         : desde === hasta ? `Pedidos del ${diaCorto(desde)}` : `Pedidos del ${diaCorto(desde)} al ${diaCorto(hasta)}`;
 

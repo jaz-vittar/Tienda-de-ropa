@@ -53,6 +53,9 @@ export const cuenta = {
     // → { usuario }
     // dni es opcional: si no se manda, queda el que estaba ("" lo borra) · → { usuario } con dni
     guardarDatos: ({ nombre, telefono, dni }) => pedir('/cuenta', { metodo: 'PUT', body: { nombre, telefono, dni } }),
+    // foto: data URL (JPG/PNG/WEBP, máx. ~200 KB) · → { usuario } con foto (null al borrarla)
+    guardarFoto: (foto) => pedir('/cuenta/foto', { metodo: 'PUT', body: { foto } }),
+    borrarFoto: () => pedir('/cuenta/foto', { metodo: 'DELETE' }),
     favoritos: () => pedir('/cuenta/favoritos'),
     agregarFavorito: (productoId) => pedir(`/cuenta/favoritos/${productoId}`, { metodo: 'POST' }),
     quitarFavorito: (productoId) => pedir(`/cuenta/favoritos/${productoId}`, { metodo: 'DELETE' }),
@@ -69,7 +72,7 @@ export const admin = {
     activarProducto: (id, activo) => pedir(`/admin/productos/${id}/activo`, { metodo: 'PATCH', body: { activo } }),
     // clave = id o slug de la categoría (ej: 'accesorios-gorras') · → { categoria }
     activarCategoria: (clave, activo) => pedir(`/admin/categorias/${clave}/activo`, { metodo: 'PATCH', body: { activo } }),
-    // filtros: { estado, q, pagina }
+    // filtros: { estado, q, desde, hasta (AAAA-MM-DD, los dos incluidos), pagina, porPagina }
     pedidos: (filtros = {}) => pedir('/admin/pedidos', { query: filtros }),
     pedido: (id) => pedir(`/admin/pedidos/${id}`),
     // → { pedido } · 409 CAMBIO_NO_PERMITIDO

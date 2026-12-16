@@ -1,27 +1,19 @@
-// Foto de perfil. La API todavía no guarda fotos de usuario: se guarda en este navegador,
-// una por cuenta, achicada a un cuadrado de 160 px (pesa pocos KB).
-import { useSyncExternalStore } from 'react';
+// Foto de perfil: se guarda en la base (PUT y DELETE /cuenta/foto) y viene en usuario.foto,
+// así aparece desde cualquier compu. Antes de subirla se recorta cuadrada y se achica a 160 px.
+import { cuenta } from '../api';
+import { useSesion } from '../hooks/useSesion';
 
-const clave = (usuario) => `hibia-foto-${usuario.id}`;
-const EVENTO = 'hibia-foto';
 const LADO = 160;
 
-const suscribir = (aviso) => {
-    window.addEventListener(EVENTO, aviso);
-    window.addEventListener('storage', aviso); // cambios hechos en otra pestaña
-    return () => {
-        window.removeEventListener(EVENTO, aviso);
-        window.removeEventListener('storage', aviso);
-    };
-};
-
-// La foto (data URL) de la cuenta, o null. Se actualiza sola cuando se cambia.
-export function useFotoPerfil(usuario) {
-    return useSyncExternalStore(suscribir, () => (usuario?.id ? localStorage.getItem(clave(usuario)) : null));
+// Las fotos que antes se guardaban en el navegador ya no se usan: se borran
+try {
+    Object.keys(localStorage).filter((k) => k.startsWith('hibia-foto-')).forEach((k) => localStorage.removeItem(k));
+} catch {
+    // sin localStorage (modo privado estricto): no hay nada que borrar
 }
 
-// Recorta la imagen al centro (cuadrada), la achica y la guarda. Devuelve una promesa.
-export function guardarFotoPerfil(usuario, archivo) {
+// Recorta la imagen al centro (cuadrada) y la achica. → promesa con el data URL (JPG, pocos KB)
+function achicarFoto(archivo) {
     return new Promise((resolver, rechazar) => {
         if (!archivo?.type.startsWith('image/')) {
             rechazar(new Error('Elegí una imagen (JPG, PNG o WEBP).'));
@@ -36,13 +28,7 @@ export function guardarFotoPerfil(usuario, archivo) {
             lienzo.height = LADO;
             lienzo.getContext('2d').drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2, lado, lado, 0, 0, LADO, LADO);
             URL.revokeObjectURL(url);
-            try {
-                localStorage.setItem(clave(usuario), lienzo.toDataURL('image/jpeg', 0.85));
-                window.dispatchEvent(new Event(EVENTO));
-                resolver();
-            } catch {
-                rechazar(new Error('No se pudo guardar la foto. Probá con otra.'));
-            }
+            resolver(lienzo.toDataURL('image/jpeg', 0.85));
         };
         imagen.onerror = () => {
             URL.revokeObjectURL(url);
@@ -52,7 +38,18 @@ export function guardarFotoPerfil(usuario, archivo) {
     });
 }
 
-export function borrarFotoPerfil(usuario) {
-    localStorage.removeItem(clave(usuario));
-    window.dispatchEvent(new Event(EVENTO));
+// { foto, guardar(archivo), borrar() }: guardar y borrar devuelven promesas y actualizan la sesión
+export function useFotoPerfil() {
+    const { usuario, actualizarUsuario } = useSesion();
+
+    const guardar = async (archivo) => {
+        const { usuario: guardado } = await cuenta.guardarFoto(await achicarFoto(archivo));
+        actualizarUsuario({ foto: guardado.foto });
+    };
+    const borrar = async () => {
+        await cuenta.borrarFoto();
+        actualizarUsuario({ foto: null });
+    };
+
+    return { foto: usuario?.foto ?? null, guardar, borrar };
 }

@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom';
 import Icono from '../ui/Icono';
 import Avatar from '../ui/Avatar';
 import { useSesion } from '../../hooks/useSesion';
-import { useFotoPerfil } from '../../utils/fotoPerfil';
 import '../../styles/tienda/mi-cuenta.css';
 
 const linksPorDefecto = [
@@ -15,7 +14,7 @@ const linksPorDefecto = [
 // Lateral de "Mi cuenta".  usuario: { nombre, email }
 // links: [{ texto, to, end }]  (end: solo se marca si la ruta es exactamente esa)
 export default function MenuCuenta({ usuario, links = linksPorDefecto, onCerrarSesion }) {
-    const foto = useFotoPerfil(useSesion().usuario);
+    const foto = useSesion().usuario?.foto; // la de la sesión (la que se sube desde el panel)
     return (
         <aside className="menu-cuenta">
             <div className="menu-cuenta__usuario">
