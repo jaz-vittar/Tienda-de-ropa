@@ -40,6 +40,24 @@ router.put('/', validar(z.object({
     res.json({ usuario: formatoUsuario(rows[0]) });
 });
 
+// Foto de perfil: data URL de una imagen chica (el front la recorta a 160 px, pesa pocos KB).
+// Se guarda en la base para que aparezca desde cualquier compu.
+router.put('/foto', validar(z.object({
+    foto: z.string()
+        .max(300_000, 'La foto es muy pesada (máx. ~200 KB)')
+        .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Foto inválida (JPG, PNG o WEBP)'),
+})), async (req, res) => {
+    const { rows } = await query('UPDATE usuarios SET foto = $2 WHERE id = $1 RETURNING *', [req.usuario.id, req.body.foto]);
+    if (!rows[0]) throw noEncontrado('El usuario');
+    res.json({ usuario: formatoUsuario(rows[0]) });
+});
+
+router.delete('/foto', async (req, res) => {
+    const { rows } = await query('UPDATE usuarios SET foto = NULL WHERE id = $1 RETURNING *', [req.usuario.id]);
+    if (!rows[0]) throw noEncontrado('El usuario');
+    res.json({ usuario: formatoUsuario(rows[0]) });
+});
+
 router.get('/favoritos', async (req, res) => {
     const { rows } = await query(
         `SELECT p.id, p.slug, p.nombre, p.precio, p.precio_oferta, p.nuevo,

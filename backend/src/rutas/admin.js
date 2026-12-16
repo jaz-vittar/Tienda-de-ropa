@@ -161,16 +161,25 @@ router.patch('/categorias/:clave/activo', validar(z.object({ activo: z.boolean()
 
 // ---------- Pedidos ----------
 
+// desde / hasta: AAAA-MM-DD, los dos incluidos, con el día de Argentina (como el dashboard)
+const fechaDia = z.iso.date('Fecha inválida (AAAA-MM-DD)').optional();
+
 router.get('/pedidos', validar(z.object({
     estado: z.enum(ESTADOS_PEDIDO).optional(),
     q: z.string().trim().optional(),
+    desde: fechaDia,
+    hasta: fechaDia,
     pagina: z.coerce.number().int().min(1).default(1),
     porPagina: z.coerce.number().int().min(1).max(100).default(20),
+}).refine((f) => !f.desde || !f.hasta || f.desde <= f.hasta, {
+    path: ['hasta'], message: '"Hasta" no puede ser antes de "desde"',
 }), 'query'), async (req, res) => {
-    const { estado, q, pagina, porPagina } = req.datos;
+    const { estado, q, desde, hasta, pagina, porPagina } = req.datos;
     const condiciones = [];
     const params = [];
     if (estado) { params.push(estado); condiciones.push(`estado = $${params.length}`); }
+    if (desde) { params.push(desde); condiciones.push(`${FECHA_AR} >= $${params.length}::date`); }
+    if (hasta) { params.push(hasta); condiciones.push(`${FECHA_AR} <= $${params.length}::date`); }
     if (q) {
         params.push(`%${q}%`);
         condiciones.push(`(contacto_nombre ILIKE $${params.length} OR contacto_email ILIKE $${params.length} OR id::text = $${params.length + 1})`);

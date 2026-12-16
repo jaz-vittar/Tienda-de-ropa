@@ -11,6 +11,7 @@ CREATE TABLE usuarios (
     password_hash TEXT NOT NULL,
     telefono      TEXT,
     dni           TEXT CHECK (dni ~ '^[0-9]{7,8}$'),   -- se completa en Mis datos o al comprar
+    foto          TEXT,   -- foto de perfil como data URL (imagen chica, la achica el front)
     rol           TEXT NOT NULL DEFAULT 'cliente' CHECK (rol IN ('cliente', 'vendedora', 'admin', 'duena')),
     creado_en     TIMESTAMPTZ NOT NULL DEFAULT now()
 );

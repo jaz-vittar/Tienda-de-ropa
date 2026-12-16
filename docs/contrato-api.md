@@ -133,8 +133,9 @@ La bolsa vive en el front (`CarritoContext` + `localStorage`). El back solo la *
 
 ### Usuario
 ```json
-{ "id": 5, "nombre": "Camila Méndez", "email": "camila@ejemplo.com", "telefono": "381...", "dni": "30123456", "rol": "cliente" }
+{ "id": 5, "nombre": "Camila Méndez", "email": "camila@ejemplo.com", "telefono": "381...", "dni": "30123456", "foto": null, "rol": "cliente" }
 ```
+`foto`: la foto de perfil como data URL (`data:image/jpeg;base64,...`) o `null`.
 
 ---
 
@@ -175,6 +176,8 @@ El back **recalcula todo** (precios, descuento, envío, total) y descuenta el st
 | [MVP] | `GET /cuenta/pedidos` | — | `[pedido]` (sin `historial`) |
 | | `GET /cuenta/pedidos/:id` | — | pedido · `404` si no es suyo |
 | | `PUT /cuenta` | `{ nombre, telefono, dni }` (`dni` opcional: si no viene queda el que estaba, `""` lo borra; 7 u 8 números, acepta puntos) | `{ usuario }` |
+| | `PUT /cuenta/foto` | `{ foto }` (data URL JPG/PNG/WEBP, máx. ~200 KB; el front la achica a 160 px) | `{ usuario }` |
+| | `DELETE /cuenta/foto` | — | `{ usuario }` (con `foto: null`) |
 | | `GET /cuenta/favoritos` · `POST /cuenta/favoritos/:productoId` · `DELETE /cuenta/favoritos/:productoId` | — | `[listado]` · `204` · `204` |
 
 ### Formularios
@@ -197,7 +200,7 @@ El back **recalcula todo** (precios, descuento, envío, total) y descuenta el st
 | [MVP] | `PUT /admin/productos/:id` | igual que POST | `{ producto }` |
 | [MVP] | `PATCH /admin/productos/:id/activo` | `{ activo }` | `{ producto }` |
 | | `POST /admin/imagenes` | `multipart/form-data`, campo `imagen` (jpg/png/webp, máx. 2 MB) | `201 { url }` |
-| [MVP] | `GET /admin/pedidos` | query: `estado`, `q`, `pagina` | `{ pedidos, total, pagina, paginas }` |
+| [MVP] | `GET /admin/pedidos` | query: `estado`, `q`, `desde`, `hasta` (AAAA-MM-DD, los dos incluidos, día de Argentina; `400` si `hasta` es antes de `desde`), `pagina`, `porPagina` | `{ pedidos, total, pagina, paginas }` |
 | [MVP] | `GET /admin/pedidos/:id` | — | pedido completo |
 | [MVP] | `PATCH /admin/pedidos/:id/estado` | `{ estado, nota }` | `{ pedido }` · `409` si el cambio no está permitido |
 | | `PATCH /admin/categorias/:clave/activo` | `{ activo }` (`:clave` = id o slug, ej: `accesorios-gorras`) | `{ categoria }` |
